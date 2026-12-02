@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "header": {
+      "breadcrumbs": ["ADMIN", "RESERVATIONS", "ALL RESERVATIONS"],
+      "title": "All Reservations",
+      "badge": "50 reservations",
+      "badgeTone": "primary",
+      "exportLabel": "Export Reservations",
+      "createLabel": "New Reservation",
+      "createIcon": "add",
+      "createPath": "/admin/reservations"
+    },
+    "search": {
+      "id": "reservationSearch",
+      "placeholder": "Filter by reservation ID, guest name, contact..."
+    },
+    "tabs": [
+      {
+        "value": "ALL",
+        "label": "All"
+      },
+      {
+        "value": "ACTIVE",
+        "label": "Active"
+      },
+      {
+        "value": "CONFIRMED",
+        "label": "Confirmed"
+      },
+      {
+        "value": "COMPLETED",
+        "label": "Completed"
+      },
+      {
+        "value": "CANCELLED",
+        "label": "Cancelled"
+      }
+    ],
+    "table": {
+      "id": "reservationTable",
+      "columns": [
+        "Reservation Ref",
+        "Guest Identity",
+        "Fleet Asset",
+        "Departure",
+        "Return",
+        "Billed Amount",
+        "Status",
+        "Actions"
+      ],
+      "caption": "Displaying reservations",
+      "defaultPageSize": 5,
+      "pageSizeOptions": [5, 10, 15, 20]
+    },
+    "exportName": "all-reservation.csv",
+    "cards": [
+      {
+        "key": "vehicleCount",
+        "label": "Vehicles on Rent",
+        "value": "1 Vehicle",
+        "icon": "commute",
+        "left": "50 reservations",
+        "right": "Currently Rented",
+        "hideIcon": true
+      },
+      {
+        "key": "depositsHeld",
+        "label": "Deposits Held",
+        "value": "0",
+        "icon": "verified",
+        "left": "Refundable deposits",
+        "right": "Currently held",
+        "currency": "₹",
+        "hideIcon": true
+      },
+      {
+        "key": "pickupQueue",
+        "label": "Ready for Pickup",
+        "value": "0",
+        "icon": "speed",
+        "left": "Confirmed reservations",
+        "right": "Awaiting pickup",
+        "hideIcon": true
+      },
+      {
+        "key": "locations",
+        "label": "Open Locations",
+        "value": "1",
+        "icon": "pin_drop",
+        "left": "Komarapalayam",
+        "right": "Location",
+        "hideIcon": true
+      }
+    ],
+    "sortOptions": [
+      {
+        "value": "recent",
+        "label": "Recent First"
+      },
+      {
+        "value": "departureEarliest",
+        "label": "Departure (Earliest)"
+      },
+      {
+        "value": "amountHighToLow",
+        "label": "Amount (High to Low)"
+      }
+    ],
+    "actions": [
+      {
+        "id": "details",
+        "title": "View reservation",
+        "icon": "visibility",
+        "ariaLabel": "View reservation"
+      },
+      {
+        "id": "edit",
+        "title": "Edit reservation",
+        "icon": "edit",
+        "ariaLabel": "Edit reservation",
+        "statuses": ["ACTIVE", "CONFIRMED"]
+      },
+      {
+        "id": "receipt",
+        "slot": 1,
+        "title": "View receipt details",
+        "icon": "receipt_long",
+        "ariaLabel": "View receipt details for",
+        "statuses": ["COMPLETED"]
+      },
+      {
+        "id": "cancel",
+        "slot": 2,
+        "title": "Cancel reservation",
+        "icon": "delete",
+        "ariaLabel": "Cancel reservation",
+        "statuses": ["ACTIVE", "CONFIRMED"]
+      }
+    ],
+    "copy": {
+      "cancellationTitle": "Cancel Reservation",
+      "cancellationPrompt": "Are you sure you want to cancel reservation #",
+      "cancellationConsequences": "? The deposit will be released and the refund process will start.",
+      "keepActive": "Keep Reservation",
+      "confirmCancellation": "Confirm Cancellation",
+      "initiateNewDispatch": "Create New Reservation",
+      "guestFullName": "Customer Name",
+      "guestNamePlaceholder": "e.g. Aditi Sharma",
+      "contactPhone": "Phone Number",
+      "contactPhonePlaceholder": "+91 90000 00000",
+      "assignedVehicle": "Vehicle",
+      "dispatchVehicleOne": "Renault Triber (TN 01 EL 0007)",
+      "dispatchVehicleTwo": "Renault Triber (TN 38 BX 4410)",
+      "dispatchDate": "Pickup Date",
+      "estimatedReturn": "Return Date",
+      "cancel": "Cancel",
+      "confirmDispatchOrder": "Create Reservation",
+      "closeDetails": "Close",
+      "previewTitle": "Reservation Details",
+      "printReservation": "Print reservation",
+      "downloadReservation": "Download reservation",
+      "previewStatus": "Status",
+      "previewPickup": "Pickup",
+      "previewReturn": "Return",
+      "previewTotal": "Total",
+      "itineraryDetails": "Rental Details",
+      "pickupDetails": "Pickup",
+      "returnDetails": "Return",
+      "pickupLocation": "Pickup Location",
+      "destination": "Destination / Route",
+      "terrainProfile": "Terrain Profile",
+      "plannedDistance": "Planned Distance",
+      "billingScheme": "Billing Scheme",
+      "paymentMode": "Payment Mode",
+      "advancePaid": "Advance Paid",
+      "customerEmail": "Email Address",
+      "paymentSummary": "Payment Details",
+      "assetDossier": "Reservation Details • #",
+      "vehicleImageDescription": "A sleek, modern metallic Renault Triber car parked inside a pristine dark luxury showroom, illuminated by subtle soft ambient golden studio lights, reflective dark floor, hyper-realistic automotive aesthetic.",
+      "vehicleClass": "7-seat car",
+      "guestVerification": "Customer Verification",
+      "governmentIdLabel": "Government ID",
+      "emergencyHotline": "Emergency Contact",
+      "depositProtocol": "Security Deposit",
+      "manifestPdf": "Reservation PDF"
+    }
+  }
+}

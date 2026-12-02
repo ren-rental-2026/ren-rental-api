@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "chargeTypes": [
+      {
+        "id": "tollcharges",
+        "icon": "toll",
+        "label": "Toll Charges",
+        "description": "FASTag / toll receipts",
+        "amountField": "tollCharges"
+      },
+      {
+        "id": "fuelcharges",
+        "icon": "local_gas_station",
+        "label": "Fuel Charges",
+        "description": "Fuel adjustment",
+        "amountField": "fuelCharges"
+      },
+      {
+        "id": "drivercharges",
+        "icon": "sports_motorsports",
+        "label": "Driver Service Charges",
+        "description": "Driver or service fee",
+        "amountField": "driverCharges"
+      },
+      {
+        "id": "cleaningcharges",
+        "icon": "sanitizer",
+        "label": "Cleaning & Sanitization",
+        "description": "Cleaning fee",
+        "amountField": "cleaningCharges"
+      },
+      {
+        "id": "latereturncharges",
+        "icon": "alarm",
+        "label": "Late Return Penalty",
+        "description": "Late return fee",
+        "amountField": "lateReturnCharges"
+      },
+      {
+        "id": "damagecharges",
+        "icon": "build_circle",
+        "label": "Damage Assessment Fee",
+        "description": "Damage / repair fee",
+        "amountField": "damageCharges"
+      }
+    ],
+    "dispatchChecks": [
+      {
+        "id": "vehicle-physical-key-logged",
+        "label": "Vehicle key verified"
+      },
+      {
+        "id": "fuel-level-verified",
+        "label": "Fuel level verified"
+      },
+      {
+        "id": "odometer-verified",
+        "label": "Odometer verified"
+      }
+    ],
+    "billingSchemes": [
+      {
+        "id": "day",
+        "icon": "calendar_today",
+        "label": "Daily rate"
+      },
+      {
+        "id": "km",
+        "icon": "speed",
+        "label": "Per-kilometre rate"
+      },
+      {
+        "id": "package",
+        "icon": "inventory_2",
+        "label": "Package price"
+      }
+    ],
+    "invoiceSocialLinks": [
+      {
+        "id": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ren.rental",
+        "icon": "photo_camera"
+      },
+      {
+        "id": "whatsapp",
+        "label": "WhatsApp",
+        "url": "https://wa.me/919498059432",
+        "icon": "chat"
+      },
+      {
+        "id": "email",
+        "label": "Email",
+        "url": "mailto:ren.rental.2026@gmail.com",
+        "icon": "mail"
+      },
+      {
+        "id": "website",
+        "label": "Website",
+        "url": "https://ren-rental.pages.dev/",
+        "icon": "language"
+      }
+    ]
+  }
+}

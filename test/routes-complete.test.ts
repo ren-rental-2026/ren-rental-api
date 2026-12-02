@@ -1,0 +1,492 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import request from "supertest";
+import type { RequestHandler } from "express";
+const db = vi.hoisted(() => {
+  const model = () =>
+    Object.fromEntries(
+      [
+        "findUnique",
+        "findFirst",
+        "findMany",
+        "count",
+        "aggregate",
+        "create",
+        "update",
+        "delete",
+      ].map((method) => [method, vi.fn()]),
+    );
+  return {
+    $transaction: vi.fn(),
+    reservation: model(),
+    invoice: model(),
+    customer: model(),
+    vehicle: model(),
+    invoicePayment: model(),
+    intakeDraft: model(),
+    customerInquiry: model(),
+  };
+});
+vi.mock("../src/lib/prisma.js", () => ({ prisma: db }));
+vi.mock("../src/middleware/access.js", () => ({
+  requireAccess: ((_req, res, next) => {
+    res.locals.actorId = "staff";
+    next();
+  }) satisfies RequestHandler,
+}));
+import { app } from "../src/app.js";
+const id = "11111111-1111-4111-8111-111111111111",
+  key = "22222222-2222-4222-8222-222222222222";
+const rental = {
+  pickupAt: "2027-01-01T00:00:00Z",
+  returnAt: "2027-01-02T00:00:00Z",
+  billingScheme: "PACKAGE",
+  packageAmountRupees: 1000,
+  paymentMethod: "CASH",
+};
+const booking = {
+  ...rental,
+  id,
+  reference: "RR-1",
+  customerId: id,
+  vehicleId: key,
+  terrain: "highway",
+  plannedDistanceKm: 100,
+  pickupLocation: "Komarapalayam",
+  destination: "Salem",
+  advancePaidRupees: 0,
+  securityDepositRupees: 0,
+  dispatchChecks: [],
+  currency: "INR",
+  status: "PENDING",
+  pickupAt: new Date(rental.pickupAt),
+  returnAt: new Date(rental.returnAt),
+  updatedAt: new Date(),
+  customer: { fullName: "Person", phoneNumber: "9876543210", email: null },
+  vehicle: { id: key },
+};
+const invoiceBody = {
+  reference: "INV-1",
+  reservationId: id,
+  subtotalRupees: 1000,
+  lineItems: [{ description: "Rental", quantity: 1, unitAmountRupees: 1000 }],
+};
+beforeEach(() => {
+  vi.resetAllMocks();
+  db.$transaction.mockImplementation(async (work) =>
+    typeof work === "function" ? work(db) : Promise.all(work),
+  );
+  for (const name of [
+    "reservation",
+    "invoice",
+    "customer",
+    "vehicle",
+    "invoicePayment",
+    "intakeDraft",
+    "customerInquiry",
+  ] as const) {
+    db[name].findMany.mockResolvedValue([]);
+    db[name].count.mockResolvedValue(0);
+    db[name].findUnique.mockResolvedValue(null);
+    db[name].findFirst.mockResolvedValue(null);
+    db[name].create.mockImplementation(async ({ data }) => ({ id, ...data }));
+    db[name].update.mockImplementation(async ({ data }) => ({ id, ...data }));
+    db[name].aggregate.mockResolvedValue({
+      _sum: {
+        totalRupees: null,
+        amountRupees: null,
+        securityDepositRupees: null,
+      },
+      _count: 0,
+    });
+  }
+  db.reservation.findUnique.mockResolvedValue(booking);
+  db.vehicle.findUnique.mockResolvedValue({ active: true });
+  db.invoice.findUnique.mockResolvedValue({
+    id,
+    status: "PENDING",
+    dueAt: null,
+    totalRupees: 1000,
+    payments: [],
+  });
+});
+it.each(["customers", "vehicles", "reservations", "invoices", "drafts"])(
+  "lists %s with pagination",
+  async (route) => {
+    const response = await request(app).get("/api/v1/" + route);
+    expect(response.status).toBe(200);
+    expect(response.body.pagination.total).toBe(0);
+  },
+);
+it("uses search, status, month and sorting criteria", async () => {
+  for (const route of ["reservations", "invoices"]) {
+    const response = await request(app)
+      .get("/api/v1/" + route)
+      .query({
+        search: "Person",
+        year: 2027,
+        month: 1,
+        status: "PENDING",
+        sort: route === "invoices" ? "issuedAt" : "totalAmountRupees",
+        order: "asc",
+        page: 2,
+      });
+    expect(response.status).toBe(200);
+    const args =
+      db[route === "invoices" ? "invoice" : "reservation"].findMany.mock
+        .calls[0][0];
+    expect(args.skip).toBe(20);
+    expect(args.where.OR).toHaveLength(route === "invoices" ? 4 : 3);
+    expect(
+      (
+        await request(app)
+          .get("/api/v1/" + route)
+          .query({ year: 2027 })
+      ).status,
+    ).toBe(400);
+  }
+  expect(
+    (await request(app).get("/api/v1/invoices").query({ reservationId: id }))
+      .status,
+  ).toBe(200);
+  expect(
+    (await request(app).get("/api/v1/customers").query({ search: "987" }))
+      .status,
+  ).toBe(200);
+  expect(db.customer.findMany.mock.calls[0][0].where.OR).toHaveLength(3);
+});
+it("creates, reads and edits customers while rejecting duplicates and empty edits", async () => {
+  const body = { fullName: "Person", phoneNumber: "9876543210" };
+  expect((await request(app).post("/api/v1/customers").send(body)).status).toBe(
+    201,
+  );
+  expect((await request(app).get("/api/v1/customers/" + id)).status).toBe(404);
+  db.customer.findUnique.mockResolvedValue({ id, ...body });
+  expect((await request(app).post("/api/v1/customers").send(body)).status).toBe(
+    409,
+  );
+  expect(
+    (await request(app).get("/api/v1/customers/" + id)).body.data.fullName,
+  ).toBe("Person");
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/customers/" + id)
+        .send({ fullName: "Updated" })
+    ).body.data.fullName,
+  ).toBe("Updated");
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/customers/" + id)
+        .send({})
+    ).status,
+  ).toBe(400);
+});
+it("returns session identity and protected content", async () => {
+  expect((await request(app).get("/api/v1/session")).body.data.subject).toBe(
+    "staff",
+  );
+  for (const name of [
+    "reservation",
+    "billing",
+    "admin",
+    "reservationUi",
+    "billingUi",
+  ]) {
+    const response = await request(app).get("/api/v1/content/" + name);
+    expect(response.status).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+  }
+  expect((await request(app).get("/missing")).status).toBe(404);
+});
+it.each([null, 200])(
+  "calculates dashboard totals with aggregate %s",
+  async (amount) => {
+    const aggregate = {
+      _sum: {
+        totalRupees: amount,
+        amountRupees: amount,
+        securityDepositRupees: amount,
+      },
+      _count: 1,
+    };
+    db.reservation.aggregate.mockResolvedValue(aggregate);
+    db.invoice.aggregate.mockResolvedValue(aggregate);
+    db.invoicePayment.aggregate.mockResolvedValue(aggregate);
+    const response = await request(app).get("/api/v1/dashboard/summary");
+    expect(response.status).toBe(200);
+    expect(response.body.data.depositsHeldRupees).toBe(amount ?? 0);
+    expect(response.body.data.invoices.pendingAmountRupees).toBe(0);
+  },
+);
+it("captures callback details and optional values", async () => {
+  for (const extras of [{}, { name: "Person", email: "p@example.com" }]) {
+    const response = await request(app)
+      .post("/api/v1/inquiries/callback")
+      .send({ mobile: "9876543210", travelDate: "2099-01-01", ...extras });
+    expect(response.status).toBe(201);
+    expect(response.body.data.status).toBe("RECEIVED");
+  }
+  expect(db.customerInquiry.create.mock.calls[0][0].data.name).toBeNull();
+});
+it("creates, reads and deletes own drafts", async () => {
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/drafts")
+        .send({ kind: "reservation", form: {} })
+    ).status,
+  ).toBe(201);
+  db.intakeDraft.findFirst.mockResolvedValue({ id, kind: "reservation" });
+  expect((await request(app).get("/api/v1/drafts/" + id)).body.data.id).toBe(
+    id,
+  );
+  expect((await request(app).delete("/api/v1/drafts/" + id)).status).toBe(204);
+  expect(db.intakeDraft.delete).toHaveBeenCalledWith({
+    where: { id, ownerId: "staff" },
+  });
+});
+it("quotes, previews and updates reservation dates and optional rates", async () => {
+  const quote = {
+    ...rental,
+    terrain: "urban",
+    plannedDistanceKm: 0,
+    pickupLocation: "Town",
+    destination: "Town",
+  };
+  expect(
+    (await request(app).post("/api/v1/reservations/quote").send(quote)).body
+      .data.totalAmountRupees,
+  ).toBe(1000);
+  expect(
+    (await request(app).get("/api/v1/reservations/" + id)).body.data.reference,
+  ).toBe("RR-1");
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    dailyRateRupees: 1,
+    extraHourRateRupees: 1,
+    perKmRateRupees: 1,
+    packageAmountRupees: null,
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ ...rental, packageAmountRupees: 500 });
+  expect(response.status).toBe(200);
+  expect(response.body.data.totalAmountRupees).toBe(500);
+});
+it.each(["", "/status", "/cancellation"])(
+  "handles missing reservation on edit %s",
+  async (suffix) => {
+    db.reservation.findUnique.mockResolvedValue(null);
+    expect(
+      (
+        await request(app)
+          .patch("/api/v1/reservations/" + id + suffix)
+          .send(
+            suffix === "/status"
+              ? { status: "ACTIVE" }
+              : suffix
+                ? { reason: "Change" }
+                : { destination: "Town" },
+          )
+      ).status,
+    ).toBe(404);
+    expect((await request(app).get("/api/v1/reservations/" + id)).status).toBe(
+      404,
+    );
+  },
+);
+it("cancels open bookings and rejects closed lifecycle operations", async () => {
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/reservations/" + id + "/cancellation")
+        .send({ reason: "Changed plans" })
+    ).body.data.status,
+  ).toBe("CANCELLED");
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/reservations/" + id + "/status")
+        .send({ status: "CONFIRMED" })
+    ).status,
+  ).toBe(200);
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+  });
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/reservations/" + id + "/cancellation")
+        .send({ reason: "Changed" })
+    ).status,
+  ).toBe(409);
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/reservations/" + id + "/status")
+        .send({ status: "ACTIVE" })
+    ).status,
+  ).toBe(409);
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "CONFIRMED",
+  });
+  db.reservation.findFirst.mockResolvedValue({ id });
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/reservations/" + id + "/status")
+        .send({ status: "ACTIVE" })
+    ).status,
+  ).toBe(409);
+});
+it("quotes billing and creates generic invoices with each initial status", async () => {
+  expect(
+    (await request(app).post("/api/v1/invoices/quote").send(rental)).body.data
+      .totalRupees,
+  ).toBe(1000);
+  for (const [extras, status] of [
+    [{}, "PENDING"],
+    [{ dueAt: "2020-01-01T00:00:00Z" }, "OVERDUE"],
+    [{ dueAt: "2099-01-01T00:00:00Z" }, "PENDING"],
+    [{ discountRupees: 1000 }, "PAID"],
+  ] as const) {
+    const response = await request(app)
+      .post("/api/v1/invoices")
+      .send({ ...invoiceBody, ...extras });
+    expect(response.status).toBe(201);
+    expect(response.body.data.status).toBe(status);
+  }
+  expect((await request(app).get("/api/v1/invoices/" + id)).status).toBe(200);
+  expect((await request(app).delete("/api/v1/invoices/" + id)).status).toBe(
+    405,
+  );
+});
+it.each([undefined, "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"])(
+  "creates an unpaid intake with due date %s",
+  async (dueAt) => {
+    const response = await request(app)
+      .post("/api/v1/invoices/intake")
+      .send({ reference: "INV-2", reservationId: id, dueAt, intake: rental });
+    expect(response.status).toBe(201);
+    expect(response.body.data.status).toBe(
+      dueAt?.startsWith("2020") ? "OVERDUE" : "PENDING",
+    );
+  },
+);
+it.each([null, { status: "CANCELLED" }])(
+  "rejects billing against unavailable reservation %j",
+  async (value) => {
+    db.reservation.findUnique.mockResolvedValue(value);
+    expect(
+      (await request(app).post("/api/v1/invoices").send(invoiceBody)).status,
+    ).toBe(409);
+    expect(
+      (
+        await request(app)
+          .post("/api/v1/invoices/intake")
+          .send({ reference: "INV", reservationId: id, intake: rental })
+      ).status,
+    ).toBe(409);
+  },
+);
+it("handles missing and void invoices", async () => {
+  db.invoice.findUnique.mockResolvedValue(null);
+  expect((await request(app).get("/api/v1/invoices/" + id)).status).toBe(404);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/invoices/" + id + "/void")
+        .send({ reason: "Error" })
+    ).status,
+  ).toBe(404);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/invoices/" + id + "/payments")
+        .set("Idempotency-Key", key)
+        .send({ method: "CASH", amountRupees: 1 })
+    ).status,
+  ).toBe(404);
+  db.invoice.findUnique.mockResolvedValue({ status: "VOID", payments: [] });
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/invoices/" + id + "/void")
+        .send({ reason: "Error" })
+    ).status,
+  ).toBe(409);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/invoices/" + id + "/payments")
+        .set("Idempotency-Key", key)
+        .send({ method: "CASH", amountRupees: 1 })
+    ).status,
+  ).toBe(409);
+});
+it.each([null, new Date("2099-01-01"), new Date(0)])(
+  "settles invoices and calculates partial status for dueAt %s",
+  async (dueAt) => {
+    db.invoice.findUnique.mockResolvedValue({
+      status: "PENDING",
+      totalRupees: 1000,
+      dueAt,
+      payments: [{ amountRupees: 100 }],
+    });
+    for (const amountRupees of [100, 900]) {
+      const response = await request(app)
+        .post("/api/v1/invoices/" + id + "/payments")
+        .set("Idempotency-Key", key)
+        .send({ method: "CASH", amountRupees, paidAt: "2020-01-01T00:00:00Z" });
+      expect(response.status).toBe(201);
+      expect(response.body.data.invoice.status).toBe(
+        amountRupees === 900
+          ? "PAID"
+          : dueAt?.getTime() === 0
+            ? "OVERDUE"
+            : "PENDING",
+      );
+    }
+  },
+);
+it.each([
+  { method: "UPI" },
+  { reference: "new" },
+  { paidAt: "2020-01-02T00:00:00Z" },
+  { paidAt: "2020-01-01T00:00:00Z" },
+])("checks every payment retry attribute %j", async (override) => {
+  db.invoice.findUnique.mockResolvedValue({
+    payments: [
+      {
+        idempotencyKey: key,
+        amountRupees: 100,
+        method: "CASH",
+        reference: "old",
+        paidAt: new Date("2020-01-01"),
+      },
+    ],
+  });
+  const response = await request(app)
+    .post("/api/v1/invoices/" + id + "/payments")
+    .set("Idempotency-Key", key)
+    .send({ method: "CASH", amountRupees: 100, reference: "old", ...override });
+  expect(response.status).toBe(
+    override.paidAt === "2020-01-01T00:00:00Z" ? 201 : 409,
+  );
+});
+
+it("preserves nullable day rates when editing a package reservation", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    dailyRateRupees: null,
+    extraHourRateRupees: null,
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ destination: "Erode" });
+  expect(response.status).toBe(200);
+  expect(response.body.data.totalAmountRupees).toBe(1000);
+});

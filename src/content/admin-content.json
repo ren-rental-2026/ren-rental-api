@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "brandName": "Ren Rental",
+    "systemStatus": {
+      "label": "System status: encrypted",
+      "icon": "lock"
+    },
+    "navigationItems": [
+      {
+        "id": "all-reservations",
+        "path": "/admin/all-reservations",
+        "page": "all-reservations",
+        "icon": "calendar_month",
+        "label": "All Reservations",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 1
+      },
+      {
+        "id": "reservations",
+        "path": "/admin/reservations",
+        "page": "reservations",
+        "icon": "add_circle",
+        "label": "New Reservation",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 2
+      },
+      {
+        "id": "billing-history",
+        "path": "/admin/billing-history",
+        "page": "billing-history",
+        "icon": "receipt_long",
+        "label": "Billing History",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 3
+      },
+      {
+        "id": "billing",
+        "path": "/admin/billing",
+        "page": "billing",
+        "icon": "request_quote",
+        "label": "Generate Bill",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 4
+      },
+      {
+        "id": "settings",
+        "path": "/admin/setting",
+        "page": "settings",
+        "icon": "tune",
+        "label": "Settings",
+        "section": "systemConfig",
+        "sectionLabel": "Settings",
+        "sortOrder": 5
+      }
+    ],
+    "pages": {
+      "reservations": {
+        "title": "Reservations",
+        "description": "Create and manage vehicle reservations."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Admin settings will appear here."
+      }
+    }
+  }
+}

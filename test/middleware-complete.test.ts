@@ -1,0 +1,73 @@
+import { afterEach, expect, it, vi } from "vitest";
+import express from "express";
+import request from "supertest";
+import type { Request, Response, NextFunction } from "express";
+import { errorHandler, ApiError } from "../src/middleware/errors.js";
+import { requestContext } from "../src/middleware/security.js";
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+it("forwards errors when headers were already sent", () => {
+  const next = vi.fn(),
+    error = new Error("stream failure");
+  errorHandler(error, {} as Request, { headersSent: true } as Response, next);
+  expect(next).toHaveBeenCalledWith(error);
+});
+it.each([
+  [{ code: "P2002" }, 409],
+  [{ code: "P2003" }, 409],
+  [{ code: "P2025" }, 404],
+  [{ code: "P1001" }, 503],
+  [{ type: "encoding.unsupported" }, 415],
+  [new Error("secret database details"), 500],
+  [new ApiError(400, "Bad request"), 400],
+])("maps error %j without exposing internals", async (error, status) => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const app = express();
+  app.get("/", (_req, _res, next) => next(error));
+  app.use(errorHandler);
+  const result = await request(app).get("/");
+  expect(result.status).toBe(status);
+  expect(JSON.stringify(result.body)).not.toContain("secret database details");
+  if (status === 500) expect(log).toHaveBeenCalled();
+});
+it("records production writes with and without an actor but never logs request bodies", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  const app = express();
+  app.use(requestContext);
+  app.get("/", (_q, s) => s.sendStatus(200));
+  app.post("/", (_q, s) => s.sendStatus(201));
+  app.post("/staff", (_q, s) => {
+    s.locals.actorId = "staff";
+    s.sendStatus(201);
+  });
+  await request(app).get("/");
+  expect(log).not.toHaveBeenCalled();
+  await request(app).post("/");
+  await request(app).post("/staff");
+  expect(JSON.parse(log.mock.calls[0][0]).actorId).toBeNull();
+  expect(JSON.parse(log.mock.calls[1][0]).actorId).toBe("staff");
+});
+it("constructs and reuses the configured Cloudflare guard", async () => {
+  vi.resetModules();
+  vi.stubEnv("CF_ACCESS_TEAM_DOMAIN", "https://test.cloudflareaccess.com");
+  vi.stubEnv("CF_ACCESS_AUDIENCE", "test-audience");
+  vi.stubEnv("ADMIN_EMAILS", "staff@example.com");
+  const { requireAccess, createAccessGuard } =
+    await import("../src/middleware/access.js");
+  const req = { get: () => undefined } as unknown as Request;
+  const next = vi.fn();
+  requireAccess(req, {} as Response, next as NextFunction);
+  requireAccess(req, {} as Response, next as NextFunction);
+  expect(next).toHaveBeenCalledTimes(2);
+  expect(next.mock.calls[0][0].statusCode).toBe(401);
+  expect(() =>
+    createAccessGuard({
+      issuer: "https://test.cloudflareaccess.com",
+      audience: "valid",
+      emails: [],
+    }),
+  ).toThrow();
+});

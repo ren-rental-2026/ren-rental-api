@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum BillingScheme {
+  DAY
+  KILOMETRE
+  PACKAGE
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  VOID
+}
+
+model Customer {
+  id             String        @id @default(uuid()) @db.Uuid
+  fullName       String        @db.VarChar(160)
+  phoneNumber    String        @unique @db.VarChar(20)
+  email          String?       @db.VarChar(254)
+  governmentId   String?       @db.VarChar(80)
+  emergencyPhone String?       @db.VarChar(40)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  reservations   Reservation[]
+}
+
+model Vehicle {
+  id                 String        @id @default(uuid()) @db.Uuid
+  make               String        @db.VarChar(80)
+  model              String        @db.VarChar(80)
+  variant            String?       @db.VarChar(80)
+  modelYear          Int
+  registrationNumber String        @unique @db.VarChar(20)
+  seatCount          Int
+  active             Boolean       @default(true)
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
+  reservations       Reservation[]
+}
+
+model Reservation {
+  id                    String            @id @default(uuid()) @db.Uuid
+  reference             String            @unique @db.VarChar(40)
+  customerId            String            @db.Uuid
+  vehicleId             String            @db.Uuid
+  status                ReservationStatus @default(PENDING)
+  pickupAt              DateTime          @db.Timestamptz(3)
+  returnAt              DateTime          @db.Timestamptz(3)
+  pickupLocation        String            @db.VarChar(200)
+  destination           String            @db.VarChar(200)
+  terrain               String            @db.VarChar(40)
+  plannedDistanceKm     Int
+  billingScheme         BillingScheme
+  dailyRateRupees       Int?
+  extraHourRateRupees   Int?
+  perKmRateRupees       Int?
+  packageAmountRupees   Int?
+  totalAmountRupees     Int
+  advancePaidRupees     Int               @default(0)
+  securityDepositRupees Int               @default(0)
+  paymentMethod         PaymentMethod
+  currency              String            @default("INR") @db.Char(3)
+  dispatchChecks        String[]          @default([])
+  cancellationReason    String?           @db.VarChar(300)
+  createdAt             DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
+  customer              Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicle               Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  invoices              Invoice[]
+
+  @@index([status, pickupAt])
+  @@index([customerId, createdAt])
+  @@index([vehicleId, pickupAt, returnAt])
+}
+
+model Invoice {
+  id                   String        @id @default(uuid()) @db.Uuid
+  reference            String        @unique @db.VarChar(40)
+  reservationId        String        @db.Uuid
+  status               InvoiceStatus @default(PENDING)
+  issuedAt             DateTime      @default(now()) @db.Timestamptz(3)
+  dueAt                DateTime?     @db.Timestamptz(3)
+  subtotalRupees       Int
+  taxRupees            Int           @default(0)
+  discountRupees       Int           @default(0)
+  totalRupees          Int
+  currency             String        @default("INR") @db.Char(3)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+  reservation          Reservation   @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  intakeSnapshot       Json?
+  customerSnapshot     Json?
+  vehicleSnapshot      Json?
+  voidReason           String? @db.VarChar(300)
+  voidedAt             DateTime? @db.Timestamptz(3)
+  lineItems            InvoiceLineItem[]
+  payments             InvoicePayment[]
+
+  @@index([status, issuedAt])
+  @@index([reservationId])
+}
+
+model InvoiceLineItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  invoiceId        String  @db.Uuid
+  description      String  @db.VarChar(200)
+  quantity         Int     @default(1)
+  unitAmountRupees Int
+  amountRupees     Int
+  invoice          Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model InvoicePayment {
+  id           String        @id @default(uuid()) @db.Uuid
+  invoiceId    String        @db.Uuid
+  method       PaymentMethod
+  amountRupees Int
+  paidAt       DateTime      @default(now()) @db.Timestamptz(3)
+  reference    String?       @db.VarChar(100)
+  invoice      Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  idempotencyKey String? @db.VarChar(80)
+  @@unique([invoiceId, idempotencyKey])
+  @@index([invoiceId, paidAt])
+}
+
+model CustomerInquiry {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String?  @db.VarChar(80)
+  email            String?  @db.VarChar(254)
+  phoneNumber      String   @db.VarChar(15)
+  preferredTravelAt DateTime @db.Timestamptz(3)
+  source           String   @default("callback") @db.VarChar(30)
+  status           String   @default("RECEIVED") @db.VarChar(20)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([phoneNumber, createdAt])
+}
+
+model IntakeDraft {
+ id String @id @default(uuid()) @db.Uuid
+ ownerId String @db.VarChar(200)
+ kind String @db.VarChar(20)
+ payload Json
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ updatedAt DateTime @updatedAt @db.Timestamptz(3)
+ @@index([ownerId, kind])
+}
