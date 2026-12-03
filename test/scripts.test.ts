@@ -67,8 +67,8 @@ it.each(["audit", "outdated"])(
 );
 it("copies content to the compiled application directory", async () => {
   await import("../scripts/copy-content.js");
-  expect(String(mocks.mkdir.mock.calls[0][0])).toContain("dist/src/content/");
-  expect(String(mocks.cp.mock.calls[0][0])).toContain("src/content/");
+  expect(String(mocks.mkdir.mock.calls[0][0])).toContain("dist/src/AEM/");
+  expect(String(mocks.cp.mock.calls[0][0])).toContain("src/AEM/");
   expect(mocks.cp.mock.calls[0][2]).toEqual({ recursive: true });
 });
 it("formats generated TypeScript recursively without changing other files", async () => {

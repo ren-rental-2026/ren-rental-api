@@ -11,7 +11,19 @@ Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisionin
 5. GET /health and GET /api/v1/content/home work without a database.
 6. Once the database is provisioned, create/review migrations with npm run db:migrate. No database or migrations have been deployed by this security review.
 
-Build/start: npm run build then npm start. The build copies bundled JSON into dist/src/content and starts dist/src/server.js.
+Build/start: npm run build then npm start. The build copies versioned, repo-managed AEM content from `src/AEM/` into `dist/src/AEM/`; the API serves those files through `/api/v1/content/:key`.
+
+## Cloudflare Workers POC
+
+The API has a Workers entry point at `src/worker.ts`; the existing Node/Express server remains available for local API development. Install dependencies, run `npx wrangler login`, then use `npm run cf:dev` for the local Workers runtime or `npm run cf:deploy` to publish the first POC. The POC exposes `/health` and bundled public AEM endpoints, including `/api/v1/content/home`, and allows the local UI origin `http://localhost:5173`. The UI can continue using its local AEM content; this deployment does not wire UI screens to the API.
+
+The first deploy does not include database-backed reservation, billing, or admin workflows. No PostgreSQL database is provisioned yet. Once PostgreSQL exists, create a Cloudflare Hyperdrive configuration, add its ID as the `HYPERDRIVE` binding in `wrangler.jsonc`, and run the Prisma migrations against that database before deploying the full API. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
+
+Cloudflare CLI authentication is required before deploy (`npx wrangler login`). Use `npm run cf:types` after changing Worker bindings to refresh generated environment types.
+
+## AEM content source
+
+`src/AEM/` is the source of truth for stable copy and UI configuration: home page, founders, locations, reservation and billing form options, navigation, and history labels. Edit these JSON files in Git and deploy the API to publish changes. Do not put customer, reservation, invoice, payment, inquiry, or history records here; those are operational database records. The API does not write AEM content to PostgreSQL.
 
 ## Cloudflare login and authorization
 

@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "cf:types": "wrangler types",
     "build": "tsc -p tsconfig.json && node scripts/copy-content.js",
     "start": "node dist/src/server.js",
     "lint": "eslint .",
@@ -47,7 +50,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   },
   "overrides": {
     "effect": "3.22.1"
