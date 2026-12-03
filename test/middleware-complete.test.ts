@@ -71,3 +71,21 @@ it("constructs and reuses the configured Cloudflare guard", async () => {
     }),
   ).toThrow();
 });
+it("configures the Cloudflare access guard explicitly", async () => {
+  vi.resetModules();
+  const { configureAccessGuard, requireAccess } =
+    await import("../src/middleware/access.js");
+  configureAccessGuard({
+    issuer: "https://test.cloudflareaccess.com",
+    audience: "test-audience",
+    emails: ["staff@example.com"],
+  });
+  const next = vi.fn();
+  requireAccess(
+    { get: () => undefined } as unknown as Request,
+    {} as Response,
+    next as NextFunction,
+  );
+  expect(next).toHaveBeenCalledOnce();
+  expect(next.mock.calls[0][0].statusCode).toBe(401);
+});

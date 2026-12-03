@@ -3,6 +3,14 @@ import { readdir, readFile } from "node:fs/promises";
 import { z } from "zod";
 import testConfig from "../vitest.config.js";
 import lintConfig from "../eslint.config.js";
+vi.mock("prisma/config", () => ({
+  defineConfig: (config: {
+    schema?: string;
+    migrations?: { path?: string };
+    datasource?: { url?: string };
+  }) => config,
+  env: (name: string) => process.env[name],
+}));
 afterEach(() => vi.unstubAllEnvs());
 it("enforces every coverage metric per authored file", () => {
   expect(testConfig.test?.coverage).toMatchObject({

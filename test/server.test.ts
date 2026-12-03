@@ -11,7 +11,7 @@ vi.mock("../src/lib/prisma.js", () => ({
   disconnectDatabase: mock.disconnect,
 }));
 vi.mock("../src/middleware/access.js", () => ({
-  createAccessGuard: mock.guard,
+  configureAccessGuard: mock.guard,
 }));
 let signals: Record<string, () => void>;
 beforeEach(() => {

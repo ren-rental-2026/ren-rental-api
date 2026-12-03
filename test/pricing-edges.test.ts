@@ -14,7 +14,7 @@ const rental = {
   destination: "Town",
 };
 afterEach(() => {
-  vi.doUnmock("node:fs");
+  vi.doUnmock("../src/AEM/reservation-content.json");
   vi.resetModules();
 });
 it("rejects reversed dates even when called directly", () => {
@@ -40,8 +40,8 @@ it("includes custom charges in the calculated invoice", () => {
 });
 it("handles a missing terrain configuration with the documented zero surcharge fallback", async () => {
   vi.resetModules();
-  vi.doMock("node:fs", () => ({
-    readFileSync: () => JSON.stringify({ content: { terrainProfiles: [] } }),
+  vi.doMock("../src/AEM/reservation-content.json", () => ({
+    default: { content: { terrainProfiles: [] } },
   }));
   const { reservationTotal: total } = await import("../src/lib/pricing.js");
   expect(total(reservationQuoteSchema.parse(rental))).toBe(1000);
