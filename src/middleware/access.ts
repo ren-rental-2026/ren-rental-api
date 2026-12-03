@@ -69,6 +69,15 @@ export function createAccessGuard(
   };
 }
 let guard: RequestHandler | undefined;
+
+export function configureAccessGuard(config: {
+  issuer: string;
+  audience: string;
+  emails: string[];
+}) {
+  guard = createAccessGuard(config);
+}
+
 export const requireAccess: RequestHandler = (req, res, next) => {
   if (!guard) {
     try {

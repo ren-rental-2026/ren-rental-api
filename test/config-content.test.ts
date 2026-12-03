@@ -31,7 +31,7 @@ it("configures Prisma schema, migrations and external database URL", async () =>
   expect(config.migrations?.path).toContain("prisma/migrations");
   expect(config.datasource?.url).toBe(process.env.DATABASE_URL);
 });
-const directory = new URL("../src/content/", import.meta.url);
+const directory = new URL("../src/AEM/", import.meta.url);
 const files = (await readdir(directory)).filter((file) =>
   file.endsWith(".json"),
 );

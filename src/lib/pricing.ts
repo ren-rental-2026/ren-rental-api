@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import { z } from "zod";
+import reservationContent from "../AEM/reservation-content.json" with { type: "json" };
 import {
   billingIntakeSchema,
   moneySchema,
@@ -15,14 +15,7 @@ const terrainProfiles = z
       ),
     }),
   })
-  .parse(
-    JSON.parse(
-      readFileSync(
-        new URL("../content/reservation-content.json", import.meta.url),
-        "utf8",
-      ),
-    ),
-  ).content.terrainProfiles;
+  .parse(reservationContent).content.terrainProfiles;
 function baseRental(input: z.output<typeof rentalFields>, distance: number) {
   if (input.returnAt <= input.pickupAt)
     throw new ApiError(400, "Return must be after pickup.", "INVALID_DURATION");

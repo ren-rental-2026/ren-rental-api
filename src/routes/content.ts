@@ -1,19 +1,26 @@
 import { Router } from "express";
-import { readFile } from "node:fs/promises";
+import adminContent from "../AEM/admin-content.json" with { type: "json" };
+import billingContent from "../AEM/billing-content.json" with { type: "json" };
+import billingUi from "../AEM/billing-history-ui.json" with { type: "json" };
+import founders from "../AEM/founders.json" with { type: "json" };
+import homeContent from "../AEM/home-content.json" with { type: "json" };
+import locations from "../AEM/locations.json" with { type: "json" };
+import reservationContent from "../AEM/reservation-content.json" with { type: "json" };
+import reservationUi from "../AEM/all-reservation-ui.json" with { type: "json" };
 import { z } from "zod";
 import { ApiError } from "../middleware/errors.js";
+import { requireAccess } from "../middleware/access.js";
 
 const files = {
-  home: "home-content.json",
-  founders: "founders.json",
-  reservation: "reservation-content.json",
-  billing: "billing-content.json",
-  admin: "admin-content.json",
-  reservationUi: "all-reservation-ui.json",
-  billingUi: "billing-history-ui.json",
-  locations: "locations.json",
+  home: homeContent,
+  founders,
+  reservation: reservationContent,
+  billing: billingContent,
+  admin: adminContent,
+  reservationUi,
+  billingUi,
+  locations,
 } as const;
-import { requireAccess } from "../middleware/access.js";
 export const contentRouter = Router();
 contentRouter.get(
   "/:key",
@@ -35,14 +42,12 @@ contentRouter.get(
         "Content resource was not found.",
         "CONTENT_NOT_FOUND",
       );
-    const path = new URL(`../content/${files[key.data]}`, import.meta.url);
-    const content = JSON.parse(await readFile(path, "utf8"));
     res.setHeader(
       "Cache-Control",
       ["home", "founders", "locations"].includes(key.data)
         ? "public, max-age=300"
         : "no-store",
     );
-    res.json({ data: content });
+    res.json({ data: files[key.data] });
   },
 );
