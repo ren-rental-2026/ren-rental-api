@@ -1,5 +1,16 @@
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 export default defineConfig({
+  resolve: {
+    alias: {
+      "cloudflare:node": fileURLToPath(
+        new URL("./test/cloudflare-node.ts", import.meta.url),
+      ),
+      "cloudflare:workers": fileURLToPath(
+        new URL("./test/cloudflare-workers.ts", import.meta.url),
+      ),
+    },
+  },
   test: {
     environment: "node",
     include: ["test/**/*.test.ts"],

@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { resetCloudflareNodeMock } from "./cloudflare-node.js";
+import { resetCloudflareWorkersMock } from "./cloudflare-workers.js";
+
+const mocks = vi.hoisted(() => ({
+  app: { listen: vi.fn() },
+  createApp: vi.fn(),
+  configureDatabase: vi.fn(),
+  configureAccessGuard: vi.fn(),
+}));
+
+vi.mock("../src/app.js", () => ({ createApp: mocks.createApp }));
+vi.mock("../src/lib/prisma.js", () => ({
+  configureDatabase: mocks.configureDatabase,
+}));
+vi.mock("../src/middleware/access.js", () => ({
+  configureAccessGuard: mocks.configureAccessGuard,
+}));
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.clearAllMocks();
+  resetCloudflareNodeMock();
+  resetCloudflareWorkersMock();
+  mocks.createApp.mockReturnValue(mocks.app);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+it("starts the worker with local CORS defaults", async () => {
+  const worker = await import("../src/worker.js");
+  const { handlerOptions } = await import("./cloudflare-node.js");
+  expect(worker.default).toEqual({ mockHttpServerHandler: true, port: 8787 });
+  expect(handlerOptions).toEqual([{ port: 8787 }]);
+  expect(mocks.createApp).toHaveBeenCalledWith(["http://localhost:5173"]);
+  expect(mocks.app.listen).toHaveBeenCalledWith(8787);
+  expect(mocks.configureDatabase).not.toHaveBeenCalled();
+  expect(mocks.configureAccessGuard).not.toHaveBeenCalled();
+});
+
+it("applies worker CORS, Hyperdrive, and Access bindings", async () => {
+  const { resetCloudflareWorkersMock } =
+    await import("./cloudflare-workers.js");
+  resetCloudflareWorkersMock({
+    CORS_ORIGIN: "https://one.example, , https://two.example ",
+    HYPERDRIVE: { connectionString: "postgresql://worker" },
+    CF_ACCESS_TEAM_DOMAIN: "https://team.cloudflareaccess.com",
+    CF_ACCESS_AUDIENCE: "worker-audience",
+    ADMIN_EMAILS: "one@example.com, two@example.com ",
+  });
+  await import("../src/worker.js");
+  expect(mocks.createApp).toHaveBeenCalledWith([
+    "https://one.example",
+    "https://two.example",
+  ]);
+  expect(mocks.configureDatabase).toHaveBeenCalledWith("postgresql://worker");
+  expect(mocks.configureAccessGuard).toHaveBeenCalledWith({
+    issuer: "https://team.cloudflareaccess.com",
+    audience: "worker-audience",
+    emails: ["one@example.com", "two@example.com"],
+  });
+});
+
+it.each([
+  { CF_ACCESS_TEAM_DOMAIN: "https://team.cloudflareaccess.com" },
+  {
+    CF_ACCESS_TEAM_DOMAIN: "https://team.cloudflareaccess.com",
+    CF_ACCESS_AUDIENCE: "worker-audience",
+  },
+  { CORS_ORIGIN: "", CF_ACCESS_TEAM_DOMAIN: "" },
+])(
+  "skips incomplete Access settings and supports empty CORS origins: %o",
+  async (bindings) => {
+    const { resetCloudflareWorkersMock } =
+      await import("./cloudflare-workers.js");
+    resetCloudflareWorkersMock(bindings);
+    await import("../src/worker.js");
+    expect(mocks.configureAccessGuard).not.toHaveBeenCalled();
+    if (bindings.CORS_ORIGIN === "")
+      expect(mocks.createApp).toHaveBeenCalledWith([]);
+  },
+);

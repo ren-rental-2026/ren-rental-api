@@ -53,3 +53,19 @@ it("lazily creates one client and binds methods to it", async () => {
   });
   expect(mocks.disconnect).toHaveBeenCalledWith(mocks.model);
 });
+it("uses an explicitly configured database connection", async () => {
+  const db = await import("../src/lib/prisma.js");
+  db.configureDatabase("postgresql://configured");
+  expect(db.prisma.reservation).toBe(mocks.model);
+  expect(mocks.adapter).toHaveBeenCalledWith({
+    connectionString: "postgresql://configured",
+  });
+});
+it("rejects database configuration after the client has been created", async () => {
+  vi.stubEnv("DATABASE_URL", "postgresql://test");
+  const db = await import("../src/lib/prisma.js");
+  void db.prisma.reservation;
+  expect(() => db.configureDatabase("postgresql://late")).toThrow(
+    "Database configuration must be set before first use.",
+  );
+});
