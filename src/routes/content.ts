@@ -2,7 +2,6 @@ import { Router } from "express";
 import adminContent from "../AEM/admin-content.json" with { type: "json" };
 import billingContent from "../AEM/billing-content.json" with { type: "json" };
 import billingUi from "../AEM/billing-history-ui.json" with { type: "json" };
-import founders from "../AEM/founders.json" with { type: "json" };
 import homeContent from "../AEM/home-content.json" with { type: "json" };
 import locations from "../AEM/locations.json" with { type: "json" };
 import reservationContent from "../AEM/reservation-content.json" with { type: "json" };
@@ -13,7 +12,6 @@ import { requireAccess } from "../middleware/access.js";
 
 const files = {
   home: homeContent,
-  founders,
   reservation: reservationContent,
   billing: billingContent,
   admin: adminContent,
@@ -26,8 +24,7 @@ contentRouter.get(
   "/:key",
   (req, res, next) => {
     const key = String(req.params.key);
-    if (["home", "founders", "locations"].includes(key) || !(key in files))
-      return next();
+    if (["home", "locations"].includes(key) || !(key in files)) return next();
     return requireAccess(req, res, next);
   },
   async (req, res) => {
@@ -44,7 +41,7 @@ contentRouter.get(
       );
     res.setHeader(
       "Cache-Control",
-      ["home", "founders", "locations"].includes(key.data)
+      ["home", "locations"].includes(key.data)
         ? "public, max-age=300"
         : "no-store",
     );

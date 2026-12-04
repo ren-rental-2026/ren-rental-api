@@ -15,7 +15,7 @@ Build/start: npm run build then npm start. The build copies versioned, repo-mana
 
 ## Cloudflare Workers POC
 
-The API has a Workers entry point at `src/worker.ts`; the existing Node/Express server remains available for local API development. Install dependencies, run `npx wrangler login`, then use `npm run cf:dev` for the local Workers runtime or `npm run cf:deploy` to publish the first POC. The POC exposes `/health` and bundled public AEM endpoints, including `/api/v1/content/home`, and allows the local UI origin `http://localhost:5173`. The UI can continue using its local AEM content; this deployment does not wire UI screens to the API.
+The API has a Workers entry point at `src/worker.ts`; the existing Node/Express server remains available for local API development. Install dependencies, run `npx wrangler login`, then use `npm run cf:dev` for the local Workers runtime or `npm run cf:deploy` to publish the first POC. The Worker exposes `/health` and bundled public content endpoints, including `/api/v1/content/home` (with founder profiles in the Home response) and `/api/v1/content/locations`. It allows the local UI origin `http://localhost:5173`. The Home page consumes the single Home content response.
 
 The first deploy does not include database-backed reservation, billing, or admin workflows. No PostgreSQL database is provisioned yet. Once PostgreSQL exists, create a Cloudflare Hyperdrive configuration, add its ID as the `HYPERDRIVE` binding in `wrangler.jsonc`, and run the Prisma migrations against that database before deploying the full API. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
 
@@ -23,7 +23,7 @@ Cloudflare CLI authentication is required before deploy (`npx wrangler login`). 
 
 ## AEM content source
 
-`src/AEM/` is the source of truth for stable copy and UI configuration: home page, founders, locations, reservation and billing form options, navigation, and history labels. Edit these JSON files in Git and deploy the API to publish changes. Do not put customer, reservation, invoice, payment, inquiry, or history records here; those are operational database records. The API does not write AEM content to PostgreSQL.
+`src/AEM/` is the source of truth for stable copy and UI configuration: home page content (including founder profiles), locations, reservation and billing form options, navigation, and history labels. Edit these JSON files in Git and deploy the API to publish changes. Do not put customer, reservation, invoice, payment, inquiry, or history records here; those are operational database records. The API does not write AEM content to PostgreSQL.
 
 ## Cloudflare login and authorization
 
@@ -31,7 +31,7 @@ Keep the existing Cloudflare Access login. The API adds **origin-side verificati
 
 Configure CF_ACCESS_TEAM_DOMAIN (https://your-team.cloudflareaccess.com), CF_ACCESS_AUDIENCE (the Access application's audience tag), and ADMIN_EMAILS (comma-separated approved staff email addresses). These values are server configuration. Never trust an email header as authentication. The API verifies the Cf-Access-Jwt-Assertion signature using the configured team's public keys, RS256 algorithm, issuer, audience, expiry, not-before, subject, and staff allowlist.
 
-The API must be behind the appropriate Cloudflare Access application as well as the UI. Prefer a same-origin /api reverse proxy so the browser does not need to handle tokens. Configure public bypass policies only for health, homepage/founders/locations content and POST /api/v1/inquiries/callback. Protect all other API routes. Keep the origin private through a Cloudflare Tunnel or equivalent ingress restriction. The repository cannot verify dashboard policies or tunnel/firewall configuration.
+The API must be behind the appropriate Cloudflare Access application as well as the UI. Prefer a same-origin /api reverse proxy so the browser does not need to handle tokens. Configure public bypass policies only for health, homepage/locations content and POST /api/v1/inquiries/callback. Protect all other API routes. Keep the origin private through a Cloudflare Tunnel or equivalent ingress restriction. The repository cannot verify dashboard policies or tunnel/firewall configuration.
 
 No authentication bypass exists for local development. Use a protected development hostname or a valid development Access token. Missing configuration returns 503 for admin routes; missing/invalid tokens return 401; unapproved staff return 403. Production startup refuses missing auth, database or HTTPS origin configuration.
 
@@ -44,7 +44,7 @@ All paths below start with /api/v1 unless indicated otherwise.
 | Method           | Path                                                                                               | Access / purpose                                                                              |
 | ---------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | GET              | /health (no prefix)                                                                                | Public process liveness; not database readiness                                               |
-| GET              | /content/home, /content/founders, /content/locations                                               | Public bundled UI content                                                                     |
+| GET              | /content/home, /content/locations                                                                  | Public bundled UI content                                                                     |
 | GET              | /content/reservation, /content/billing, /content/admin, /content/reservationUi, /content/billingUi | Staff-only form options, navigation and labels                                                |
 | GET              | /session                                                                                           | Validated staff subject                                                                       |
 | POST             | /inquiries/callback                                                                                | Public callback capture; five requests per 15 minutes per origin IP                           |
