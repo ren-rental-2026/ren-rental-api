@@ -113,6 +113,108 @@
         "badge": null,
         "icon": "check_circle"
       }
-    ]
+    ],
+    "founders": {
+      "title": "Meet the Team",
+      "subtitle": "Meet the people who manage Ren Rental and work to provide safe, reliable vehicles and helpful service.",
+      "founders": [
+        {
+          "id": 1,
+          "name": "Ajith S",
+          "role": "Founder",
+          "subtitle": "Founder & Business Development",
+          "quote": "Your trust is our foundation. We put customer satisfaction first—reliable vehicles, exceptional service, and your safety is our unwavering commitment.",
+          "icon": "verified",
+          "imageUrl": "/images/founders/ajith.jpg",
+          "contact": {
+            "phone": "+918608154648",
+            "whatsapp": "+918608154648",
+            "instagram": "_invinci_ble_boy_",
+            "email": "ajibalan002@gmail.com"
+          },
+          "isActive": true
+        },
+        {
+          "id": 2,
+          "name": "Boopathy K",
+          "role": "Founder",
+          "subtitle": "Founder & Managing Director",
+          "quote": "Every customer deserves transparent service and hassle-free bookings. We build partnerships by delivering consistent excellence and uncompromised reliability.",
+          "icon": "query_stats",
+          "imageUrl": "/images/founders/boopathy.jpg",
+          "contact": {
+            "phone": "+919080816826",
+            "whatsapp": "+919080816826",
+            "instagram": "__mr_boopathy__",
+            "email": "boopathy15100@gmail.com"
+          },
+          "isActive": true
+        },
+        {
+          "id": 3,
+          "name": "Dhinakaran R",
+          "role": "Founder",
+          "subtitle": "Founder & Fleet Operations",
+          "quote": "Your journey matters. On-time pickup, 24/7 support, and zero safety compromises—because your peace of mind drives everything we do.",
+          "icon": "alt_route",
+          "imageUrl": "/images/founders/dhina.jpg",
+          "contact": {
+            "phone": "+919080716002",
+            "whatsapp": "+919080716002",
+            "instagram": "d_h_i_n_a__",
+            "email": "dhinakaranr1107@gmail.com"
+          },
+          "isActive": true
+        },
+        {
+          "id": 4,
+          "name": "Gopikannan G",
+          "role": "Founder",
+          "subtitle": "Founder & Fleet Operations",
+          "quote": "Pristine vehicles, rigorous quality checks, and relentless maintenance standards—because driving safety starts with vehicle perfection.",
+          "icon": "directions_car",
+          "imageUrl": "/images/founders/gopi.jpg",
+          "contact": {
+            "phone": "+918610521901",
+            "whatsapp": "+918610521901",
+            "instagram": "its.me_gopi.gk",
+            "email": "gobikannan710@gmail.com"
+          },
+          "isActive": true
+        },
+        {
+          "id": 5,
+          "name": "Manivannan L",
+          "role": "Founder",
+          "subtitle": "Founder & Business Development",
+          "quote": "Transparent tracking, instant support, and seamless experience—technology empowers customers to rent with confidence and complete control.",
+          "icon": "terminal",
+          "imageUrl": "/images/founders/pavish.jpg",
+          "contact": {
+            "phone": "+916369098981",
+            "whatsapp": "+916369098981",
+            "instagram": "pavish_hp",
+            "email": "pavishhp123@gmail.com"
+          },
+          "isActive": true
+        },
+        {
+          "id": 6,
+          "name": "Sathis Kumar Chandran",
+          "role": "Founder",
+          "subtitle": "Founder & Managing Director",
+          "quote": "Beyond transportation, we curate unforgettable journeys—luxury meets meticulous care, where every detail reflects our devotion to your elevated experience.",
+          "icon": "star",
+          "imageUrl": "/images/founders/sathis.jpg",
+          "contact": {
+            "phone": "+919788309432",
+            "whatsapp": "+919788309432",
+            "instagram": "_sathis.kumar_",
+            "email": "sathiskumarc0304@gmail.com"
+          },
+          "isActive": true
+        }
+      ]
+    }
   }
 }

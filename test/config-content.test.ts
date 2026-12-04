@@ -64,9 +64,13 @@ it.each(files)("validates bundled content %s", async (file) => {
       locations.length,
     );
   }
-  if (value.founders) {
+  if (value.content?.founders) {
+    const founderContent = value.content.founders;
+    expect(founderContent.title).toBeTruthy();
+    expect(founderContent.subtitle).toBeTruthy();
+    expect(Array.isArray(founderContent.founders)).toBe(true);
     expect(
-      value.founders.every(
+      founderContent.founders.every(
         (item: { name: string; imageUrl: string }) =>
           item.name && item.imageUrl,
       ),

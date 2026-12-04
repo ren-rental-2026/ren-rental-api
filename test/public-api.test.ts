@@ -15,10 +15,14 @@ describe("public API", () => {
     const response = await request(app).get("/api/v1/content/home");
     expect(response.status).toBe(200);
     expect(response.body.data.content.plans.length).toBeGreaterThan(0);
+    expect(response.body.data.content.founders.title).toBe("Meet the Team");
+    expect(response.body.data.content.founders.founders).toHaveLength(6);
   });
-  it("returns a clear not-found error for unknown content", async () => {
-    const response = await request(app).get("/api/v1/content/unknown");
-    expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe("CONTENT_NOT_FOUND");
+  it("returns not-found for unknown content and the retired founders endpoint", async () => {
+    for (const key of ["unknown", "founders"]) {
+      const response = await request(app).get("/api/v1/content/" + key);
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("CONTENT_NOT_FOUND");
+    }
   });
 });
