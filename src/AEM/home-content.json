@@ -214,7 +214,179 @@
           },
           "isActive": true
         }
+      ],
+      "labels": {
+        "sectionBadgeIcon": "workspace_premium",
+        "sectionBadge": "EXECUTIVE BOARD & FOUNDING GOVERNANCE",
+        "cardBadgeIcon": "verified",
+        "cardBadge": "EXECUTIVE BOARD",
+        "activeStatus": "ACTIVE",
+        "call": "CALL",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "email": "Email"
+      }
+    },
+    "hero": {
+      "vehicleName": "Renault Triber 2026",
+      "imageUrl": "/images/car_full_image.png",
+      "imageAlt": "Renault Triber 2026 Gold",
+      "badge": "FAMILY FAVORITE. FIRST-CLASS COMFORT.",
+      "titleLine": "Drive Beyond",
+      "titleHighlight": "Luxury.",
+      "description": "Experience ultimate group travel comfort. The Renault Triber features a highly adaptable 7-seat layout, smart space utilization, and an efficient turbo drive—perfect for city weekend getaways or long family road trips.",
+      "actions": [
+        {
+          "id": "book-dates",
+          "label": "BOOK YOUR DATES",
+          "action": "book"
+        },
+        {
+          "id": "explore-specs",
+          "label": "EXPLORE SPECS",
+          "action": "experience"
+        }
+      ],
+      "stats": [
+        {
+          "id": "engine",
+          "label": "Engine",
+          "value": "1.0L Turbo"
+        },
+        {
+          "id": "capacity",
+          "label": "Capacity",
+          "value": "7 Seats"
+        },
+        {
+          "id": "efficiency",
+          "label": "Efficiency",
+          "value": "15 KM/L"
+        }
       ]
+    },
+    "experienceSection": {
+      "title": "The Perfect Road-Trip Companion",
+      "description": "Engineered for flexibility, comfort, and unforgettable group journeys. Discover a rental that perfectly fits your family and your luggage."
+    },
+    "plansSection": {
+      "eyebrow": "Reservation Plans",
+      "title": "Self-Drive Packages",
+      "reserveButtonLabel": "RESERVE NOW"
+    },
+    "conciergeSection": {
+      "imageUrl": "/images/front-view-tribber.jpg",
+      "imageAlt": "Elite Concierge",
+      "eyebrow": "24/7 DEDICATED SUPPORT",
+      "title": "Your Rental Partner",
+      "description": "Whether you need help selecting the perfect package or require on-road assistance, our team is available around the clock to ensure a seamless, hassle-free rental experience.",
+      "contacts": [
+        {
+          "id": "support-phone",
+          "icon": "call",
+          "label": "Mobile 24/7",
+          "valueKey": "phoneNumber",
+          "kind": "phone"
+        },
+        {
+          "id": "office-address",
+          "icon": "location_on",
+          "label": "Office",
+          "valueKey": "officeAddress",
+          "kind": "address"
+        }
+      ],
+      "actions": [
+        {
+          "id": "enquire",
+          "label": "ENQUIRE NOW",
+          "action": "enquire"
+        },
+        {
+          "id": "brochure",
+          "label": "BROCHURE",
+          "action": "brochure"
+        }
+      ]
+    },
+    "contact": {
+      "phoneNumber": "9498059432",
+      "countryCallingCode": "+91",
+      "whatsappCountryCode": "91",
+      "officeAddress": "Komarapalayam, TN - 638183",
+      "bookingWhatsAppMessage": "Hi Ren Rental Team, I would like to book the {vehicleName} rental. Please assist with availability and pricing.",
+      "callbackMessage": {
+        "introduction": "Hi Ren Rental Team, I would like to check availability for the {vehicleName}.",
+        "travelDatePrefix": "Preferred travel date:",
+        "mobilePrefix": "Mobile:",
+        "namePrefix": "Name:",
+        "emailPrefix": "Email:",
+        "missingValue": "Not provided"
+      },
+      "brochureUrl": "/images/broucher.png",
+      "brochureFileName": "broucher.png"
+    },
+    "enquiryPopup": {
+      "title": "Ren Enquiry",
+      "description": "Get help choosing the right {vehicleName} rental and confirm your dates.",
+      "callButtonLabel": "Call",
+      "whatsappButtonLabel": "Chat on WhatsApp"
+    },
+    "callbackWidget": {
+      "aria": {
+        "form": "Callback request form",
+        "card": "Check availability and request a callback",
+        "online": "Concierge online",
+        "close": "Close callback form",
+        "request": "Request a callback",
+        "open": "Callback form open"
+      },
+      "title": "Check availability & request a callback",
+      "subtitle": "Submitting sends your request details by email and pre-fills WhatsApp. Press Send there to share them.",
+      "fields": {
+        "travelDate": "Preferred travel date",
+        "dateError": "Please select a travel date.",
+        "mobile": "Mobile number",
+        "countryRegion": "IN",
+        "mobilePlaceholder": "Mobile Number",
+        "mobileTypingError": "Only 10 digits are allowed.",
+        "mobileValidationError": "Enter a valid 10-digit Indian mobile number.",
+        "additionalDetails": "Additional contact details (optional)",
+        "namePlaceholder": "Full name (optional)",
+        "nameValidationError": "Use up to 80 letters, numbers, spaces, apostrophes, or hyphens.",
+        "emailPlaceholder": "Email address (optional)",
+        "emailValidationError": "Enter a valid email address."
+      },
+      "buttons": {
+        "submitting": "Sending request...",
+        "sent": "Request sent",
+        "submit": "Request callback now",
+        "openWhatsApp": "Open WhatsApp",
+        "launcherRequest": "Request callback",
+        "launcherLive": "Live",
+        "launcherCaption": "Check dates & availability"
+      },
+      "messages": {
+        "sending": "Sending your request...",
+        "emailSentWhatsAppOpened": "Your request email was sent. WhatsApp should be open; press Send there too. Use the link below if it did not open.",
+        "emailSentWhatsAppNotOpened": "Your request email was sent. Use the WhatsApp link below if you want to send a message too.",
+        "emailFailedWhatsAppOpened": "Your email was not sent. WhatsApp may be open, but no email was delivered. Please retry the email.",
+        "emailFailedWhatsAppNotOpened": "Your email was not sent. Please retry or call Ren Rental; you can also open WhatsApp below.",
+        "emailNotConfigured": "Email delivery is not configured yet. Please call Ren Rental.",
+        "requestFailed": "We couldn't process your request. Please try again or call Ren Rental.",
+        "trustNote": "Your contact details are included in the email and pre-filled in WhatsApp. Press Send in WhatsApp to share them."
+      },
+      "calendar": {
+        "label": "preferred travel",
+        "eyebrow": "SELECT DATE",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "today": "Today",
+        "clear": "Clear",
+        "chooseDatePrefix": "Choose",
+        "chooseDateSuffix": "date",
+        "dialogSuffix": "calendar"
+      }
     }
   }
 }

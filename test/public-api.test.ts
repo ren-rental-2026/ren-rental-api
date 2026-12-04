@@ -17,6 +17,16 @@ describe("public API", () => {
     expect(response.body.data.content.plans.length).toBeGreaterThan(0);
     expect(response.body.data.content.founders.title).toBe("Meet the Team");
     expect(response.body.data.content.founders.founders).toHaveLength(6);
+    expect(response.body.data.content.hero.vehicleName).toBe(
+      "Renault Triber 2026",
+    );
+    expect(response.body.data.content.hero.stats).toHaveLength(3);
+    expect(response.body.data.content.conciergeSection.contacts).toHaveLength(
+      2,
+    );
+    expect(response.body.data.content.callbackWidget.fields.mobile).toBe(
+      "Mobile number",
+    );
   });
   it("returns not-found for unknown content and the retired founders endpoint", async () => {
     for (const key of ["unknown", "founders"]) {
