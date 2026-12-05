@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import "dotenv/config";
 import { app } from "./app.js";
 import { disconnectDatabase } from "./lib/prisma.js";

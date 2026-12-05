@@ -1,5 +1,9 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { z } from "zod";
-import reservationContent from "../AEM/reservation-content.json" with { type: "json" };
+import reservationContent from "../content/admin-content/reservation-content.json" with { type: "json" };
 import {
   billingIntakeSchema,
   moneySchema,

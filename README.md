@@ -1,3 +1,7 @@
+<!--
+@author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+GitHub: sathiskumar-c
+-->
 # Ren Rental API
 
 Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisioning and frontend API integration are separate steps. Amounts are **whole INR rupees**, never paise. Cash and UPI are the only payment methods.
@@ -11,7 +15,7 @@ Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisionin
 5. GET /health and GET /api/v1/content/home work without a database.
 6. Once the database is provisioned, create/review migrations with npm run db:migrate. No database or migrations have been deployed by this security review.
 
-Build/start: npm run build then npm start. The build copies versioned, repo-managed AEM content from `src/AEM/` into `dist/src/AEM/`; the API serves those files through `/api/v1/content/:key`.
+Build/start: npm run build then npm start. The build copies versioned, repo-managed static content from `src/content/` into `dist/src/content/`; the API serves those files through `/api/v1/content/:key`.
 
 ## Cloudflare Workers POC
 
@@ -21,9 +25,9 @@ The first deploy does not include database-backed reservation, billing, or admin
 
 Cloudflare CLI authentication is required before deploy (`npx wrangler login`). Use `npm run cf:types` after changing Worker bindings to refresh generated environment types.
 
-## AEM content source
+## static content source
 
-`src/AEM/` is the source of truth for stable copy and UI configuration: home page content (including founder profiles), locations, reservation and billing form options, navigation, and history labels. Edit these JSON files in Git and deploy the API to publish changes. Do not put customer, reservation, invoice, payment, inquiry, or history records here; those are operational database records. The API does not write AEM content to PostgreSQL.
+`src/content/` is the source of truth for stable copy and UI configuration: home page content (including founder profiles), locations, reservation and billing form options, navigation, and history labels. Edit these JSON files in Git and deploy the API to publish changes. Do not put customer, reservation, invoice, payment, inquiry, or history records here; those are operational database records. The API does not write static content to PostgreSQL.
 
 ## Cloudflare login and authorization
 

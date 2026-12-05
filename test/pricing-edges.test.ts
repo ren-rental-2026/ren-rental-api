@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { afterEach, expect, it, vi } from "vitest";
 import { reservationTotal, calculateBilling } from "../src/lib/pricing.js";
 import { reservationQuoteSchema } from "../src/lib/schemas.js";
@@ -14,7 +18,7 @@ const rental = {
   destination: "Town",
 };
 afterEach(() => {
-  vi.doUnmock("../src/AEM/reservation-content.json");
+  vi.doUnmock("../src/content/admin-content/reservation-content.json");
   vi.resetModules();
 });
 it("rejects reversed dates even when called directly", () => {
@@ -40,7 +44,7 @@ it("includes custom charges in the calculated invoice", () => {
 });
 it("handles a missing terrain configuration with the documented zero surcharge fallback", async () => {
   vi.resetModules();
-  vi.doMock("../src/AEM/reservation-content.json", () => ({
+  vi.doMock("../src/content/admin-content/reservation-content.json", () => ({
     default: { content: { terrainProfiles: [] } },
   }));
   const { reservationTotal: total } = await import("../src/lib/pricing.js");

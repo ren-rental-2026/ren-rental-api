@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { z } from "zod";
 export const idSchema = z.string().uuid();
 export const moneySchema = z.number().int().min(0).max(2_000_000_000);

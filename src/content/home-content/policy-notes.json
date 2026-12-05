@@ -1,0 +1,19 @@
+{
+  "policyNotes": [
+    {
+      "id": "fuel-cost-not-included-we-follow-a-full-to-full-fuel-policy",
+      "icon": "local_gas_station",
+      "text": "Fuel cost not included. We follow a Full-to-Full fuel policy."
+    },
+    {
+      "id": "professional-drivers-available-at-additional-cost",
+      "icon": "person",
+      "text": "Professional drivers available at additional cost."
+    },
+    {
+      "id": "toll-charges-interstate-tax-and-e-pass-charges-are-excluded",
+      "icon": "toll",
+      "text": "Toll charges, Interstate tax, and e-pass charges are excluded."
+    }
+  ]
+}

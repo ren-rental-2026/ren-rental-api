@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 import console from "node:console";

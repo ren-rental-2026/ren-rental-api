@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 let app: (typeof import("../src/app.js"))["app"];

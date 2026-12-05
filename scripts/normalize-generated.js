@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { format } from "prettier";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { URL } from "node:url";

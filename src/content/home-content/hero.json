@@ -1,0 +1,40 @@
+{
+  "hero": {
+    "vehicleName": "Renault Triber 2026",
+    "imageUrl": "/images/car_full_image.png",
+    "imageAlt": "Renault Triber 2026 Gold",
+    "badge": "FAMILY FAVORITE. FIRST-CLASS COMFORT.",
+    "titleLine": "Drive Beyond",
+    "titleHighlight": "Luxury.",
+    "description": "Experience ultimate group travel comfort. The Renault Triber features a highly adaptable 7-seat layout, smart space utilization, and an efficient turbo drive—perfect for city weekend getaways or long family road trips.",
+    "actions": [
+      {
+        "id": "book-dates",
+        "label": "BOOK YOUR DATES",
+        "action": "book"
+      },
+      {
+        "id": "explore-specs",
+        "label": "EXPLORE SPECS",
+        "action": "experience"
+      }
+    ],
+    "stats": [
+      {
+        "id": "engine",
+        "label": "Engine",
+        "value": "1.0L Turbo"
+      },
+      {
+        "id": "capacity",
+        "label": "Capacity",
+        "value": "7 Seats"
+      },
+      {
+        "id": "efficiency",
+        "label": "Efficiency",
+        "value": "15 KM/L"
+      }
+    ]
+  }
+}

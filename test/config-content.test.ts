@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { afterEach, expect, it, vi } from "vitest";
 import { readdir, readFile } from "node:fs/promises";
 import { z } from "zod";
@@ -39,7 +43,7 @@ it("configures Prisma schema, migrations and external database URL", async () =>
   expect(config.migrations?.path).toContain("prisma/migrations");
   expect(config.datasource?.url).toBe(process.env.DATABASE_URL);
 });
-const directory = new URL("../src/AEM/", import.meta.url);
+const directory = new URL("../src/content/", import.meta.url);
 const files = (await readdir(directory)).filter((file) =>
   file.endsWith(".json"),
 );
@@ -86,7 +90,10 @@ it.each(files)("validates bundled content %s", async (file) => {
 });
 it("keeps cash and UPI as the supported configured methods", async () => {
   const value = JSON.parse(
-    await readFile(new URL("reservation-content.json", directory), "utf8"),
+    await readFile(
+      new URL("admin-content/reservation-content.json", directory),
+      "utf8",
+    ),
   );
   expect(
     value.content.paymentModes.map((item: { id: string }) => item.id).sort(),

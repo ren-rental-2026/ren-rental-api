@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "greeting": {
+      "confirmed": "Reservation confirmed",
+      "draft": "Reservation preview",
+      "reference": "Reservation reference",
+      "verified": "Booking Complete",
+      "preview": "Review Booking",
+      "heading": "Your journey is confirmed for",
+      "draftHeading": "Your planned journey for",
+      "thanks": "Thank you for choosing Ren Rental",
+      "description": "Your reservation has been saved. We look forward to helping with your trip.",
+      "draftDescription": "Review your journey details before creating the reservation.",
+      "dates": "Pickup and Return",
+      "vehicle": "VEHICLE",
+      "pass": "Booking Completed",
+      "pendingDate": "Date pending"
+    },
+    "vehicle": {
+      "vehicleId": "renault-triber-2026",
+      "name": "Renault Triber - 2026 (7 Seater)",
+      "registrationNumber": "TN 38 BX 4410",
+      "specifications": "1.0L Turbo Dual VVT · Manual · Dual Blower AC · 84 HP"
+    },
+    "reservation": {
+      "referencePrefix": "RR"
+    },
+    "pricing": {
+      "currency": "INR",
+      "dailyRate": null,
+      "extraHourRate": 0,
+      "perKmRate": 11
+    },
+    "terrainProfiles": [
+      {
+        "id": "highway",
+        "icon": "add_road",
+        "name": "Express Highway",
+        "rateLabel": "Standard Rate",
+        "surchargeAmount": 0,
+        "surchargeCurrency": "INR"
+      },
+      {
+        "id": "hills",
+        "icon": "landscape",
+        "name": "Hills / Ghat Roads",
+        "rateLabel": "+₹500 / Surcharge",
+        "surchargeAmount": 500,
+        "surchargeCurrency": "INR"
+      },
+      {
+        "id": "rural",
+        "icon": "forest",
+        "name": "Off-Road / Rural",
+        "rateLabel": "+₹500 / Surcharge",
+        "surchargeAmount": 500,
+        "surchargeCurrency": "INR"
+      },
+      {
+        "id": "urban",
+        "icon": "location_city",
+        "name": "Urban / City Only",
+        "rateLabel": "Unlimited City Miles",
+        "surchargeAmount": 0,
+        "surchargeCurrency": "INR"
+      }
+    ],
+    "paymentModes": [
+      {
+        "id": "upi",
+        "label": "UPI"
+      },
+      {
+        "id": "cash",
+        "label": "Paid by cash"
+      }
+    ],
+    "dispatchChecks": [
+      {
+        "id": "driving-license-kyc-uploaded",
+        "label": "Driving license uploaded"
+      },
+      {
+        "id": "advance-deposit-secured",
+        "label": "Advance deposit received"
+      }
+    ],
+    "displayText": {
+      "page": {
+        "editTitle": "Edit Reservation",
+        "createTitle": "Create Reservation",
+        "description": "Enter guest, itinerary, terrain, vehicle, and payment details for this reservation.",
+        "editStatus": "Edit reservation",
+        "createStatus": "Secure reservation"
+      },
+      "sections": {
+        "guestContact": "Guest & Contact Information",
+        "itinerary": "Rental Duration & Itinerary Details",
+        "terrain": "Terrain & Route Profile",
+        "vehicleAllocation": "Vehicle Allocation & Scheme",
+        "deposits": "Deposit & Advance Payment",
+        "estimate": "Reservation Estimate",
+        "pickupChecklist": "Pickup Checklist"
+      },
+      "fields": {
+        "customerName": {
+          "label": "Customer Name",
+          "placeholder": "Enter guest's full name"
+        },
+        "customerPhone": {
+          "label": "Customer Phone",
+          "placeholder": "+91 Enter mobile number"
+        },
+        "governmentId": {
+          "label": "Government ID / DL Number",
+          "placeholder": "Enter DL or government ID"
+        },
+        "emergencyContact": {
+          "label": "Emergency Contact (Optional)",
+          "placeholder": "Enter contact number and relationship"
+        },
+        "bookingId": {
+          "label": "Booking ID / Rental ID",
+          "placeholder": "GENERATED AUTOMATICALLY",
+          "badge": "Auto"
+        },
+        "customerEmail": {
+          "label": "Email Address (Optional for E-Receipt)",
+          "placeholder": "guest@domain.com"
+        },
+        "pickupDateTime": {
+          "label": "Pickup Details"
+        },
+        "returnDateTime": {
+          "label": "Inspection / Return"
+        },
+        "pickupLocation": {
+          "label": "Pickup Location Hub",
+          "placeholder": "Enter pickup location"
+        },
+        "destination": {
+          "label": "Destination / Route Plan",
+          "placeholder": "Enter destination or route"
+        },
+        "vehicleName": {
+          "label": "Allocated Vehicle"
+        },
+        "vehicleRegistration": {
+          "label": "Registration Number"
+        },
+        "billingScheme": {
+          "label": "Contractual Billing Scheme"
+        },
+        "dailyRate": {
+          "label": "Daily Rate (₹ / day)"
+        },
+        "extraHourRate": {
+          "label": "Extra Hour Rate (₹ / hour)"
+        },
+        "plannedDistance": {
+          "label": "Planned Distance (km)",
+          "placeholder": "Enter planned distance"
+        },
+        "perKmRate": {
+          "label": "Rate per Kilometer (₹ / km)"
+        },
+        "packagePrice": {
+          "label": "Complete Package Price (₹)",
+          "placeholder": "Enter package amount"
+        },
+        "advancePayment": {
+          "label": "Advance Payment Received (₹)",
+          "placeholder": "Enter advance received"
+        },
+        "securityDeposit": {
+          "label": "Refundable Security Deposit (₹)",
+          "placeholder": "Enter refundable deposit"
+        },
+        "paymentMethod": {
+          "label": "Transaction Gateway / Mode",
+          "placeholder": "Select payment method"
+        }
+      },
+      "vehicle": {
+        "readyBadge": "Vehicle ready",
+        "registrationPrefix": "REG:"
+      },
+      "terrain": {
+        "safetyBadge": "Safety protocol",
+        "instructions": "Select the primary road condition. The route advisory and applicable surcharge update with your selection."
+      },
+      "deposits": {
+        "escrowBadge": "Secured escrow"
+      },
+      "summary": {
+        "computedDuration": "Computed Duration",
+        "duration": "{days} days, {hours} hours",
+        "totalHours": "{hours} Hours",
+        "dayRental": "Base rental ({days} days + {hours} hours)",
+        "distanceRental": "Base rental ({distance} km)",
+        "packageRental": "Complete package",
+        "terrainFee": "{terrain} Road Fee",
+        "refundableDeposit": "Security Deposit (Refundable)",
+        "subtotal": "Subtotal",
+        "grossTotal": "Gross Reservation Total",
+        "paymentAllocation": "Payment Allocation",
+        "advancePaid": "Advance Paid Now",
+        "balanceDueAtPickup": "Balance Due at Pickup",
+        "balanceAtPickup": "Balance at Pickup"
+      },
+      "status": {
+        "pending": "Pending",
+        "verified": "Verified"
+      },
+      "actions": {
+        "finishVehicleEdit": "Done",
+        "changeVehicle": "Change",
+        "backToReservations": "Back to Reservations",
+        "resetForm": "Reset Form",
+        "saveDraft": "Save Draft",
+        "preview": "Preview Trip Sheet",
+        "saveChanges": "Save Changes",
+        "closePreview": "Close",
+        "printPdf": "Print / Save PDF"
+      },
+      "messages": {
+        "pastDate": "Reservations must use today or a future date.",
+        "draftSaved": "Reservation draft saved on this device.",
+        "draftSaveFailed": "Could not save the draft in this browser. Check available storage.",
+        "pastPickupDate": "Pickup date cannot be in the past. Choose today or a future date.",
+        "invalidSchedule": "Choose a valid pickup and return date and time first.",
+        "reservationSaveFailed": "Could not save this reservation in the browser. Check available storage.",
+        "reservationSaved": "Reservation saved on this device. The trip pass is ready.",
+        "requiredFieldsComplete": "All required fields complete",
+        "selectSchedule": "Select pickup and return",
+        "returnBeforePickup": "Return must be after pickup.",
+        "oneRequiredFieldRemaining": "{count} required field remaining",
+        "requiredFieldsRemaining": "{count} required fields remaining"
+      },
+      "preview": {
+        "pdfTitle": "Rental Booking Confirmation",
+        "eyebrow": "REN RENTAL · RESERVATIONS",
+        "title": "Trip Pass Preview",
+        "description": "This trip sheet is read-only.",
+        "brandName": "Ren Rental",
+        "tagline": "PREMIUM SELF-DRIVE RENTALS",
+        "documentTitle": "RESERVATION DISPATCH PASS",
+        "fields": {
+          "governmentId": "Government ID / DL",
+          "emergencyContact": "Emergency Contact",
+          "customerEmail": "Email Address",
+          "reservationId": "Reservation ID",
+          "pickupLocation": "Pickup Location",
+          "destination": "Destination / Route",
+          "vehicleRegistration": "Registration",
+          "billingScheme": "Billing Scheme",
+          "terrain": "Terrain Profile",
+          "advancePaid": "Advance Paid",
+          "securityDeposit": "Refundable Security Deposit",
+          "paymentMethod": "Payment Method"
+        },
+        "sections": {
+          "itinerary": "Rental Duration & Itinerary",
+          "vehicle": "Vehicle & Trip Profile"
+        },
+        "emptyValue": "—",
+        "duration": "{days} days, {hours} hours ({totalHours} hours total)",
+        "durationUnavailable": "Not calculated",
+        "summary": {
+          "baseRental": "Base Rental",
+          "terrainFee": "Road Condition Fee",
+          "paymentAllocation": "PAYMENT ALLOCATION"
+        },
+        "footer": "REN RENTAL · Have a safe and enjoyable journey.",
+        "defaultBillingScheme": "Day Basis"
+      }
+    }
+  }
+}

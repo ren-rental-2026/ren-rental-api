@@ -1,0 +1,8 @@
+{
+  "enquiryPopup": {
+    "title": "Ren Enquiry",
+    "description": "Get help choosing the right {vehicleName} rental and confirm your dates.",
+    "callButtonLabel": "Call",
+    "whatsappButtonLabel": "Chat on WhatsApp"
+  }
+}

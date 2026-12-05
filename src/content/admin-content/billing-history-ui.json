@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "ui": {
     "header": {
-      "breadcrumbs": ["ADMIN", "BILLING", "BILLING HISTORY"],
       "title": "Billing History",
       "badge": "Billing History",
       "badgeTone": "emerald",

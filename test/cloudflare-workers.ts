@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 export type WorkerEnv = {
   CORS_ORIGIN?: string;
   HYPERDRIVE?: { connectionString: string };

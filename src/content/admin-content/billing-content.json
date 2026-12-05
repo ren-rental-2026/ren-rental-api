@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "chargeTypes": [
+      {
+        "id": "tollcharges",
+        "icon": "toll",
+        "label": "Toll Charges",
+        "description": "FASTag / toll receipts",
+        "amountField": "tollCharges"
+      },
+      {
+        "id": "fuelcharges",
+        "icon": "local_gas_station",
+        "label": "Fuel Charges",
+        "description": "Fuel adjustment",
+        "amountField": "fuelCharges"
+      },
+      {
+        "id": "drivercharges",
+        "icon": "sports_motorsports",
+        "label": "Driver Service Charges",
+        "description": "Driver or service fee",
+        "amountField": "driverCharges"
+      },
+      {
+        "id": "cleaningcharges",
+        "icon": "sanitizer",
+        "label": "Cleaning & Sanitization",
+        "description": "Cleaning fee",
+        "amountField": "cleaningCharges"
+      },
+      {
+        "id": "latereturncharges",
+        "icon": "alarm",
+        "label": "Late Return Penalty",
+        "description": "Late return fee",
+        "amountField": "lateReturnCharges"
+      },
+      {
+        "id": "damagecharges",
+        "icon": "build_circle",
+        "label": "Damage Assessment Fee",
+        "description": "Damage / repair fee",
+        "amountField": "damageCharges"
+      }
+    ],
+    "dispatchChecks": [
+      {
+        "id": "vehicle-physical-key-logged",
+        "label": "Vehicle key verified"
+      },
+      {
+        "id": "fuel-level-verified",
+        "label": "Fuel level verified"
+      },
+      {
+        "id": "odometer-verified",
+        "label": "Odometer verified"
+      }
+    ],
+    "billingSchemes": [
+      {
+        "id": "day",
+        "icon": "calendar_today",
+        "label": "Daily rate"
+      },
+      {
+        "id": "km",
+        "icon": "speed",
+        "label": "Per-kilometre rate"
+      },
+      {
+        "id": "package",
+        "icon": "inventory_2",
+        "label": "Package price"
+      }
+    ],
+    "invoiceSocialLinks": [
+      {
+        "id": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/ren.rental",
+        "icon": "photo_camera"
+      },
+      {
+        "id": "whatsapp",
+        "label": "WhatsApp",
+        "url": "https://wa.me/919498059432",
+        "icon": "chat"
+      },
+      {
+        "id": "email",
+        "label": "Email",
+        "url": "mailto:ren.rental.2026@gmail.com",
+        "icon": "mail"
+      },
+      {
+        "id": "website",
+        "label": "Website",
+        "url": "https://ren-rental.pages.dev/",
+        "icon": "language"
+      }
+    ],
+    "displayText": {
+      "page": {
+        "title": "Generate Final Bill",
+        "description": "Enter rental, charge, and payment details to prepare the final invoice.",
+        "requiredFieldsStatus": "Complete all required fields"
+      },
+      "sections": {
+        "rentalInformation": "Rental Information",
+        "duration": "Rental Duration Details",
+        "baseRental": "Base Rental Calculation",
+        "additionalCharges": "Additional Itemized Charges",
+        "depositsAndDiscounts": "Deposit & Discounts",
+        "total": "Total",
+        "checklistHeading": "CHECKLIST"
+      },
+      "fields": {
+        "customerName": {
+          "label": "Customer Name",
+          "placeholder": "Customer’s name"
+        },
+        "customerPhone": {
+          "label": "Customer Phone",
+          "placeholder": "Customer's Mobile"
+        },
+        "bookingId": {
+          "label": "Booking ID / Rental ID",
+          "placeholder": "Booking or rental ID"
+        },
+        "vehicle": {
+          "label": "Vehicle",
+          "placeholder": "Enter vehicle Details"
+        },
+        "billingScheme": {
+          "label": "Contractual Billing Scheme"
+        },
+        "pickupDateTime": {
+          "label": "Pickup Details"
+        },
+        "returnDateTime": {
+          "label": "Inspection / Return"
+        },
+        "dailyRate": {
+          "label": "Daily Rate (₹ / day)",
+          "placeholder": "Enter daily rate"
+        },
+        "extraHourRate": {
+          "label": "Extra Hour Rate (₹ / hour)",
+          "placeholder": "Enter hourly rate"
+        },
+        "odometerStart": {
+          "label": "Odometer at Pickup (km)",
+          "placeholder": "Enter starting odometer"
+        },
+        "odometerReturn": {
+          "label": "Odometer at Return (km)",
+          "placeholder": "Enter return odometer"
+        },
+        "includedDistance": {
+          "label": "Included Distance (km)",
+          "placeholder": "Enter included kilometers"
+        },
+        "extraDistanceRate": {
+          "label": "Extra Distance Rate (₹ / km)",
+          "placeholder": "Enter per-km rate"
+        },
+        "packagePrice": {
+          "label": "Complete Package Price (₹)",
+          "placeholder": "Enter the fixed price for the full rental"
+        },
+        "customChargeDescription": {
+          "label": "Custom charge description",
+          "placeholder": "Enter charge description"
+        },
+        "customChargeAmount": {
+          "label": "Amount (₹)",
+          "placeholder": "Enter amount"
+        },
+        "advancePayment": {
+          "label": "Advance Payment (₹)",
+          "placeholder": "Enter amount received in advance"
+        },
+        "returnPayment": {
+          "label": "Paid at Return (₹)",
+          "placeholder": "Enter amount paid at return"
+        },
+        "securityDeposit": {
+          "label": "Security Deposit Collected (₹)",
+          "placeholder": "Enter security deposit"
+        },
+        "discount": {
+          "label": "Discount (₹)",
+          "placeholder": "Enter discount amount"
+        },
+        "gstRate": {
+          "label": "GST rate (%)",
+          "placeholder": "Enter GST rate"
+        }
+      },
+      "charges": {
+        "heading": "CHARGES:",
+        "amountLabel": "{label} amount",
+        "amountPlaceholder": "₹ 0",
+        "defaultDescription": "Custom charge"
+      },
+      "summary": {
+        "computedDuration": "Computed Duration",
+        "duration": "{days} days {hours} extra hours",
+        "totalHours": "{hours} total hours",
+        "dayRental": "Base rental ({days} days + {hours} extra hours)",
+        "totalDistance": "Total distance",
+        "chargeableDistance": "Chargeable distance",
+        "distanceCharge": "Distance charge",
+        "packageAmount": "Fixed package amount",
+        "baseRental": "Base Rental Amount",
+        "additionalCharges": "Additional Charges",
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "grossTotal": "Gross Rental Total",
+        "paymentSummary": "Payment Summary",
+        "advancePaid": "Advance Paid",
+        "returnPaid": "Paid at Return",
+        "totalPaid": "Total Paid",
+        "balanceDue": "Balance Due",
+        "totalBill": "TOTAL BILL",
+        "gst": "GST ({rate}%)",
+        "distance": "{distance} km"
+      },
+      "discount": {
+        "applied": "{percentage}% discount applied",
+        "appliedTitle": "DISCOUNT APPLIED",
+        "summaryTitle": "DISCOUNT SUMMARY",
+        "savedSuffix": "% SAVED",
+        "total": "TOTAL DISCOUNT",
+        "flatSavings": "Flat Savings",
+        "savings": "SAVINGS",
+        "explanation": "Percentage is calculated from the rental subtotal."
+      },
+      "status": {
+        "verified": "Verified",
+        "pending": "Pending"
+      },
+      "actions": {
+        "removeCustomCharge": "Remove custom charge",
+        "addCustomCharge": "Add Extra Charge",
+        "resetForm": "Reset Form",
+        "saveDraft": "Save Draft",
+        "preview": "Preview Bill",
+        "createBill": "Create Final Bill",
+        "closePreview": "Close",
+        "printPdf": "Print / Save PDF"
+      },
+      "messages": {
+        "draftSaved": "Draft saved on this device.",
+        "draftSaveFailed": "Could not save the draft in this browser. Check available storage.",
+        "selectSchedule": "Choose pickup and return date/time",
+        "durationUnavailable": "Duration not calculated",
+        "returnBeforePickup": "Return must be after pickup.",
+        "automaticCalculation": "Amounts calculate automatically"
+      },
+      "preview": {
+        "pdfTitle": "Bill-Invoice",
+        "eyebrow": "REN RENTAL · BILLING",
+        "title": "Final Bill Preview",
+        "description": "This bill preview is read-only.",
+        "brandName": "Ren Rental",
+        "tagline": "PREMIUM SELF-DRIVE RENTALS",
+        "documentTitle": "FINAL RENTAL BILL",
+        "defaultInvoiceReference": "Rental invoice",
+        "fields": {
+          "customerEmail": "Customer Email",
+          "billingScheme": "Billing Scheme",
+          "dailyRate": "Daily Rate",
+          "extraHourRate": "Extra Hour Rate",
+          "odometerStart": "Odometer at Pickup",
+          "odometerReturn": "Odometer at Return",
+          "distance": "Distance / Chargeable Distance",
+          "packagePrice": "Complete Package Price",
+          "advancePayment": "Advance Payment",
+          "securityDeposit": "Security Deposit Collected"
+        },
+        "emptyValue": "—",
+        "duration": "{days} days, {hours} extra hours ({totalHours} total hours)",
+        "durationUnavailable": "Not calculated",
+        "summary": {
+          "durationCharge": "Duration Charge",
+          "distanceCharge": "Distance Charge",
+          "packageCharge": "Package Charge",
+          "paymentSummary": "PAYMENT SUMMARY"
+        },
+        "sections": {
+          "discount": "Discount Summary",
+          "checklist": "Checklist"
+        },
+        "footer": "REN RENTAL · Thank you for choosing us.",
+        "contactLinksLabel": "Ren Rental contact links",
+        "billingSchemeLabels": {
+          "day": "Day Basis",
+          "km": "KM Basis",
+          "package": "Complete Package"
+        },
+        "distance": "{distance} km / {chargeableDistance} km",
+        "dailyRate": "{amount} / day",
+        "hourlyRate": "{amount} / hour"
+      }
+    }
+  }
+}
