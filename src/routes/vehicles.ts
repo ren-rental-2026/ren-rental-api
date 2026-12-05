@@ -5,6 +5,7 @@
 import { Router } from "express";
 import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import { optionalPageQuerySchema } from "../lib/schemas.js";
 
 const fleetVehicleInclude = {
   _count: { select: { reservations: { where: { status: "ACTIVE" } } } },
@@ -33,20 +34,29 @@ function fleetVehicleView({
 }
 
 export const vehiclesRouter = Router();
-vehiclesRouter.get("/", async (_req, res) => {
+vehiclesRouter.get("/", async (req, res) => {
+  const query = optionalPageQuerySchema.parse(req.query);
+  const isPaginated = query.page !== undefined || query.pageSize !== undefined;
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? 20;
   const where = { active: true };
-  const items = await prisma.vehicle.findMany({
+  const findManyArgs = {
     where,
     orderBy: [{ make: "asc" }, { model: "asc" }, { id: "asc" }],
     include: fleetVehicleInclude,
-  });
+    ...(isPaginated ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
+  } satisfies Prisma.VehicleFindManyArgs;
+  const items = await prisma.vehicle.findMany(findManyArgs);
+  const total = isPaginated
+    ? await prisma.vehicle.count({ where })
+    : items.length;
   res.json({
     data: items.map(fleetVehicleView),
     pagination: {
-      page: 1,
-      pageSize: items.length,
-      total: items.length,
-      totalPages: 1,
+      page,
+      pageSize: isPaginated ? pageSize : items.length,
+      total,
+      totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
   });
 });

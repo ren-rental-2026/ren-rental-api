@@ -16,6 +16,10 @@ export const pageQuerySchema = z.object({
     .optional(),
   order: z.enum(["asc", "desc"]).default("desc"),
 });
+export const optionalPageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(1_000_000).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).optional(),
+});
 export const customerSchema = z.strictObject({
   fullName: z.string().trim().min(2).max(160),
   phoneNumber: z.string().regex(/^[6-9]\d{9}$/),

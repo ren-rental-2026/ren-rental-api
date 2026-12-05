@@ -179,6 +179,37 @@ it("lists active fleet vehicles with availability derived from active trips", as
     }),
   );
 });
+it("paginates the vehicle collection only when pagination is requested", async () => {
+  db.vehicle.count.mockResolvedValue(41);
+
+  const secondPage = await request(app)
+    .get("/api/v1/vehicles")
+    .query({ page: 2 });
+  expect(secondPage.status).toBe(200);
+  expect(secondPage.body.pagination).toEqual({
+    page: 2,
+    pageSize: 20,
+    total: 41,
+    totalPages: 3,
+  });
+  expect(db.vehicle.findMany.mock.calls[0][0]).toEqual(
+    expect.objectContaining({ skip: 20, take: 20 }),
+  );
+
+  const firstPage = await request(app)
+    .get("/api/v1/vehicles")
+    .query({ pageSize: 10 });
+  expect(firstPage.status).toBe(200);
+  expect(firstPage.body.pagination).toEqual({
+    page: 1,
+    pageSize: 10,
+    total: 41,
+    totalPages: 5,
+  });
+  expect(db.vehicle.findMany.mock.calls[1][0]).toEqual(
+    expect.objectContaining({ skip: 0, take: 10 }),
+  );
+});
 it("keeps vehicle records read-only", async () => {
   const response = await request(app)
     .patch("/api/v1/vehicles/" + id)

@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import {
+  invoiceStatusWhere,
   withCurrentInvoiceStatus,
 } from "../lib/invoice-status.js";
 import { Router } from "express";
@@ -13,26 +14,106 @@ import {
   moneySchema,
   timestampSchema,
   invoiceCreateSchema,
+  optionalPageQuerySchema,
 } from "../lib/schemas.js";
 import { ApiError } from "../middleware/errors.js";
+import { indiaMonthRange } from "../lib/dates.js";
 import { calculateBilling } from "../lib/pricing.js";
+import type { Prisma } from "../generated/prisma/client.js";
 export const invoicesRouter = Router();
-invoicesRouter.get("/", async (_req, res) => {
-  const items = await prisma.invoice.findMany({
+invoicesRouter.get("/", async (req, res) => {
+  const query = optionalPageQuerySchema
+    .extend({
+      sort: z.enum(["createdAt", "issuedAt"]).optional(),
+      order: z.enum(["asc", "desc"]).optional(),
+      status: z.enum(["PENDING", "PAID", "OVERDUE", "VOID"]).optional(),
+      reservationId: idSchema.optional(),
+      search: z.string().trim().max(100).optional(),
+      year: z.coerce.number().int().min(2000).max(2200).optional(),
+      month: z.coerce.number().int().min(1).max(12).optional(),
+    })
+    .refine((value) => (value.year == null) === (value.month == null), {
+      message: "Provide both year and month, or neither.",
+    })
+    .parse(req.query);
+  const isPaginated = query.page !== undefined || query.pageSize !== undefined;
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? 20;
+  const monthRange = indiaMonthRange(query.year, query.month);
+  const where = {
+    AND: [invoiceStatusWhere(query.status)],
+    ...(query.reservationId ? { reservationId: query.reservationId } : {}),
+    ...(monthRange ? { issuedAt: monthRange } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            {
+              reservation: {
+                customer: { phoneNumber: { contains: query.search } },
+              },
+            },
+            {
+              reference: {
+                contains: query.search,
+                mode: "insensitive" as const,
+              },
+            },
+            {
+              reservation: {
+                reference: {
+                  contains: query.search,
+                  mode: "insensitive" as const,
+                },
+              },
+            },
+            {
+              reservation: {
+                customer: {
+                  fullName: {
+                    contains: query.search,
+                    mode: "insensitive" as const,
+                  },
+                },
+              },
+            },
+          ],
+        }
+      : {}),
+  };
+  const findManyArgs = {
+    where,
     include: {
       reservation: { include: { customer: true, vehicle: true } },
       lineItems: true,
       payments: true,
     },
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-  });
+    orderBy: [
+      {
+        [query.sort === "issuedAt" ? "issuedAt" : "createdAt"]:
+          query.order ?? "desc",
+      },
+      { id: "asc" },
+    ],
+    ...(isPaginated ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
+  } satisfies Prisma.InvoiceFindManyArgs;
+  let items;
+  let total;
+  if (isPaginated) {
+    [items, total] = await prisma.$transaction([
+      prisma.invoice.findMany(findManyArgs),
+      prisma.invoice.count({ where }),
+    ]);
+  } else {
+    items = await prisma.invoice.findMany(findManyArgs);
+    total = items.length;
+  }
   res.json({
     data: items.map(withCurrentInvoiceStatus),
     pagination: {
-      page: 1,
-      pageSize: items.length,
-      total: items.length,
-      totalPages: 1,
+      page,
+      pageSize: isPaginated ? pageSize : items.length,
+      total,
+      totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
   });
 });
