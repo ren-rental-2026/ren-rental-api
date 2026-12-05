@@ -121,6 +121,71 @@ it.each(["customers", "vehicles", "reservations", "invoices", "drafts"])(
     expect(response.body.pagination.total).toBe(0);
   },
 );
+it("lists active fleet vehicles with availability derived from active trips", async () => {
+  db.vehicle.findMany.mockResolvedValue([
+    {
+      id,
+      make: "Renault",
+      model: "Triber",
+      _count: { reservations: 1 },
+      reservations: [{ dailyRateRupees: 2500 }],
+    },
+    {
+      id: key,
+      make: "Tata",
+      model: "Punch",
+      _count: { reservations: 0 },
+      reservations: [],
+    },
+  ]);
+  db.vehicle.count.mockResolvedValue(2);
+  const response = await request(app).get("/api/v1/vehicles");
+  expect(response.status).toBe(200);
+  expect(response.body.data).toEqual([
+    {
+      id,
+      make: "Renault",
+      model: "Triber",
+      availability: "ON_RENT",
+      dailyRateRupees: 2500,
+    },
+    {
+      id: key,
+      make: "Tata",
+      model: "Punch",
+      availability: "AVAILABLE",
+      dailyRateRupees: null,
+    },
+  ]);
+  expect(response.body.pagination.total).toBe(2);
+  expect(db.vehicle.findMany).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: { active: true },
+      include: {
+        _count: {
+          select: { reservations: { where: { status: "ACTIVE" } } },
+        },
+        reservations: {
+          where: {
+            billingScheme: "DAY",
+            status: { in: ["CONFIRMED", "ACTIVE", "COMPLETED"] },
+            dailyRateRupees: { not: null },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { dailyRateRupees: true },
+        },
+      },
+    }),
+  );
+});
+it("keeps vehicle records read-only", async () => {
+  const response = await request(app)
+    .patch("/api/v1/vehicles/" + id)
+    .send({ seatCount: 7 });
+  expect(response.status).toBe(404);
+  expect(db.vehicle.update).not.toHaveBeenCalled();
+});
 it("uses search, status, month and sorting criteria", async () => {
   for (const route of ["reservations", "invoices"]) {
     const response = await request(app)

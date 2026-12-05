@@ -38,6 +38,16 @@
         "sortOrder": 2
       },
       {
+        "id": "vehicles",
+        "path": "/admin/vehicles",
+        "page": "vehicles",
+        "icon": "directions_car",
+        "label": "My Vehicles",
+        "section": "dashboard",
+        "sectionLabel": "Dashboard",
+        "sortOrder": 3
+      },
+      {
         "id": "billing-history",
         "path": "/admin/billing-history",
         "page": "billing-history",
@@ -45,7 +55,7 @@
         "label": "Billing History",
         "section": "financialTerminal",
         "sectionLabel": "Financial",
-        "sortOrder": 3
+        "sortOrder": 4
       },
       {
         "id": "billing",
@@ -55,7 +65,7 @@
         "label": "Generate Bill",
         "section": "financialTerminal",
         "sectionLabel": "Financial",
-        "sortOrder": 4
+        "sortOrder": 5
       },
       {
         "id": "settings",
@@ -65,7 +75,7 @@
         "label": "Settings",
         "section": "systemConfig",
         "sectionLabel": "Settings",
-        "sortOrder": 5
+        "sortOrder": 6
       }
     ],
     "pages": {
@@ -86,6 +96,7 @@
       "labels": {
         "admin": "Admin",
         "reservationArea": "Reservations",
+        "fleetArea": "Fleet Operations",
         "rentals": "Rentals",
         "billingArea": "Billing",
         "editReservation": "Edit Reservation"
@@ -96,6 +107,7 @@
         "billing": ["dashboard", "rentals", "billing"],
         "reservationHistory": ["admin", "reservationArea", "all-reservations"],
         "billingHistory": ["admin", "billingArea", "billing-history"],
+        "vehicles": ["admin", "fleetArea", "vehicles"],
         "settings": ["dashboard", "settings"]
       },
       "menu": {
