@@ -1,20 +1,37 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { Router } from "express";
-import adminContent from "../AEM/admin-content.json" with { type: "json" };
-import billingContent from "../AEM/billing-content.json" with { type: "json" };
-import billingUi from "../AEM/billing-history-ui.json" with { type: "json" };
-import homeContent from "../AEM/home-content.json" with { type: "json" };
-import locations from "../AEM/locations.json" with { type: "json" };
-import reservationContent from "../AEM/reservation-content.json" with { type: "json" };
-import reservationUi from "../AEM/all-reservation-ui.json" with { type: "json" };
+import adminContent from "../content/admin-content/admin-content.json" with { type: "json" };
+import billingContent from "../content/admin-content/billing-content.json" with { type: "json" };
+import billingUi from "../content/admin-content/billing-history-ui.json" with { type: "json" };
+import homeContent from "../content/home-content/home-content-bundle.js";
+import locations from "../content/locations.json" with { type: "json" };
+import reservationContent from "../content/admin-content/reservation-content.json" with { type: "json" };
+import reservationUi from "../content/admin-content/all-reservation-ui.json" with { type: "json" };
 import { z } from "zod";
 import { ApiError } from "../middleware/errors.js";
 import { requireAccess } from "../middleware/access.js";
+
+const adminContentBundle = {
+  schemaVersion: adminContent.schemaVersion,
+  content: {
+    ...adminContent.content,
+    screens: {
+      reservation: reservationContent.content,
+      billing: billingContent.content,
+      reservationHistory: reservationUi.ui,
+      billingHistory: billingUi.ui,
+    },
+  },
+};
 
 const files = {
   home: homeContent,
   reservation: reservationContent,
   billing: billingContent,
-  admin: adminContent,
+  admin: adminContentBundle,
   reservationUi,
   billingUi,
   locations,

@@ -1,0 +1,37 @@
+{
+  "conciergeSection": {
+    "imageUrl": "/images/front-view-tribber.jpg",
+    "imageAlt": "Elite Concierge",
+    "eyebrow": "24/7 DEDICATED SUPPORT",
+    "title": "Your Rental Partner",
+    "description": "Whether you need help selecting the perfect package or require on-road assistance, our team is available around the clock to ensure a seamless, hassle-free rental experience.",
+    "contacts": [
+      {
+        "id": "support-phone",
+        "icon": "call",
+        "label": "Mobile 24/7",
+        "valueKey": "phoneNumber",
+        "kind": "phone"
+      },
+      {
+        "id": "office-address",
+        "icon": "location_on",
+        "label": "Office",
+        "valueKey": "officeAddress",
+        "kind": "address"
+      }
+    ],
+    "actions": [
+      {
+        "id": "enquire",
+        "label": "ENQUIRE NOW",
+        "action": "enquire"
+      },
+      {
+        "id": "brochure",
+        "label": "BROCHURE",
+        "action": "brochure"
+      }
+    ]
+  }
+}

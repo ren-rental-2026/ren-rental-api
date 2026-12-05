@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 export default defineConfig({

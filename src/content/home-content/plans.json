@@ -1,0 +1,64 @@
+{
+  "plans": [
+    {
+      "id": "basic-drive",
+      "name": "Basic Drive",
+      "description": "Perfect for Short City Trips",
+      "pricing": {
+        "amount": 2500,
+        "currency": "INR",
+        "unit": "day"
+      },
+      "features": [
+        "250 KM Included",
+        "Free cancellation",
+        "Insurance included",
+        "Doorstep Delivery & Pickup",
+        "Extra KM @ ₹10/KM (Up to 300 KM)"
+      ],
+      "isFeatured": false,
+      "badge": null,
+      "icon": "check_circle"
+    },
+    {
+      "id": "standard-drive",
+      "name": "Standard Drive",
+      "description": "Most preferred for family travel",
+      "pricing": {
+        "amount": 3000,
+        "currency": "INR",
+        "unit": "day"
+      },
+      "features": [
+        "300 KM Included",
+        "Free cancellation",
+        "Insurance included",
+        "Doorstep Delivery & Pickup",
+        "Extra KM @ ₹11/KM"
+      ],
+      "isFeatured": true,
+      "badge": "Most Booked",
+      "icon": "verified"
+    },
+    {
+      "id": "outstation-drive",
+      "name": "Outstation Drive",
+      "description": "Perfect for long-distance journeys",
+      "pricing": {
+        "amount": 11,
+        "currency": "INR",
+        "unit": "km"
+      },
+      "features": [
+        "Pay per KM",
+        "Free cancellation",
+        "Insurance included",
+        "Doorstep Delivery & Pickup",
+        "Interstate Travel Allowed"
+      ],
+      "isFeatured": false,
+      "badge": null,
+      "icon": "check_circle"
+    }
+  ]
+}

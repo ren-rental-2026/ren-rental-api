@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { pageQuerySchema } from "../lib/schemas.js";

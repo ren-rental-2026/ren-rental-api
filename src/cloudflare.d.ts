@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 declare module "cloudflare:workers" {
   export const env: {
     CORS_ORIGIN?: string;

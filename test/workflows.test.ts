@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { beforeEach, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { RequestHandler } from "express";

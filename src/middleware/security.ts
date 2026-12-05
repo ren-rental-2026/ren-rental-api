@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { randomUUID } from "node:crypto";
 import type { RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";

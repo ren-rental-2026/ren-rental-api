@@ -1,0 +1,19 @@
+{
+  "contact": {
+    "phoneNumber": "9498059432",
+    "countryCallingCode": "+91",
+    "whatsappCountryCode": "91",
+    "officeAddress": "Komarapalayam, TN - 638183",
+    "bookingWhatsAppMessage": "Hi Ren Rental Team, I would like to book the {vehicleName} rental. Please assist with availability and pricing.",
+    "callbackMessage": {
+      "introduction": "Hi Ren Rental Team, I would like to check availability for the {vehicleName}.",
+      "travelDatePrefix": "Preferred travel date:",
+      "mobilePrefix": "Mobile:",
+      "namePrefix": "Name:",
+      "emailPrefix": "Email:",
+      "missingValue": "Not provided"
+    },
+    "brochureUrl": "/images/broucher.png",
+    "brochureFileName": "broucher.png"
+  }
+}

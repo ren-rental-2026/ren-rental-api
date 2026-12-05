@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { beforeEach, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { RequestHandler } from "express";
@@ -197,6 +201,19 @@ it("returns session identity and protected content", async () => {
     expect(response.status).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");
   }
+  const admin = await request(app).get("/api/v1/content/admin");
+  expect(admin.body.data.content).toMatchObject({
+    navigation: {
+      breadcrumbTrails: { billing: ["dashboard", "rentals", "billing"] },
+    },
+    shared: { formControls: { datePicker: { placeholder: "Select date" } } },
+    screens: {
+      reservation: { displayText: { actions: { saveDraft: "Save Draft" } } },
+      billing: { displayText: { actions: { saveDraft: "Save Draft" } } },
+      reservationHistory: { header: { title: expect.anything() } },
+      billingHistory: { header: { title: expect.anything() } },
+    },
+  });
   expect((await request(app).get("/missing")).status).toBe(404);
 });
 it.each([null, 200])(

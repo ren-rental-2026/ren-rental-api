@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "ui": {
     "header": {
-      "breadcrumbs": ["ADMIN", "RESERVATIONS", "ALL RESERVATIONS"],
       "title": "All Reservations",
       "badge": "50 reservations",
       "badgeTone": "primary",

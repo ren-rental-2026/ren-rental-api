@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "brandName": "Ren Rental",
+    "systemStatus": {
+      "label": "System status: encrypted",
+      "icon": "lock"
+    },
+    "navigationItems": [
+      {
+        "id": "dashboard",
+        "path": "/admin/dashboard",
+        "page": "dashboard",
+        "icon": "dashboard",
+        "label": "Dashboard",
+        "section": "dashboard",
+        "sectionLabel": "Dashboard",
+        "sortOrder": 0
+      },
+      {
+        "id": "all-reservations",
+        "path": "/admin/all-reservations",
+        "page": "all-reservations",
+        "icon": "calendar_month",
+        "label": "All Reservations",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 1
+      },
+      {
+        "id": "reservations",
+        "path": "/admin/reservations",
+        "page": "reservations",
+        "icon": "add_circle",
+        "label": "New Reservation",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 2
+      },
+      {
+        "id": "billing-history",
+        "path": "/admin/billing-history",
+        "page": "billing-history",
+        "icon": "receipt_long",
+        "label": "Billing History",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 3
+      },
+      {
+        "id": "billing",
+        "path": "/admin/billing",
+        "page": "billing",
+        "icon": "request_quote",
+        "label": "Generate Bill",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 4
+      },
+      {
+        "id": "settings",
+        "path": "/admin/setting",
+        "page": "settings",
+        "icon": "tune",
+        "label": "Settings",
+        "section": "systemConfig",
+        "sectionLabel": "Settings",
+        "sortOrder": 5
+      }
+    ],
+    "pages": {
+      "dashboard": {
+        "title": "Admin Dashboard"
+      },
+      "reservations": {
+        "title": "Reservations",
+        "description": "Create and manage vehicle reservations."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Admin settings will appear here."
+      }
+    },
+    "navigation": {
+      "breadcrumbLabel": "Breadcrumb",
+      "labels": {
+        "admin": "Admin",
+        "reservationArea": "Reservations",
+        "rentals": "Rentals",
+        "billingArea": "Billing",
+        "editReservation": "Edit Reservation"
+      },
+      "breadcrumbTrails": {
+        "newReservation": ["dashboard", "reservationArea", "reservations"],
+        "editReservation": ["dashboard", "reservationArea", "editReservation"],
+        "billing": ["dashboard", "rentals", "billing"],
+        "reservationHistory": ["admin", "reservationArea", "all-reservations"],
+        "billingHistory": ["admin", "billingArea", "billing-history"],
+        "settings": ["dashboard", "settings"]
+      },
+      "menu": {
+        "open": "Open navigation",
+        "close": "Close navigation",
+        "backToPublicSite": "BACK TO PUBLIC SITE"
+      },
+      "header": {
+        "securityClearance": "SECURITY CLEARANCE",
+        "staffLabel": "Ren Team",
+        "timeZoneLabel": "IST"
+      }
+    },
+    "shared": {
+      "formControls": {
+        "sectionPrefix": "SECTION",
+        "moneyPlaceholder": "0",
+        "emptyValue": "—",
+        "datePicker": {
+          "placeholder": "Select date",
+          "eyebrow": "SELECT DATE",
+          "previousMonth": "Previous month",
+          "nextMonth": "Next month",
+          "today": "Today",
+          "clear": "Clear",
+          "chooseDatePrefix": "Choose",
+          "chooseDateSuffix": "date",
+          "dialogSuffix": "calendar"
+        },
+        "timePicker": {
+          "placeholder": "Select time",
+          "eyebrow": "SELECT TIME",
+          "triggerLabel": "Choose {field} time",
+          "dialogLabel": "{field} time picker",
+          "hourLabel": "Hour",
+          "minuteLabel": "Minute",
+          "periodLabel": "Period",
+          "hourHeading": "HOUR",
+          "minuteHeading": "MINUTE",
+          "periodHeading": "PERIOD",
+          "cancel": "Cancel",
+          "done": "Done"
+        },
+        "pdfFile": {
+          "title": "{documentTitle} - ren rental - {date}",
+          "missingDate": "Date not selected"
+        }
+      }
+    }
+  }
+}

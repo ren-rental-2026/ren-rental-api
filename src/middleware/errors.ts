@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { ZodError } from "zod";
 export class ApiError extends Error {
