@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "heading": "My Vehicles",
+    "description": "Browse the active fleet and see which vehicles are on rent.",
+    "addVehicleButton": {
+      "label": "Add New Car",
+      "icon": "add"
+    },
+    "search": {
+      "id": "vehicleSearch",
+      "placeholder": "Search by vehicle name, registration, or model year"
+    },
+    "filters": [
+      { "value": "ALL", "label": "All" },
+      { "value": "AVAILABLE", "label": "Available" },
+      { "value": "ON_RENT", "label": "On Rent" }
+    ],
+    "statusLabels": {
+      "AVAILABLE": "Available",
+      "ON_RENT": "On Rent",
+      "UNKNOWN": "Status unavailable"
+    },
+    "card": {
+      "seatingBadge": "{count} Seats",
+      "modelImageUrls": {
+        "renault triber": "/images/renault-triber.png"
+      },
+      "dailyRateLabel": "Daily Rate",
+      "dailyRateUnit": "/ day",
+      "rateNote": "Estimated rental cost before extras",
+      "rateUnavailable": "Rate unavailable",
+      "viewDetails": "View Details",
+      "fields": [
+        { "key": "seatCount", "label": "Seating" },
+        { "key": "modelYear", "label": "Model Year" },
+        { "key": "variant", "label": "Trim" }
+      ]
+    },
+    "details": {
+      "title": "Vehicle Details",
+      "close": "Close",
+      "notRecorded": "Not recorded",
+      "fleetStatusLabels": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "overviewFields": [
+        { "key": "registrationNumber", "label": "Registration" },
+        { "key": "availabilityLabel", "label": "Availability" },
+        { "key": "fleetStatusLabel", "label": "Fleet Status" }
+      ],
+      "sections": [
+        {
+          "id": "specifications",
+          "heading": "Vehicle Specifications",
+          "fields": [
+            { "key": "make", "label": "Make" },
+            { "key": "model", "label": "Model" },
+            { "key": "variant", "label": "Trim" },
+            { "key": "modelYear", "label": "Model Year" },
+            { "key": "seatCount", "label": "Seating" },
+            { "key": "engine", "label": "Engine" },
+            { "key": "transmission", "label": "Transmission" },
+            { "key": "fuelType", "label": "Fuel Type" }
+          ]
+        },
+        {
+          "id": "fleetRecord",
+          "heading": "Fleet Record",
+          "fields": [
+            { "key": "id", "label": "Vehicle ID" },
+            { "key": "createdAt", "label": "Added On" },
+            { "key": "updatedAt", "label": "Last Updated" }
+          ]
+        }
+      ]
+    },
+    "messages": {
+      "loading": "Loading vehicles…",
+      "error": "Could not load vehicles.",
+      "empty": "No vehicles are listed.",
+      "noMatches": "No vehicles match your filters."
+    }
+  }
+}
