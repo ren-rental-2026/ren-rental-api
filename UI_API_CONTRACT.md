@@ -2,6 +2,7 @@
 @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
 GitHub: sathiskumar-c
 -->
+
 # UI-to-API field map
 
 Source reviewed: the current frontend reservation intake, billing intake, record lists/previews, admin navigation and callback widget. Use the same records returned by the API for previews; never fill actual values from UI label JSON.

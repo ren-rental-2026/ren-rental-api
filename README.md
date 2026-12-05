@@ -2,6 +2,7 @@
 @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
 GitHub: sathiskumar-c
 -->
+
 # Ren Rental API
 
 Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisioning and frontend API integration are separate steps. Amounts are **whole INR rupees**, never paise. Cash and UPI are the only payment methods.
