@@ -3,7 +3,6 @@
  * GitHub: sathiskumar-c
  */
 import {
-  invoiceStatusWhere,
   withCurrentInvoiceStatus,
 } from "../lib/invoice-status.js";
 import { Router } from "express";
@@ -14,90 +13,26 @@ import {
   moneySchema,
   timestampSchema,
   invoiceCreateSchema,
-  pageQuerySchema,
 } from "../lib/schemas.js";
 import { ApiError } from "../middleware/errors.js";
-import { indiaMonthRange } from "../lib/dates.js";
 import { calculateBilling } from "../lib/pricing.js";
 export const invoicesRouter = Router();
-const invoiceListQuery = pageQuerySchema
-  .extend({
-    sort: z.enum(["createdAt", "issuedAt"]).optional(),
-    status: z.enum(["PENDING", "PAID", "OVERDUE", "VOID"]).optional(),
-    reservationId: idSchema.optional(),
-    search: z.string().trim().max(100).optional(),
-    year: z.coerce.number().int().min(2000).max(2200).optional(),
-    month: z.coerce.number().int().min(1).max(12).optional(),
-  })
-  .refine((q) => (q.year == null) === (q.month == null), {
-    message: "Provide both year and month, or neither.",
+invoicesRouter.get("/", async (_req, res) => {
+  const items = await prisma.invoice.findMany({
+    include: {
+      reservation: { include: { customer: true, vehicle: true } },
+      lineItems: true,
+      payments: true,
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
-invoicesRouter.get("/", async (req, res) => {
-  const query = invoiceListQuery.parse(req.query);
-  const monthRange = indiaMonthRange(query.year, query.month);
-  const where = {
-    AND: [invoiceStatusWhere(query.status)],
-    ...(query.reservationId ? { reservationId: query.reservationId } : {}),
-    ...(monthRange ? { issuedAt: monthRange } : {}),
-    ...(query.search
-      ? {
-          OR: [
-            {
-              reservation: {
-                customer: { phoneNumber: { contains: query.search } },
-              },
-            },
-            {
-              reference: {
-                contains: query.search,
-                mode: "insensitive" as const,
-              },
-            },
-            {
-              reservation: {
-                reference: {
-                  contains: query.search,
-                  mode: "insensitive" as const,
-                },
-              },
-            },
-            {
-              reservation: {
-                customer: {
-                  fullName: {
-                    contains: query.search,
-                    mode: "insensitive" as const,
-                  },
-                },
-              },
-            },
-          ],
-        }
-      : {}),
-  };
-  const [items, total] = await prisma.$transaction([
-    prisma.invoice.findMany({
-      where,
-      include: {
-        reservation: { include: { customer: true, vehicle: true } },
-        lineItems: true,
-        payments: true,
-      },
-      orderBy: {
-        [query.sort === "issuedAt" ? "issuedAt" : "createdAt"]: query.order,
-      },
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-    }),
-    prisma.invoice.count({ where }),
-  ]);
   res.json({
     data: items.map(withCurrentInvoiceStatus),
     pagination: {
-      page: query.page,
-      pageSize: query.pageSize,
-      total,
-      totalPages: Math.ceil(total / query.pageSize),
+      page: 1,
+      pageSize: items.length,
+      total: items.length,
+      totalPages: 1,
     },
   });
 });

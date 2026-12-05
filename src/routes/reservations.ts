@@ -8,73 +8,25 @@ import { prisma } from "../lib/prisma.js";
 import { ApiError } from "../middleware/errors.js";
 import {
   idSchema,
-  pageQuerySchema,
   reservationCreateSchema,
   reservationQuoteSchema,
   reservationUpdateSchema,
 } from "../lib/schemas.js";
-import { indiaMonthRange } from "../lib/dates.js";
 import { reservationTotal } from "../lib/pricing.js";
 import type { Prisma } from "../generated/prisma/client.js";
 export const reservationsRouter = Router();
-reservationsRouter.get("/", async (req, res) => {
-  const query = pageQuerySchema
-    .extend({
-      sort: z.enum(["createdAt", "pickupAt", "totalAmountRupees"]).optional(),
-      status: z
-        .enum(["PENDING", "CONFIRMED", "ACTIVE", "COMPLETED", "CANCELLED"])
-        .optional(),
-      search: z.string().trim().max(100).optional(),
-      year: z.coerce.number().int().min(2000).max(2200).optional(),
-      month: z.coerce.number().int().min(1).max(12).optional(),
-    })
-    .refine((q) => (q.year == null) === (q.month == null), {
-      message: "Provide both year and month, or neither.",
-    })
-    .parse(req.query);
-  const monthRange = indiaMonthRange(query.year, query.month);
-  const where = {
-    ...(query.status ? { status: query.status } : {}),
-    ...(monthRange ? { pickupAt: monthRange } : {}),
-    ...(query.search
-      ? {
-          OR: [
-            { customer: { phoneNumber: { contains: query.search } } },
-            {
-              reference: {
-                contains: query.search,
-                mode: "insensitive" as const,
-              },
-            },
-            {
-              customer: {
-                fullName: {
-                  contains: query.search,
-                  mode: "insensitive" as const,
-                },
-              },
-            },
-          ],
-        }
-      : {}),
-  };
-  const [items, total] = await prisma.$transaction([
-    prisma.reservation.findMany({
-      where,
-      include: { customer: true, vehicle: true },
-      orderBy: [{ [query.sort ?? "createdAt"]: query.order }, { id: "asc" }],
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-    }),
-    prisma.reservation.count({ where }),
-  ]);
+reservationsRouter.get("/", async (_req, res) => {
+  const items = await prisma.reservation.findMany({
+    include: { customer: true, vehicle: true },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+  });
   res.json({
     data: items,
     pagination: {
-      page: query.page,
-      pageSize: query.pageSize,
-      total,
-      totalPages: Math.ceil(total / query.pageSize),
+      page: 1,
+      pageSize: items.length,
+      total: items.length,
+      totalPages: 1,
     },
   });
 });
