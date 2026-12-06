@@ -17,5 +17,5 @@ export function resetCloudflareNodeMock() {
 
 export function httpServerHandler(options: HandlerOptions) {
   state.handlerOptions.push(options);
-  return { mockHttpServerHandler: true, ...options };
+  return { fetch: async () => new Response("mock HTTP response") };
 }

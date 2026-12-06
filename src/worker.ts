@@ -13,10 +13,6 @@ const origins = (env.CORS_ORIGIN ?? "http://localhost:5173")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-if (env.HYPERDRIVE) {
-  configureDatabase(env.HYPERDRIVE.connectionString);
-}
-
 if (env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUDIENCE && env.ADMIN_EMAILS) {
   configureAccessGuard({
     issuer: env.CF_ACCESS_TEAM_DOMAIN,
@@ -28,4 +24,16 @@ if (env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUDIENCE && env.ADMIN_EMAILS) {
 const port = 8787;
 createApp(origins).listen(port);
 
-export default httpServerHandler({ port });
+const handler = httpServerHandler({ port });
+let databaseConfigured = false;
+
+export default {
+  fetch(...args: Parameters<typeof handler.fetch>) {
+    // Hyperdrive exposes its connection string only during a request.
+    if (!databaseConfigured && env.HYPERDRIVE) {
+      configureDatabase(env.HYPERDRIVE.connectionString);
+      databaseConfigured = true;
+    }
+    return handler.fetch(...args);
+  },
+};

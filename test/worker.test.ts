@@ -36,7 +36,12 @@ afterEach(() => {
 it("starts the worker with local CORS defaults", async () => {
   const worker = await import("../src/worker.js");
   const { handlerOptions } = await import("./cloudflare-node.js");
-  expect(worker.default).toEqual({ mockHttpServerHandler: true, port: 8787 });
+  const response = await worker.default.fetch(
+    new Request("http://localhost/health"),
+    {},
+    {},
+  );
+  expect(await response.text()).toBe("mock HTTP response");
   expect(handlerOptions).toEqual([{ port: 8787 }]);
   expect(mocks.createApp).toHaveBeenCalledWith(["http://localhost:5173"]);
   expect(mocks.app.listen).toHaveBeenCalledWith(8787);
@@ -54,12 +59,17 @@ it("applies worker CORS, Hyperdrive, and Access bindings", async () => {
     CF_ACCESS_AUDIENCE: "worker-audience",
     ADMIN_EMAILS: "one@example.com, two@example.com ",
   });
-  await import("../src/worker.js");
+  const worker = await import("../src/worker.js");
   expect(mocks.createApp).toHaveBeenCalledWith([
     "https://one.example",
     "https://two.example",
   ]);
-  expect(mocks.configureDatabase).toHaveBeenCalledWith("postgresql://worker");
+  expect(mocks.configureDatabase).not.toHaveBeenCalled();
+  await worker.default.fetch(new Request("http://localhost/health"), {}, {});
+  await worker.default.fetch(new Request("http://localhost/health"), {}, {});
+  expect(mocks.configureDatabase).toHaveBeenCalledExactlyOnceWith(
+    "postgresql://worker",
+  );
   expect(mocks.configureAccessGuard).toHaveBeenCalledWith({
     issuer: "https://team.cloudflareaccess.com",
     audience: "worker-audience",
