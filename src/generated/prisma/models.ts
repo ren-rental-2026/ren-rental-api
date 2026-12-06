@@ -10,6 +10,7 @@
 export type * from "./models/Customer.js";
 export type * from "./models/Vehicle.js";
 export type * from "./models/Reservation.js";
+export type * from "./models/ReservationSequence.js";
 export type * from "./models/Invoice.js";
 export type * from "./models/InvoiceLineItem.js";
 export type * from "./models/InvoicePayment.js";

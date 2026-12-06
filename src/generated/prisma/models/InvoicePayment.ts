@@ -560,6 +560,10 @@ export type InvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput = {
     | Prisma.InvoicePaymentScalarWhereInput[];
 };
 
+export type EnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod;
+};
+
 export type InvoicePaymentCreateWithoutInvoiceInput = {
   id?: string;
   method: $Enums.PaymentMethod;

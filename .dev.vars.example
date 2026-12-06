@@ -1,0 +1,2 @@
+# Local-only connection used by `wrangler dev` for the HYPERDRIVE binding.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"

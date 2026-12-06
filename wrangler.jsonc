@@ -13,4 +13,10 @@
     "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
     "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4",
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "cf16a5ec45654896bc4848e26cab86dc",
+    },
+  ],
 }

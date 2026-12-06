@@ -146,6 +146,7 @@ invoicesRouter.post("/intake", async (req, res) => {
         data: {
           reference: envelope.reference,
           reservationId: envelope.reservationId,
+          billTo: totals.input.billTo,
           dueAt: envelope.dueAt,
           subtotalRupees: totals.subtotalRupees,
           taxRupees: totals.taxRupees,
@@ -173,7 +174,7 @@ invoicesRouter.post("/intake", async (req, res) => {
               .filter((amount) => amount > 0)
               .map((amountRupees) => ({
                 amountRupees,
-                method: totals.input.paymentMethod,
+                method: totals.input.paymentMethod!,
               })),
           },
         },

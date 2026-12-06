@@ -17,7 +17,9 @@ export function configureDatabase(connectionString: string) {
 function getClient(): PrismaClient {
   if (client) return client;
   const connectionString =
-    configuredConnectionString ?? process.env.DATABASE_URL;
+    configuredConnectionString ??
+    process.env.DATABASE_URL_POOLED ??
+    process.env.DATABASE_URL;
   if (!connectionString)
     throw new Error("DATABASE_URL is required for database-backed API routes.");
   client = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });

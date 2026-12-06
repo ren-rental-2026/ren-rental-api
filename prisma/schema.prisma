@@ -30,11 +30,21 @@ enum PaymentMethod {
   UPI
 }
 
+enum PaymentCollection {
+  AT_BOOKING
+  AT_PICKUP
+}
+
 enum InvoiceStatus {
   PENDING
   PAID
   OVERDUE
   VOID
+}
+
+enum ResponsibleParty {
+  CUSTOMER
+  OWNER
 }
 
 model Customer {
@@ -68,6 +78,14 @@ model Reservation {
   reference             String            @unique @db.VarChar(40)
   customerId            String            @db.Uuid
   vehicleId             String            @db.Uuid
+  vehicleName           String?           @db.VarChar(160)
+  vehicleRegistrationNumber String?       @db.VarChar(20)
+  customerSnapshot      Json?
+  createdBy             String?           @db.VarChar(40)
+  referredBy            String?           @db.VarChar(40)
+  takenBy               ResponsibleParty  @default(CUSTOMER)
+  selfDrive             Boolean           @default(true)
+  intakeRequestId       String?           @unique @db.Uuid
   status                ReservationStatus @default(PENDING)
   pickupAt              DateTime          @db.Timestamptz(3)
   returnAt              DateTime          @db.Timestamptz(3)
@@ -83,7 +101,8 @@ model Reservation {
   totalAmountRupees     Int
   advancePaidRupees     Int               @default(0)
   securityDepositRupees Int               @default(0)
-  paymentMethod         PaymentMethod
+  paymentMethod         PaymentMethod?
+  paymentCollection     PaymentCollection?
   currency              String            @default("INR") @db.Char(3)
   dispatchChecks        String[]          @default([])
   cancellationReason    String?           @db.VarChar(300)
@@ -98,10 +117,19 @@ model Reservation {
   @@index([vehicleId, pickupAt, returnAt])
 }
 
+model ReservationSequence {
+  bookingDate String @db.Char(8)
+  tripDate    String @db.Char(8)
+  lastNumber  Int    @default(0)
+
+  @@id([bookingDate, tripDate])
+}
+
 model Invoice {
   id                   String        @id @default(uuid()) @db.Uuid
   reference            String        @unique @db.VarChar(40)
   reservationId        String        @db.Uuid
+  billTo               ResponsibleParty @default(CUSTOMER)
   status               InvoiceStatus @default(PENDING)
   issuedAt             DateTime      @default(now()) @db.Timestamptz(3)
   dueAt                DateTime?     @db.Timestamptz(3)

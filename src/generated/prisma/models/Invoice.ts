@@ -44,6 +44,7 @@ export type InvoiceMinAggregateOutputType = {
   id: string | null;
   reference: string | null;
   reservationId: string | null;
+  billTo: $Enums.ResponsibleParty | null;
   status: $Enums.InvoiceStatus | null;
   issuedAt: Date | null;
   dueAt: Date | null;
@@ -62,6 +63,7 @@ export type InvoiceMaxAggregateOutputType = {
   id: string | null;
   reference: string | null;
   reservationId: string | null;
+  billTo: $Enums.ResponsibleParty | null;
   status: $Enums.InvoiceStatus | null;
   issuedAt: Date | null;
   dueAt: Date | null;
@@ -80,6 +82,7 @@ export type InvoiceCountAggregateOutputType = {
   id: number;
   reference: number;
   reservationId: number;
+  billTo: number;
   status: number;
   issuedAt: number;
   dueAt: number;
@@ -116,6 +119,7 @@ export type InvoiceMinAggregateInputType = {
   id?: true;
   reference?: true;
   reservationId?: true;
+  billTo?: true;
   status?: true;
   issuedAt?: true;
   dueAt?: true;
@@ -134,6 +138,7 @@ export type InvoiceMaxAggregateInputType = {
   id?: true;
   reference?: true;
   reservationId?: true;
+  billTo?: true;
   status?: true;
   issuedAt?: true;
   dueAt?: true;
@@ -152,6 +157,7 @@ export type InvoiceCountAggregateInputType = {
   id?: true;
   reference?: true;
   reservationId?: true;
+  billTo?: true;
   status?: true;
   issuedAt?: true;
   dueAt?: true;
@@ -267,6 +273,7 @@ export type InvoiceGroupByOutputType = {
   id: string;
   reference: string;
   reservationId: string;
+  billTo: $Enums.ResponsibleParty;
   status: $Enums.InvoiceStatus;
   issuedAt: Date;
   dueAt: Date | null;
@@ -309,6 +316,8 @@ export type InvoiceWhereInput = {
   id?: Prisma.UuidFilter<"Invoice"> | string;
   reference?: Prisma.StringFilter<"Invoice"> | string;
   reservationId?: Prisma.UuidFilter<"Invoice"> | string;
+  billTo?:
+    Prisma.EnumResponsiblePartyFilter<"Invoice"> | $Enums.ResponsibleParty;
   status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
   dueAt?: Prisma.DateTimeNullableFilter<"Invoice"> | Date | string | null;
@@ -336,6 +345,7 @@ export type InvoiceOrderByWithRelationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
+  billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   issuedAt?: Prisma.SortOrder;
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -364,6 +374,8 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<
     OR?: Prisma.InvoiceWhereInput[];
     NOT?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[];
     reservationId?: Prisma.UuidFilter<"Invoice"> | string;
+    billTo?:
+      Prisma.EnumResponsiblePartyFilter<"Invoice"> | $Enums.ResponsibleParty;
     status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
     issuedAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
     dueAt?: Prisma.DateTimeNullableFilter<"Invoice"> | Date | string | null;
@@ -393,6 +405,7 @@ export type InvoiceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
+  billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   issuedAt?: Prisma.SortOrder;
   dueAt?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -426,6 +439,9 @@ export type InvoiceScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Invoice"> | string;
   reference?: Prisma.StringWithAggregatesFilter<"Invoice"> | string;
   reservationId?: Prisma.UuidWithAggregatesFilter<"Invoice"> | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyWithAggregatesFilter<"Invoice">
+    | $Enums.ResponsibleParty;
   status?:
     | Prisma.EnumInvoiceStatusWithAggregatesFilter<"Invoice">
     | $Enums.InvoiceStatus;
@@ -457,6 +473,7 @@ export type InvoiceScalarWhereWithAggregatesInput = {
 export type InvoiceCreateInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -481,6 +498,7 @@ export type InvoiceUncheckedCreateInput = {
   id?: string;
   reference: string;
   reservationId: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -503,6 +521,9 @@ export type InvoiceUncheckedCreateInput = {
 export type InvoiceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -530,6 +551,9 @@ export type InvoiceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -556,6 +580,7 @@ export type InvoiceCreateManyInput = {
   id?: string;
   reference: string;
   reservationId: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -576,6 +601,9 @@ export type InvoiceCreateManyInput = {
 export type InvoiceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -600,6 +628,9 @@ export type InvoiceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -634,6 +665,7 @@ export type InvoiceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
+  billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   issuedAt?: Prisma.SortOrder;
   dueAt?: Prisma.SortOrder;
@@ -662,6 +694,7 @@ export type InvoiceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
+  billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   issuedAt?: Prisma.SortOrder;
   dueAt?: Prisma.SortOrder;
@@ -680,6 +713,7 @@ export type InvoiceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
+  billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   issuedAt?: Prisma.SortOrder;
   dueAt?: Prisma.SortOrder;
@@ -859,6 +893,7 @@ export type InvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
 export type InvoiceCreateWithoutReservationInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -881,6 +916,7 @@ export type InvoiceCreateWithoutReservationInput = {
 export type InvoiceUncheckedCreateWithoutReservationInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -950,6 +986,8 @@ export type InvoiceScalarWhereInput = {
   id?: Prisma.UuidFilter<"Invoice"> | string;
   reference?: Prisma.StringFilter<"Invoice"> | string;
   reservationId?: Prisma.UuidFilter<"Invoice"> | string;
+  billTo?:
+    Prisma.EnumResponsiblePartyFilter<"Invoice"> | $Enums.ResponsibleParty;
   status?: Prisma.EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFilter<"Invoice"> | Date | string;
   dueAt?: Prisma.DateTimeNullableFilter<"Invoice"> | Date | string | null;
@@ -970,6 +1008,7 @@ export type InvoiceScalarWhereInput = {
 export type InvoiceCreateWithoutLineItemsInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -993,6 +1032,7 @@ export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   id?: string;
   reference: string;
   reservationId: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -1042,6 +1082,9 @@ export type InvoiceUpdateToOneWithWhereWithoutLineItemsInput = {
 export type InvoiceUpdateWithoutLineItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1068,6 +1111,9 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1092,6 +1138,7 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
 export type InvoiceCreateWithoutPaymentsInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -1115,6 +1162,7 @@ export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   id?: string;
   reference: string;
   reservationId: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -1164,6 +1212,9 @@ export type InvoiceUpdateToOneWithWhereWithoutPaymentsInput = {
 export type InvoiceUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1190,6 +1241,9 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1214,6 +1268,7 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
 export type InvoiceCreateManyReservationInput = {
   id?: string;
   reference: string;
+  billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
   dueAt?: Date | string | null;
@@ -1234,6 +1289,9 @@ export type InvoiceCreateManyReservationInput = {
 export type InvoiceUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1259,6 +1317,9 @@ export type InvoiceUpdateWithoutReservationInput = {
 export type InvoiceUncheckedUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1284,6 +1345,9 @@ export type InvoiceUncheckedUpdateWithoutReservationInput = {
 export type InvoiceUncheckedUpdateManyWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  billTo?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
   status?:
     Prisma.EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus;
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -1362,6 +1426,7 @@ export type InvoiceSelect<
     id?: boolean;
     reference?: boolean;
     reservationId?: boolean;
+    billTo?: boolean;
     status?: boolean;
     issuedAt?: boolean;
     dueAt?: boolean;
@@ -1393,6 +1458,7 @@ export type InvoiceSelectCreateManyAndReturn<
     id?: boolean;
     reference?: boolean;
     reservationId?: boolean;
+    billTo?: boolean;
     status?: boolean;
     issuedAt?: boolean;
     dueAt?: boolean;
@@ -1421,6 +1487,7 @@ export type InvoiceSelectUpdateManyAndReturn<
     id?: boolean;
     reference?: boolean;
     reservationId?: boolean;
+    billTo?: boolean;
     status?: boolean;
     issuedAt?: boolean;
     dueAt?: boolean;
@@ -1445,6 +1512,7 @@ export type InvoiceSelectScalar = {
   id?: boolean;
   reference?: boolean;
   reservationId?: boolean;
+  billTo?: boolean;
   status?: boolean;
   issuedAt?: boolean;
   dueAt?: boolean;
@@ -1469,6 +1537,7 @@ export type InvoiceOmit<
   | "id"
   | "reference"
   | "reservationId"
+  | "billTo"
   | "status"
   | "issuedAt"
   | "dueAt"
@@ -1523,6 +1592,7 @@ export type $InvoicePayload<
       id: string;
       reference: string;
       reservationId: string;
+      billTo: $Enums.ResponsibleParty;
       status: $Enums.InvoiceStatus;
       issuedAt: Date;
       dueAt: Date | null;
@@ -2163,6 +2233,7 @@ export interface InvoiceFieldRefs {
   readonly id: Prisma.FieldRef<"Invoice", "String">;
   readonly reference: Prisma.FieldRef<"Invoice", "String">;
   readonly reservationId: Prisma.FieldRef<"Invoice", "String">;
+  readonly billTo: Prisma.FieldRef<"Invoice", "ResponsibleParty">;
   readonly status: Prisma.FieldRef<"Invoice", "InvoiceStatus">;
   readonly issuedAt: Prisma.FieldRef<"Invoice", "DateTime">;
   readonly dueAt: Prisma.FieldRef<"Invoice", "DateTime">;

@@ -10,6 +10,7 @@ import {
   idSchema,
   optionalPageQuerySchema,
   reservationCreateSchema,
+  reservationIntakeSchema,
   reservationQuoteSchema,
   reservationUpdateSchema,
 } from "../lib/schemas.js";
@@ -17,6 +18,28 @@ import { reservationTotal } from "../lib/pricing.js";
 import { indiaMonthRange } from "../lib/dates.js";
 import type { Prisma } from "../generated/prisma/client.js";
 export const reservationsRouter = Router();
+function withDisplayReference<T extends { reference: string }>(reservation: T) {
+  return {
+    ...reservation,
+    displayReference: reservation.reference.replace(
+      /^(\d{8}_\d{8})_\d+$/,
+      "$1",
+    ),
+  };
+}
+
+function indiaDateKey(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+  return `${values.day}${values.month}${values.year}`;
+}
 reservationsRouter.get("/", async (req, res) => {
   const query = optionalPageQuerySchema
     .extend({
@@ -83,7 +106,7 @@ reservationsRouter.get("/", async (req, res) => {
     total = items.length;
   }
   res.json({
-    data: items,
+    data: items.map(withDisplayReference),
     pagination: {
       page,
       pageSize: isPaginated ? pageSize : items.length,
@@ -126,6 +149,110 @@ async function assertVehicleAvailable(
       "RESERVATION_OVERLAP",
     );
 }
+reservationsRouter.post("/intake", async (req, res) => {
+  const input = reservationIntakeSchema.parse(req.body);
+  const {
+    customer: customerInput,
+    vehicleRegistrationNumber,
+    requestId,
+    ...reservationInput
+  } = input;
+  const totalAmountRupees = reservationTotal(input);
+  const item = await prisma.$transaction(
+    async (tx) => {
+      const existing = await tx.reservation.findUnique({
+        where: { intakeRequestId: requestId },
+        include: { customer: true, vehicle: true },
+      });
+      if (existing) return existing;
+
+      let vehicle = await tx.vehicle.findUnique({
+        where: { registrationNumber: vehicleRegistrationNumber },
+      });
+      if (!vehicle) {
+        const registration = vehicleRegistrationNumber
+          .replace(/\s/g, "")
+          .toUpperCase();
+        const [match, duplicate] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "Vehicle"
+        WHERE regexp_replace(upper("registrationNumber"), '[[:space:]]', '', 'g') = ${registration}
+        LIMIT 2
+      `;
+        if (match && !duplicate) {
+          vehicle = await tx.vehicle.findUnique({
+            where: { id: match.id },
+          });
+        }
+      }
+      if (!vehicle?.active)
+        throw new ApiError(
+          409,
+          "The selected vehicle is not active in the fleet.",
+          "VEHICLE_UNAVAILABLE",
+        );
+
+      const customer = await tx.customer.upsert({
+        where: { phoneNumber: customerInput.phoneNumber },
+        create: customerInput,
+        update: {
+          fullName: customerInput.fullName,
+          ...(customerInput.email !== undefined
+            ? { email: customerInput.email }
+            : {}),
+          ...(customerInput.governmentId !== undefined
+            ? { governmentId: customerInput.governmentId }
+            : {}),
+          ...(customerInput.emergencyPhone !== undefined
+            ? { emergencyPhone: customerInput.emergencyPhone }
+            : {}),
+        },
+      });
+
+      await assertVehicleAvailable(tx, {
+        vehicleId: vehicle.id,
+        pickupAt: reservationInput.pickupAt,
+        returnAt: reservationInput.returnAt,
+      });
+
+      const bookingDate = indiaDateKey(new Date());
+      const tripDate = indiaDateKey(reservationInput.pickupAt);
+      const [sequence] = await tx.$queryRaw<{ lastNumber: number }[]>`
+        INSERT INTO "ReservationSequence" ("bookingDate", "tripDate", "lastNumber")
+        VALUES (${bookingDate}, ${tripDate}, 1)
+        ON CONFLICT ("bookingDate", "tripDate")
+        DO UPDATE SET "lastNumber" = "ReservationSequence"."lastNumber" + 1
+        RETURNING "lastNumber"
+      `;
+      if (!sequence) throw new Error("Reservation number allocation failed.");
+      const reference = `${bookingDate}_${tripDate}_${String(sequence.lastNumber).padStart(2, "0")}`;
+
+      return tx.reservation.create({
+        data: {
+          ...reservationInput,
+          reference,
+          intakeRequestId: requestId,
+          customerId: customer.id,
+          customerSnapshot: customerInput,
+          vehicleId: vehicle.id,
+          vehicleRegistrationNumber: vehicle.registrationNumber,
+          vehicleName: [
+            vehicle.make,
+            vehicle.model,
+            vehicle.variant,
+            `(${vehicle.modelYear})`,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .slice(0, 160),
+          totalAmountRupees,
+        },
+        include: { customer: true, vehicle: true },
+      });
+    },
+    { isolationLevel: "Serializable" },
+  );
+  res.status(201).json({ data: withDisplayReference(item) });
+});
 reservationsRouter.post("/", async (req, res) => {
   const input = reservationCreateSchema.parse(req.body);
   const totalAmountRupees = reservationTotal(input);
@@ -139,7 +266,7 @@ reservationsRouter.post("/", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: item });
+  res.status(201).json({ data: withDisplayReference(item) });
 });
 reservationsRouter.get("/:id", async (req, res) => {
   const id = idSchema.parse(req.params.id);
@@ -157,7 +284,7 @@ reservationsRouter.get("/:id", async (req, res) => {
       "Reservation was not found.",
       "RESERVATION_NOT_FOUND",
     );
-  res.json({ data: item });
+  res.json({ data: withDisplayReference(item) });
 });
 reservationsRouter.patch("/:id", async (req, res) => {
   const id = idSchema.parse(req.params.id);

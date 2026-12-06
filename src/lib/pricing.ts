@@ -7,6 +7,7 @@ import reservationContent from "../content/admin-content/reservation-content.jso
 import {
   billingIntakeSchema,
   moneySchema,
+  reservationIntakeSchema,
   type reservationQuoteSchema,
   type rentalFields,
 } from "./schemas.js";
@@ -48,7 +49,9 @@ function baseRental(input: z.output<typeof rentalFields>, distance: number) {
   );
 }
 export function reservationTotal(
-  input: z.output<typeof reservationQuoteSchema>,
+  input:
+    | z.output<typeof reservationQuoteSchema>
+    | z.output<typeof reservationIntakeSchema>,
 ) {
   const total = moneySchema.parse(
     baseRental(input, input.plannedDistanceKm) +

@@ -1,0 +1,1 @@
+ALTER TABLE "Reservation" ADD COLUMN "selfDrive" BOOLEAN NOT NULL DEFAULT true;

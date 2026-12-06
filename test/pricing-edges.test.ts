@@ -37,6 +37,8 @@ it("includes custom charges in the calculated invoice", () => {
   ]).toHaveLength(4);
   const result = calculateBilling({
     ...input,
+    createdBy: "9432",
+    referredBy: "booked-from-web",
     customCharges: [{ description: "Parking", amountRupees: 150 }],
   });
   expect(result.totalRupees).toBe(1150);
