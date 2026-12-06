@@ -4,9 +4,65 @@
  */
 import { randomUUID } from "node:crypto";
 import type { RequestHandler } from "express";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, type Options, type Store } from "express-rate-limit";
 import { ApiError } from "./errors.js";
 
+// The default express-rate-limit MemoryStore starts a cleanup interval during
+// middleware initialization. That timer is disallowed in a Cloudflare Worker
+// global scope, so this store expires entries lazily during request handling.
+export class WorkerSafeMemoryStore implements Store {
+  localKeys = true;
+  private readonly clients = new Map<
+    string,
+    { totalHits: number; resetTime: Date }
+  >();
+  private windowMs = 60_000;
+  private cleanupOperations = 0;
+
+  init(options: Options) {
+    this.windowMs = options.windowMs;
+  }
+
+  get(key: string) {
+    const client = this.clients.get(key);
+    if (client && client.resetTime.getTime() <= Date.now()) {
+      this.clients.delete(key);
+      return undefined;
+    }
+    return client;
+  }
+
+  increment(key: string) {
+    const now = Date.now();
+    let client = this.get(key);
+    if (!client)
+      client = { totalHits: 0, resetTime: new Date(now + this.windowMs) };
+    client.totalHits += 1;
+    this.clients.set(key, client);
+    this.cleanupExpiredEntries(now);
+    return client;
+  }
+
+  decrement(key: string) {
+    const client = this.get(key);
+    if (client && client.totalHits > 0) client.totalHits -= 1;
+  }
+
+  resetKey(key: string) {
+    this.clients.delete(key);
+  }
+
+  resetAll() {
+    this.clients.clear();
+  }
+
+  private cleanupExpiredEntries(now: number) {
+    if (this.clients.size <= 1024 || ++this.cleanupOperations < 128) return;
+    this.cleanupOperations = 0;
+    for (const [key, client] of this.clients)
+      if (client.resetTime.getTime() <= now) this.clients.delete(key);
+  }
+}
 export const requestContext: RequestHandler = (req, res, next) => {
   const requestId = randomUUID();
   res.locals.requestId = requestId;
@@ -55,6 +111,7 @@ export function createRequestLimiter(limit = 120, windowMs = 60_000) {
   return rateLimit({
     windowMs,
     limit,
+    store: new WorkerSafeMemoryStore(),
     standardHeaders: "draft-8",
     legacyHeaders: false,
     handler: (_req, res) =>
