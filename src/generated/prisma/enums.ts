@@ -34,6 +34,14 @@ export const PaymentMethod = {
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 
+export const PaymentCollection = {
+  AT_BOOKING: "AT_BOOKING",
+  AT_PICKUP: "AT_PICKUP",
+} as const;
+
+export type PaymentCollection =
+  (typeof PaymentCollection)[keyof typeof PaymentCollection];
+
 export const InvoiceStatus = {
   PENDING: "PENDING",
   PAID: "PAID",
@@ -42,3 +50,11 @@ export const InvoiceStatus = {
 } as const;
 
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
+
+export const ResponsibleParty = {
+  CUSTOMER: "CUSTOMER",
+  OWNER: "OWNER",
+} as const;
+
+export type ResponsibleParty =
+  (typeof ResponsibleParty)[keyof typeof ResponsibleParty];

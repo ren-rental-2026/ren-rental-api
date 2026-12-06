@@ -25,16 +25,34 @@ export const customerSchema = z.strictObject({
   phoneNumber: z.string().regex(/^[6-9]\d{9}$/),
   email: z.email().max(254).nullable().optional(),
   governmentId: z.string().trim().max(80).nullable().optional(),
-  emergencyPhone: z.string().trim().max(40).nullable().optional(),
+  emergencyPhone: z
+    .string()
+    .regex(/^[6-9]\d{9}$/)
+    .nullable()
+    .optional(),
 });
+export const founderIdSchema = z.enum([
+  "9432",
+  "6002",
+  "6826",
+  "4648",
+  "8981",
+  "1901",
+]);
+export const responsiblePartySchema = z.enum(["CUSTOMER", "OWNER"]);
+export const paymentCollectionSchema = z.enum(["AT_BOOKING", "AT_PICKUP"]);
+export const referralSourceSchema = z.enum([
+  ...founderIdSchema.options,
+  "booked-from-web",
+]);
 export const rentalFields = z.strictObject({
   pickupAt: timestampSchema,
   returnAt: timestampSchema,
   billingScheme: z.enum(["DAY", "KILOMETRE", "PACKAGE"]),
-  dailyRateRupees: moneySchema.optional(),
-  extraHourRateRupees: moneySchema.optional(),
-  perKmRateRupees: moneySchema.optional(),
-  packageAmountRupees: moneySchema.optional(),
+  dailyRateRupees: moneySchema.nullable().optional(),
+  extraHourRateRupees: moneySchema.nullable().optional(),
+  perKmRateRupees: moneySchema.nullable().optional(),
+  packageAmountRupees: moneySchema.nullable().optional(),
 });
 export const reservationFields = rentalFields.extend({
   reference: z.string().trim().min(1).max(40),
@@ -64,6 +82,46 @@ export const reservationCreateSchema = reservationFields.refine(
   (data) => data.returnAt > data.pickupAt,
   { path: ["returnAt"], message: "Return must be after pickup." },
 );
+export const reservationIntakeSchema = reservationFields
+  .omit({
+    customerId: true,
+    vehicleId: true,
+    reference: true,
+    paymentMethod: true,
+  })
+  .extend({
+    customer: customerSchema,
+    vehicleRegistrationNumber: z.string().trim().min(4).max(20),
+    requestId: z.uuid(),
+    takenBy: responsiblePartySchema,
+    selfDrive: z.boolean().optional(),
+    createdBy: founderIdSchema,
+    referredBy: referralSourceSchema,
+    paymentMethod: z.enum(["CASH", "UPI"]).nullable().optional(),
+    paymentCollection: paymentCollectionSchema,
+  })
+  .refine((data) => data.returnAt > data.pickupAt, {
+    path: ["returnAt"],
+    message: "Return must be after pickup.",
+  })
+  .refine(
+    (data) =>
+      data.advancePaidRupees + data.securityDepositRupees === 0 ||
+      data.paymentMethod != null,
+    {
+      path: ["paymentMethod"],
+      message: "Payment method is required when payment is received.",
+    },
+  )
+  .refine(
+    (data) =>
+      data.paymentCollection !== "AT_BOOKING" ||
+      data.advancePaidRupees + data.securityDepositRupees > 0,
+    {
+      path: ["paymentCollection"],
+      message: "Enter the amount collected at booking.",
+    },
+  );
 export const reservationUpdateSchema = reservationFields
   .omit({ reference: true, customerId: true, vehicleId: true })
   .extend({
@@ -79,6 +137,9 @@ export const reservationUpdateSchema = reservationFields
   );
 export const billingIntakeSchema = rentalFields
   .extend({
+    billTo: responsiblePartySchema.default("CUSTOMER"),
+    createdBy: founderIdSchema,
+    referredBy: referralSourceSchema,
     odometerStartKm: z.number().int().min(0).max(10_000_000).default(0),
     odometerReturnKm: z.number().int().min(0).max(10_000_000).default(0),
     includedDistanceKm: z.number().int().min(0).max(1_000_000).default(0),
@@ -102,7 +163,7 @@ export const billingIntakeSchema = rentalFields
     advancePaidRupees: moneySchema.default(0),
     returnPaidRupees: moneySchema.default(0),
     securityDepositRupees: moneySchema.default(0),
-    paymentMethod: z.enum(["CASH", "UPI"]),
+    paymentMethod: z.enum(["CASH", "UPI"]).nullable().optional(),
     dispatchChecks: z
       .array(
         z.enum([
@@ -121,7 +182,16 @@ export const billingIntakeSchema = rentalFields
   .refine((data) => data.odometerReturnKm >= data.odometerStartKm, {
     path: ["odometerReturnKm"],
     message: "Return odometer cannot be below start.",
-  });
+  })
+  .refine(
+    (data) =>
+      data.advancePaidRupees + data.returnPaidRupees === 0 ||
+      data.paymentMethod != null,
+    {
+      path: ["paymentMethod"],
+      message: "Payment method is required when payment is received.",
+    },
+  );
 export const invoiceCreateSchema = z
   .strictObject({
     reference: z.string().trim().min(1).max(40),

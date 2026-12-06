@@ -10,19 +10,19 @@ Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisionin
 ## Run locally
 
 1. Install dependencies: npm ci.
-2. Copy .env.example to .env and supply the environment values described below.
-3. Run npm run prisma:generate. This requires DATABASE_URL configuration but does not connect or provision a database.
+2. Copy .env.example to .env and supply the direct Neon URL as `DATABASE_URL` and the pooled Neon URL as `DATABASE_URL_POOLED`. The local API runtime prefers the pooled URL; Prisma CLI uses the direct URL.
+3. Run npm run prisma:generate. This requires `DATABASE_URL` configuration but does not connect or provision a database.
 4. Run npm run dev. Default address: http://localhost:4000.
 5. GET /health and GET /api/v1/content/home work without a database.
 6. Once the database is provisioned, create/review migrations with npm run db:migrate. No database or migrations have been deployed by this security review.
 
 Build/start: npm run build then npm start. The build copies versioned, repo-managed static content from `src/content/` into `dist/src/content/`; the API serves those files through `/api/v1/content/:key`.
 
-## Cloudflare Workers POC
+## Cloudflare Workers
 
-The API has a Workers entry point at `src/worker.ts`; the existing Node/Express server remains available for local API development. Install dependencies, run `npx wrangler login`, then use `npm run cf:dev` for the local Workers runtime or `npm run cf:deploy` to publish the first POC. The Worker exposes `/health` and bundled public content endpoints, including `/api/v1/content/home` (with founder profiles in the Home response) and `/api/v1/content/locations`. It allows the local UI origin `http://localhost:5173`. The Home page consumes the single Home content response.
+The API has a Workers entry point at `src/worker.ts`; the existing Node/Express server remains available for local API development. The pre-production Neon database is connected to Cloudflare through the `HYPERDRIVE` binding in `wrangler.jsonc`. For local Workers development, copy `.dev.vars.example` to `.dev.vars` and set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` to the pooled Neon URL. The local Node API reads `.env`, preferring `DATABASE_URL_POOLED` for runtime queries; `DATABASE_URL` is the direct URL used by Prisma CLI. Keep both secret files untracked.
 
-The first deploy does not include database-backed reservation, billing, or admin workflows. No PostgreSQL database is provisioned yet. Once PostgreSQL exists, create a Cloudflare Hyperdrive configuration, add its ID as the `HYPERDRIVE` binding in `wrangler.jsonc`, and run the Prisma migrations against that database before deploying the full API. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
+The Neon database is provisioned and Hyperdrive is configured, but no Prisma migrations have been created or applied yet. Review the Prisma schema, create and apply the initial migration to the pre-production database, and only then deploy database-backed reservation, billing, and admin workflows. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
 
 Cloudflare CLI authentication is required before deploy (`npx wrangler login`). Use `npm run cf:types` after changing Worker bindings to refresh generated environment types.
 

@@ -2,8 +2,24 @@
   "schemaVersion": 1,
   "content": {
     "brandName": "Ren Rental",
+    "vehicles": [
+      {
+        "vehicleId": "renault-triber-2026",
+        "name": "Renault Triber - 2026 (7 Seater)",
+        "make": "Renault",
+        "model": "Triber",
+        "modelYear": 2026,
+        "registrationNumber": "TN34MC7845",
+        "seatCount": 7,
+        "engine": "1.0L Turbo Dual VVT",
+        "transmission": "Manual",
+        "airConditioning": "Dual Blower AC",
+        "power": "84 HP",
+        "imageUrl": "/images/renault-triber.png"
+      }
+    ],
     "systemStatus": {
-      "label": "System status: encrypted",
+      "label": "System status: Secured",
       "icon": "lock"
     },
     "navigationItems": [
@@ -122,6 +138,42 @@
       }
     },
     "shared": {
+      "intake": {
+        "reservationCreatedByLabel": "Reservation Created By",
+        "billCreatedByLabel": "Bill Created By",
+        "reservationTakenByLabel": "Who Is Taking the Car?",
+        "billResponsiblePartyLabel": "Bill To",
+        "responsiblePartyPlaceholder": "Select customer or owner",
+        "responsiblePartyRequired": "Choose whether the customer or owner is responsible.",
+        "reservationAttributionRequired": "Select who created this record and its referral source.",
+        "referredByLabel": "Referred By",
+        "createdByPlaceholder": "Select founder",
+        "referredByPlaceholder": "Select referral source",
+        "createdByOptions": [
+          { "value": "4648", "label": "Ajith S · 4648" },
+          { "value": "6826", "label": "Boopathy K · 6826" },
+          { "value": "6002", "label": "Dhinakaran R · 6002" },
+          { "value": "1901", "label": "Gopikannan G · 1901" },
+          { "value": "8981", "label": "Pavish · 8981" },
+          { "value": "9432", "label": "Sathis Kumar Chandran · 9432" }
+        ],
+        "referredByOptions": [
+          { "value": "4648", "label": "Ajith S · 4648" },
+          { "value": "6826", "label": "Boopathy K · 6826" },
+          { "value": "6002", "label": "Dhinakaran R · 6002" },
+          { "value": "1901", "label": "Gopikannan G · 1901" },
+          { "value": "8981", "label": "Pavish · 8981" },
+          {
+            "value": "9432",
+            "label": "Sathis Kumar Chandran · 9432"
+          },
+          { "value": "booked-from-web", "label": "Booked from web" }
+        ],
+        "responsiblePartyOptions": [
+          { "value": "CUSTOMER", "label": "Customer" },
+          { "value": "OWNER", "label": "Owner" }
+        ]
+      },
       "formControls": {
         "sectionPrefix": "SECTION",
         "moneyPlaceholder": "0",

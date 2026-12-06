@@ -240,6 +240,9 @@ it("creates intake snapshots and calculated payment records", async () => {
       reference: "INV-1",
       reservationId: id,
       intake: {
+        createdBy: "4648",
+        referredBy: "booked-from-web",
+        billTo: "OWNER",
         pickupAt: reservation.pickupAt,
         returnAt: reservation.returnAt,
         billingScheme: "PACKAGE",
@@ -253,6 +256,12 @@ it("creates intake snapshots and calculated payment records", async () => {
   expect(result.body.data.status).toBe("PAID");
   expect(result.body.data.payments.create).toHaveLength(2);
   expect(result.body.data.customerSnapshot).not.toHaveProperty("governmentId");
+  expect(result.body.data.intakeSnapshot).toMatchObject({
+    createdBy: "4648",
+    referredBy: "booked-from-web",
+    billTo: "OWNER",
+  });
+  expect(result.body.data.billTo).toBe("OWNER");
 });
 it("voids unpaid invoices but never invoices with payments", async () => {
   expect(

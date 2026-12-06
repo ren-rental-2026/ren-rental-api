@@ -191,6 +191,10 @@
           "label": "Security Deposit Collected (₹)",
           "placeholder": "Enter security deposit"
         },
+        "paymentMethod": {
+          "label": "Payment Method",
+          "placeholder": "Select payment method"
+        },
         "discount": {
           "label": "Discount (₹)",
           "placeholder": "Enter discount amount"
@@ -259,6 +263,7 @@
         "selectSchedule": "Choose pickup and return date/time",
         "durationUnavailable": "Duration not calculated",
         "returnBeforePickup": "Return must be after pickup.",
+        "paymentMethodRequired": "Select the payment method for the amount received.",
         "automaticCalculation": "Amounts calculate automatically"
       },
       "preview": {

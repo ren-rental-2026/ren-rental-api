@@ -32,6 +32,11 @@ export type Vehicle = Prisma.VehicleModel;
  */
 export type Reservation = Prisma.ReservationModel;
 /**
+ * Model ReservationSequence
+ *
+ */
+export type ReservationSequence = Prisma.ReservationSequenceModel;
+/**
  * Model Invoice
  *
  */

@@ -88,7 +88,7 @@ it.each(files)("validates bundled content %s", async (file) => {
     ).toEqual(["highway", "hills", "rural", "urban"]);
   }
 });
-it("keeps cash and UPI as the supported configured methods", async () => {
+it("offers cash, UPI and unpaid pickup collection for reservations", async () => {
   const value = JSON.parse(
     await readFile(
       new URL("admin-content/reservation-content.json", directory),
@@ -97,5 +97,5 @@ it("keeps cash and UPI as the supported configured methods", async () => {
   );
   expect(
     value.content.paymentModes.map((item: { id: string }) => item.id).sort(),
-  ).toEqual(["cash", "upi"]);
+  ).toEqual(["cash", "not-paid", "upi"]);
 });

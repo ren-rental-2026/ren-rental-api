@@ -53,6 +53,13 @@ export type ReservationMinAggregateOutputType = {
   reference: string | null;
   customerId: string | null;
   vehicleId: string | null;
+  vehicleName: string | null;
+  vehicleRegistrationNumber: string | null;
+  createdBy: string | null;
+  referredBy: string | null;
+  takenBy: $Enums.ResponsibleParty | null;
+  selfDrive: boolean | null;
+  intakeRequestId: string | null;
   status: $Enums.ReservationStatus | null;
   pickupAt: Date | null;
   returnAt: Date | null;
@@ -69,6 +76,7 @@ export type ReservationMinAggregateOutputType = {
   advancePaidRupees: number | null;
   securityDepositRupees: number | null;
   paymentMethod: $Enums.PaymentMethod | null;
+  paymentCollection: $Enums.PaymentCollection | null;
   currency: string | null;
   cancellationReason: string | null;
   createdAt: Date | null;
@@ -80,6 +88,13 @@ export type ReservationMaxAggregateOutputType = {
   reference: string | null;
   customerId: string | null;
   vehicleId: string | null;
+  vehicleName: string | null;
+  vehicleRegistrationNumber: string | null;
+  createdBy: string | null;
+  referredBy: string | null;
+  takenBy: $Enums.ResponsibleParty | null;
+  selfDrive: boolean | null;
+  intakeRequestId: string | null;
   status: $Enums.ReservationStatus | null;
   pickupAt: Date | null;
   returnAt: Date | null;
@@ -96,6 +111,7 @@ export type ReservationMaxAggregateOutputType = {
   advancePaidRupees: number | null;
   securityDepositRupees: number | null;
   paymentMethod: $Enums.PaymentMethod | null;
+  paymentCollection: $Enums.PaymentCollection | null;
   currency: string | null;
   cancellationReason: string | null;
   createdAt: Date | null;
@@ -107,6 +123,14 @@ export type ReservationCountAggregateOutputType = {
   reference: number;
   customerId: number;
   vehicleId: number;
+  vehicleName: number;
+  vehicleRegistrationNumber: number;
+  customerSnapshot: number;
+  createdBy: number;
+  referredBy: number;
+  takenBy: number;
+  selfDrive: number;
+  intakeRequestId: number;
   status: number;
   pickupAt: number;
   returnAt: number;
@@ -123,6 +147,7 @@ export type ReservationCountAggregateOutputType = {
   advancePaidRupees: number;
   securityDepositRupees: number;
   paymentMethod: number;
+  paymentCollection: number;
   currency: number;
   dispatchChecks: number;
   cancellationReason: number;
@@ -158,6 +183,13 @@ export type ReservationMinAggregateInputType = {
   reference?: true;
   customerId?: true;
   vehicleId?: true;
+  vehicleName?: true;
+  vehicleRegistrationNumber?: true;
+  createdBy?: true;
+  referredBy?: true;
+  takenBy?: true;
+  selfDrive?: true;
+  intakeRequestId?: true;
   status?: true;
   pickupAt?: true;
   returnAt?: true;
@@ -174,6 +206,7 @@ export type ReservationMinAggregateInputType = {
   advancePaidRupees?: true;
   securityDepositRupees?: true;
   paymentMethod?: true;
+  paymentCollection?: true;
   currency?: true;
   cancellationReason?: true;
   createdAt?: true;
@@ -185,6 +218,13 @@ export type ReservationMaxAggregateInputType = {
   reference?: true;
   customerId?: true;
   vehicleId?: true;
+  vehicleName?: true;
+  vehicleRegistrationNumber?: true;
+  createdBy?: true;
+  referredBy?: true;
+  takenBy?: true;
+  selfDrive?: true;
+  intakeRequestId?: true;
   status?: true;
   pickupAt?: true;
   returnAt?: true;
@@ -201,6 +241,7 @@ export type ReservationMaxAggregateInputType = {
   advancePaidRupees?: true;
   securityDepositRupees?: true;
   paymentMethod?: true;
+  paymentCollection?: true;
   currency?: true;
   cancellationReason?: true;
   createdAt?: true;
@@ -212,6 +253,14 @@ export type ReservationCountAggregateInputType = {
   reference?: true;
   customerId?: true;
   vehicleId?: true;
+  vehicleName?: true;
+  vehicleRegistrationNumber?: true;
+  customerSnapshot?: true;
+  createdBy?: true;
+  referredBy?: true;
+  takenBy?: true;
+  selfDrive?: true;
+  intakeRequestId?: true;
   status?: true;
   pickupAt?: true;
   returnAt?: true;
@@ -228,6 +277,7 @@ export type ReservationCountAggregateInputType = {
   advancePaidRupees?: true;
   securityDepositRupees?: true;
   paymentMethod?: true;
+  paymentCollection?: true;
   currency?: true;
   dispatchChecks?: true;
   cancellationReason?: true;
@@ -334,6 +384,14 @@ export type ReservationGroupByOutputType = {
   reference: string;
   customerId: string;
   vehicleId: string;
+  vehicleName: string | null;
+  vehicleRegistrationNumber: string | null;
+  customerSnapshot: runtime.JsonValue | null;
+  createdBy: string | null;
+  referredBy: string | null;
+  takenBy: $Enums.ResponsibleParty;
+  selfDrive: boolean;
+  intakeRequestId: string | null;
   status: $Enums.ReservationStatus;
   pickupAt: Date;
   returnAt: Date;
@@ -349,7 +407,8 @@ export type ReservationGroupByOutputType = {
   totalAmountRupees: number;
   advancePaidRupees: number;
   securityDepositRupees: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod: $Enums.PaymentMethod | null;
+  paymentCollection: $Enums.PaymentCollection | null;
   currency: string;
   dispatchChecks: string[];
   cancellationReason: string | null;
@@ -383,6 +442,16 @@ export type ReservationWhereInput = {
   reference?: Prisma.StringFilter<"Reservation"> | string;
   customerId?: Prisma.UuidFilter<"Reservation"> | string;
   vehicleId?: Prisma.UuidFilter<"Reservation"> | string;
+  vehicleName?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.StringNullableFilter<"Reservation"> | string | null;
+  customerSnapshot?: Prisma.JsonNullableFilter<"Reservation">;
+  createdBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  referredBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  takenBy?:
+    Prisma.EnumResponsiblePartyFilter<"Reservation"> | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFilter<"Reservation"> | boolean;
+  intakeRequestId?: Prisma.UuidNullableFilter<"Reservation"> | string | null;
   status?:
     | Prisma.EnumReservationStatusFilter<"Reservation">
     | $Enums.ReservationStatus;
@@ -402,7 +471,13 @@ export type ReservationWhereInput = {
   advancePaidRupees?: Prisma.IntFilter<"Reservation"> | number;
   securityDepositRupees?: Prisma.IntFilter<"Reservation"> | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFilter<"Reservation"> | $Enums.PaymentMethod;
+    | Prisma.EnumPaymentMethodNullableFilter<"Reservation">
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.EnumPaymentCollectionNullableFilter<"Reservation">
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFilter<"Reservation"> | string;
   dispatchChecks?: Prisma.StringNullableListFilter<"Reservation">;
   cancellationReason?:
@@ -425,6 +500,14 @@ export type ReservationOrderByWithRelationInput = {
   reference?: Prisma.SortOrder;
   customerId?: Prisma.SortOrder;
   vehicleId?: Prisma.SortOrder;
+  vehicleName?: Prisma.SortOrderInput | Prisma.SortOrder;
+  vehicleRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder;
+  customerSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder;
+  createdBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  referredBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  takenBy?: Prisma.SortOrder;
+  selfDrive?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   status?: Prisma.SortOrder;
   pickupAt?: Prisma.SortOrder;
   returnAt?: Prisma.SortOrder;
@@ -440,7 +523,8 @@ export type ReservationOrderByWithRelationInput = {
   totalAmountRupees?: Prisma.SortOrder;
   advancePaidRupees?: Prisma.SortOrder;
   securityDepositRupees?: Prisma.SortOrder;
-  paymentMethod?: Prisma.SortOrder;
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder;
+  paymentCollection?: Prisma.SortOrderInput | Prisma.SortOrder;
   currency?: Prisma.SortOrder;
   dispatchChecks?: Prisma.SortOrder;
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -455,11 +539,22 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<
   {
     id?: string;
     reference?: string;
+    intakeRequestId?: string;
     AND?: Prisma.ReservationWhereInput | Prisma.ReservationWhereInput[];
     OR?: Prisma.ReservationWhereInput[];
     NOT?: Prisma.ReservationWhereInput | Prisma.ReservationWhereInput[];
     customerId?: Prisma.UuidFilter<"Reservation"> | string;
     vehicleId?: Prisma.UuidFilter<"Reservation"> | string;
+    vehicleName?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+    vehicleRegistrationNumber?:
+      Prisma.StringNullableFilter<"Reservation"> | string | null;
+    customerSnapshot?: Prisma.JsonNullableFilter<"Reservation">;
+    createdBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+    referredBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+    takenBy?:
+      | Prisma.EnumResponsiblePartyFilter<"Reservation">
+      | $Enums.ResponsibleParty;
+    selfDrive?: Prisma.BoolFilter<"Reservation"> | boolean;
     status?:
       | Prisma.EnumReservationStatusFilter<"Reservation">
       | $Enums.ReservationStatus;
@@ -481,7 +576,13 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<
     advancePaidRupees?: Prisma.IntFilter<"Reservation"> | number;
     securityDepositRupees?: Prisma.IntFilter<"Reservation"> | number;
     paymentMethod?:
-      Prisma.EnumPaymentMethodFilter<"Reservation"> | $Enums.PaymentMethod;
+      | Prisma.EnumPaymentMethodNullableFilter<"Reservation">
+      | $Enums.PaymentMethod
+      | null;
+    paymentCollection?:
+      | Prisma.EnumPaymentCollectionNullableFilter<"Reservation">
+      | $Enums.PaymentCollection
+      | null;
     currency?: Prisma.StringFilter<"Reservation"> | string;
     dispatchChecks?: Prisma.StringNullableListFilter<"Reservation">;
     cancellationReason?:
@@ -498,7 +599,7 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<
     >;
     invoices?: Prisma.InvoiceListRelationFilter;
   },
-  "id" | "reference"
+  "id" | "reference" | "intakeRequestId"
 >;
 
 export type ReservationOrderByWithAggregationInput = {
@@ -506,6 +607,14 @@ export type ReservationOrderByWithAggregationInput = {
   reference?: Prisma.SortOrder;
   customerId?: Prisma.SortOrder;
   vehicleId?: Prisma.SortOrder;
+  vehicleName?: Prisma.SortOrderInput | Prisma.SortOrder;
+  vehicleRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder;
+  customerSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder;
+  createdBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  referredBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  takenBy?: Prisma.SortOrder;
+  selfDrive?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   status?: Prisma.SortOrder;
   pickupAt?: Prisma.SortOrder;
   returnAt?: Prisma.SortOrder;
@@ -521,7 +630,8 @@ export type ReservationOrderByWithAggregationInput = {
   totalAmountRupees?: Prisma.SortOrder;
   advancePaidRupees?: Prisma.SortOrder;
   securityDepositRupees?: Prisma.SortOrder;
-  paymentMethod?: Prisma.SortOrder;
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder;
+  paymentCollection?: Prisma.SortOrderInput | Prisma.SortOrder;
   currency?: Prisma.SortOrder;
   dispatchChecks?: Prisma.SortOrder;
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -546,6 +656,21 @@ export type ReservationScalarWhereWithAggregatesInput = {
   reference?: Prisma.StringWithAggregatesFilter<"Reservation"> | string;
   customerId?: Prisma.UuidWithAggregatesFilter<"Reservation"> | string;
   vehicleId?: Prisma.UuidWithAggregatesFilter<"Reservation"> | string;
+  vehicleName?:
+    Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null;
+  customerSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"Reservation">;
+  createdBy?:
+    Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null;
+  referredBy?:
+    Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyWithAggregatesFilter<"Reservation">
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolWithAggregatesFilter<"Reservation"> | boolean;
+  intakeRequestId?:
+    Prisma.UuidNullableWithAggregatesFilter<"Reservation"> | string | null;
   status?:
     | Prisma.EnumReservationStatusWithAggregatesFilter<"Reservation">
     | $Enums.ReservationStatus;
@@ -571,8 +696,13 @@ export type ReservationScalarWhereWithAggregatesInput = {
   securityDepositRupees?:
     Prisma.IntWithAggregatesFilter<"Reservation"> | number;
   paymentMethod?:
-    | Prisma.EnumPaymentMethodWithAggregatesFilter<"Reservation">
-    | $Enums.PaymentMethod;
+    | Prisma.EnumPaymentMethodNullableWithAggregatesFilter<"Reservation">
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.EnumPaymentCollectionNullableWithAggregatesFilter<"Reservation">
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringWithAggregatesFilter<"Reservation"> | string;
   dispatchChecks?: Prisma.StringNullableListFilter<"Reservation">;
   cancellationReason?:
@@ -586,6 +716,14 @@ export type ReservationScalarWhereWithAggregatesInput = {
 export type ReservationCreateInput = {
   id?: string;
   reference: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -601,7 +739,8 @@ export type ReservationCreateInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -617,6 +756,14 @@ export type ReservationUncheckedCreateInput = {
   reference: string;
   customerId: string;
   vehicleId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -632,7 +779,8 @@ export type ReservationUncheckedCreateInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -644,6 +792,18 @@ export type ReservationUncheckedCreateInput = {
 export type ReservationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -667,7 +827,13 @@ export type ReservationUpdateInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -684,6 +850,18 @@ export type ReservationUncheckedUpdateInput = {
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   customerId?: Prisma.StringFieldUpdateOperationsInput | string;
   vehicleId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -707,7 +885,13 @@ export type ReservationUncheckedUpdateInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -722,6 +906,14 @@ export type ReservationCreateManyInput = {
   reference: string;
   customerId: string;
   vehicleId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -737,7 +929,8 @@ export type ReservationCreateManyInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -748,6 +941,18 @@ export type ReservationCreateManyInput = {
 export type ReservationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -771,7 +976,13 @@ export type ReservationUpdateManyMutationInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -785,6 +996,18 @@ export type ReservationUncheckedUpdateManyInput = {
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   customerId?: Prisma.StringFieldUpdateOperationsInput | string;
   vehicleId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -808,7 +1031,13 @@ export type ReservationUncheckedUpdateManyInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -840,6 +1069,14 @@ export type ReservationCountOrderByAggregateInput = {
   reference?: Prisma.SortOrder;
   customerId?: Prisma.SortOrder;
   vehicleId?: Prisma.SortOrder;
+  vehicleName?: Prisma.SortOrder;
+  vehicleRegistrationNumber?: Prisma.SortOrder;
+  customerSnapshot?: Prisma.SortOrder;
+  createdBy?: Prisma.SortOrder;
+  referredBy?: Prisma.SortOrder;
+  takenBy?: Prisma.SortOrder;
+  selfDrive?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   pickupAt?: Prisma.SortOrder;
   returnAt?: Prisma.SortOrder;
@@ -856,6 +1093,7 @@ export type ReservationCountOrderByAggregateInput = {
   advancePaidRupees?: Prisma.SortOrder;
   securityDepositRupees?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
+  paymentCollection?: Prisma.SortOrder;
   currency?: Prisma.SortOrder;
   dispatchChecks?: Prisma.SortOrder;
   cancellationReason?: Prisma.SortOrder;
@@ -879,6 +1117,13 @@ export type ReservationMaxOrderByAggregateInput = {
   reference?: Prisma.SortOrder;
   customerId?: Prisma.SortOrder;
   vehicleId?: Prisma.SortOrder;
+  vehicleName?: Prisma.SortOrder;
+  vehicleRegistrationNumber?: Prisma.SortOrder;
+  createdBy?: Prisma.SortOrder;
+  referredBy?: Prisma.SortOrder;
+  takenBy?: Prisma.SortOrder;
+  selfDrive?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   pickupAt?: Prisma.SortOrder;
   returnAt?: Prisma.SortOrder;
@@ -895,6 +1140,7 @@ export type ReservationMaxOrderByAggregateInput = {
   advancePaidRupees?: Prisma.SortOrder;
   securityDepositRupees?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
+  paymentCollection?: Prisma.SortOrder;
   currency?: Prisma.SortOrder;
   cancellationReason?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
@@ -906,6 +1152,13 @@ export type ReservationMinOrderByAggregateInput = {
   reference?: Prisma.SortOrder;
   customerId?: Prisma.SortOrder;
   vehicleId?: Prisma.SortOrder;
+  vehicleName?: Prisma.SortOrder;
+  vehicleRegistrationNumber?: Prisma.SortOrder;
+  createdBy?: Prisma.SortOrder;
+  referredBy?: Prisma.SortOrder;
+  takenBy?: Prisma.SortOrder;
+  selfDrive?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
   pickupAt?: Prisma.SortOrder;
   returnAt?: Prisma.SortOrder;
@@ -922,6 +1175,7 @@ export type ReservationMinOrderByAggregateInput = {
   advancePaidRupees?: Prisma.SortOrder;
   securityDepositRupees?: Prisma.SortOrder;
   paymentMethod?: Prisma.SortOrder;
+  paymentCollection?: Prisma.SortOrder;
   currency?: Prisma.SortOrder;
   cancellationReason?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
@@ -1144,6 +1398,10 @@ export type ReservationCreatedispatchChecksInput = {
   set: string[];
 };
 
+export type EnumResponsiblePartyFieldUpdateOperationsInput = {
+  set?: $Enums.ResponsibleParty;
+};
+
 export type EnumReservationStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReservationStatus;
 };
@@ -1160,8 +1418,12 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number;
 };
 
-export type EnumPaymentMethodFieldUpdateOperationsInput = {
-  set?: $Enums.PaymentMethod;
+export type NullableEnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod | null;
+};
+
+export type NullableEnumPaymentCollectionFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentCollection | null;
 };
 
 export type ReservationUpdatedispatchChecksInput = {
@@ -1198,6 +1460,14 @@ export type ReservationUpdateOneRequiredWithoutInvoicesNestedInput = {
 export type ReservationCreateWithoutCustomerInput = {
   id?: string;
   reference: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1213,7 +1483,8 @@ export type ReservationCreateWithoutCustomerInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1227,6 +1498,14 @@ export type ReservationUncheckedCreateWithoutCustomerInput = {
   id?: string;
   reference: string;
   vehicleId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1242,7 +1521,8 @@ export type ReservationUncheckedCreateWithoutCustomerInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1304,6 +1584,16 @@ export type ReservationScalarWhereInput = {
   reference?: Prisma.StringFilter<"Reservation"> | string;
   customerId?: Prisma.UuidFilter<"Reservation"> | string;
   vehicleId?: Prisma.UuidFilter<"Reservation"> | string;
+  vehicleName?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.StringNullableFilter<"Reservation"> | string | null;
+  customerSnapshot?: Prisma.JsonNullableFilter<"Reservation">;
+  createdBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  referredBy?: Prisma.StringNullableFilter<"Reservation"> | string | null;
+  takenBy?:
+    Prisma.EnumResponsiblePartyFilter<"Reservation"> | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFilter<"Reservation"> | boolean;
+  intakeRequestId?: Prisma.UuidNullableFilter<"Reservation"> | string | null;
   status?:
     | Prisma.EnumReservationStatusFilter<"Reservation">
     | $Enums.ReservationStatus;
@@ -1323,7 +1613,13 @@ export type ReservationScalarWhereInput = {
   advancePaidRupees?: Prisma.IntFilter<"Reservation"> | number;
   securityDepositRupees?: Prisma.IntFilter<"Reservation"> | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFilter<"Reservation"> | $Enums.PaymentMethod;
+    | Prisma.EnumPaymentMethodNullableFilter<"Reservation">
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.EnumPaymentCollectionNullableFilter<"Reservation">
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFilter<"Reservation"> | string;
   dispatchChecks?: Prisma.StringNullableListFilter<"Reservation">;
   cancellationReason?:
@@ -1335,6 +1631,14 @@ export type ReservationScalarWhereInput = {
 export type ReservationCreateWithoutVehicleInput = {
   id?: string;
   reference: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1350,7 +1654,8 @@ export type ReservationCreateWithoutVehicleInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1364,6 +1669,14 @@ export type ReservationUncheckedCreateWithoutVehicleInput = {
   id?: string;
   reference: string;
   customerId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1379,7 +1692,8 @@ export type ReservationUncheckedCreateWithoutVehicleInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1434,6 +1748,14 @@ export type ReservationUpdateManyWithWhereWithoutVehicleInput = {
 export type ReservationCreateWithoutInvoicesInput = {
   id?: string;
   reference: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1449,7 +1771,8 @@ export type ReservationCreateWithoutInvoicesInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1464,6 +1787,14 @@ export type ReservationUncheckedCreateWithoutInvoicesInput = {
   reference: string;
   customerId: string;
   vehicleId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1479,7 +1810,8 @@ export type ReservationUncheckedCreateWithoutInvoicesInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1518,6 +1850,18 @@ export type ReservationUpdateToOneWithWhereWithoutInvoicesInput = {
 export type ReservationUpdateWithoutInvoicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1541,7 +1885,13 @@ export type ReservationUpdateWithoutInvoicesInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1557,6 +1907,18 @@ export type ReservationUncheckedUpdateWithoutInvoicesInput = {
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   customerId?: Prisma.StringFieldUpdateOperationsInput | string;
   vehicleId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1580,7 +1942,13 @@ export type ReservationUncheckedUpdateWithoutInvoicesInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1593,6 +1961,14 @@ export type ReservationCreateManyCustomerInput = {
   id?: string;
   reference: string;
   vehicleId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1608,7 +1984,8 @@ export type ReservationCreateManyCustomerInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1619,6 +1996,18 @@ export type ReservationCreateManyCustomerInput = {
 export type ReservationUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1642,7 +2031,13 @@ export type ReservationUpdateWithoutCustomerInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1657,6 +2052,18 @@ export type ReservationUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   vehicleId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1680,7 +2087,13 @@ export type ReservationUncheckedUpdateWithoutCustomerInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1694,6 +2107,18 @@ export type ReservationUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   vehicleId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1717,7 +2142,13 @@ export type ReservationUncheckedUpdateManyWithoutCustomerInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1730,6 +2161,14 @@ export type ReservationCreateManyVehicleInput = {
   id?: string;
   reference: string;
   customerId: string;
+  vehicleName?: string | null;
+  vehicleRegistrationNumber?: string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: string | null;
+  referredBy?: string | null;
+  takenBy?: $Enums.ResponsibleParty;
+  selfDrive?: boolean;
+  intakeRequestId?: string | null;
   status?: $Enums.ReservationStatus;
   pickupAt: Date | string;
   returnAt: Date | string;
@@ -1745,7 +2184,8 @@ export type ReservationCreateManyVehicleInput = {
   totalAmountRupees: number;
   advancePaidRupees?: number;
   securityDepositRupees?: number;
-  paymentMethod: $Enums.PaymentMethod;
+  paymentMethod?: $Enums.PaymentMethod | null;
+  paymentCollection?: $Enums.PaymentCollection | null;
   currency?: string;
   dispatchChecks?: Prisma.ReservationCreatedispatchChecksInput | string[];
   cancellationReason?: string | null;
@@ -1756,6 +2196,18 @@ export type ReservationCreateManyVehicleInput = {
 export type ReservationUpdateWithoutVehicleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1779,7 +2231,13 @@ export type ReservationUpdateWithoutVehicleInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1794,6 +2252,18 @@ export type ReservationUncheckedUpdateWithoutVehicleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   customerId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1817,7 +2287,13 @@ export type ReservationUncheckedUpdateWithoutVehicleInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1831,6 +2307,18 @@ export type ReservationUncheckedUpdateManyWithoutVehicleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
   customerId?: Prisma.StringFieldUpdateOperationsInput | string;
+  vehicleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  vehicleRegistrationNumber?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  customerSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue;
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  referredBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  takenBy?:
+    | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
+    | $Enums.ResponsibleParty;
+  selfDrive?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   status?:
     | Prisma.EnumReservationStatusFieldUpdateOperationsInput
     | $Enums.ReservationStatus;
@@ -1854,7 +2342,13 @@ export type ReservationUncheckedUpdateManyWithoutVehicleInput = {
   advancePaidRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   securityDepositRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paymentMethod?:
-    Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    | Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput
+    | $Enums.PaymentMethod
+    | null;
+  paymentCollection?:
+    | Prisma.NullableEnumPaymentCollectionFieldUpdateOperationsInput
+    | $Enums.PaymentCollection
+    | null;
   currency?: Prisma.StringFieldUpdateOperationsInput | string;
   dispatchChecks?: Prisma.ReservationUpdatedispatchChecksInput | string[];
   cancellationReason?:
@@ -1910,6 +2404,14 @@ export type ReservationSelect<
     reference?: boolean;
     customerId?: boolean;
     vehicleId?: boolean;
+    vehicleName?: boolean;
+    vehicleRegistrationNumber?: boolean;
+    customerSnapshot?: boolean;
+    createdBy?: boolean;
+    referredBy?: boolean;
+    takenBy?: boolean;
+    selfDrive?: boolean;
+    intakeRequestId?: boolean;
     status?: boolean;
     pickupAt?: boolean;
     returnAt?: boolean;
@@ -1926,6 +2428,7 @@ export type ReservationSelect<
     advancePaidRupees?: boolean;
     securityDepositRupees?: boolean;
     paymentMethod?: boolean;
+    paymentCollection?: boolean;
     currency?: boolean;
     dispatchChecks?: boolean;
     cancellationReason?: boolean;
@@ -1948,6 +2451,14 @@ export type ReservationSelectCreateManyAndReturn<
     reference?: boolean;
     customerId?: boolean;
     vehicleId?: boolean;
+    vehicleName?: boolean;
+    vehicleRegistrationNumber?: boolean;
+    customerSnapshot?: boolean;
+    createdBy?: boolean;
+    referredBy?: boolean;
+    takenBy?: boolean;
+    selfDrive?: boolean;
+    intakeRequestId?: boolean;
     status?: boolean;
     pickupAt?: boolean;
     returnAt?: boolean;
@@ -1964,6 +2475,7 @@ export type ReservationSelectCreateManyAndReturn<
     advancePaidRupees?: boolean;
     securityDepositRupees?: boolean;
     paymentMethod?: boolean;
+    paymentCollection?: boolean;
     currency?: boolean;
     dispatchChecks?: boolean;
     cancellationReason?: boolean;
@@ -1984,6 +2496,14 @@ export type ReservationSelectUpdateManyAndReturn<
     reference?: boolean;
     customerId?: boolean;
     vehicleId?: boolean;
+    vehicleName?: boolean;
+    vehicleRegistrationNumber?: boolean;
+    customerSnapshot?: boolean;
+    createdBy?: boolean;
+    referredBy?: boolean;
+    takenBy?: boolean;
+    selfDrive?: boolean;
+    intakeRequestId?: boolean;
     status?: boolean;
     pickupAt?: boolean;
     returnAt?: boolean;
@@ -2000,6 +2520,7 @@ export type ReservationSelectUpdateManyAndReturn<
     advancePaidRupees?: boolean;
     securityDepositRupees?: boolean;
     paymentMethod?: boolean;
+    paymentCollection?: boolean;
     currency?: boolean;
     dispatchChecks?: boolean;
     cancellationReason?: boolean;
@@ -2016,6 +2537,14 @@ export type ReservationSelectScalar = {
   reference?: boolean;
   customerId?: boolean;
   vehicleId?: boolean;
+  vehicleName?: boolean;
+  vehicleRegistrationNumber?: boolean;
+  customerSnapshot?: boolean;
+  createdBy?: boolean;
+  referredBy?: boolean;
+  takenBy?: boolean;
+  selfDrive?: boolean;
+  intakeRequestId?: boolean;
   status?: boolean;
   pickupAt?: boolean;
   returnAt?: boolean;
@@ -2032,6 +2561,7 @@ export type ReservationSelectScalar = {
   advancePaidRupees?: boolean;
   securityDepositRupees?: boolean;
   paymentMethod?: boolean;
+  paymentCollection?: boolean;
   currency?: boolean;
   dispatchChecks?: boolean;
   cancellationReason?: boolean;
@@ -2047,6 +2577,14 @@ export type ReservationOmit<
   | "reference"
   | "customerId"
   | "vehicleId"
+  | "vehicleName"
+  | "vehicleRegistrationNumber"
+  | "customerSnapshot"
+  | "createdBy"
+  | "referredBy"
+  | "takenBy"
+  | "selfDrive"
+  | "intakeRequestId"
   | "status"
   | "pickupAt"
   | "returnAt"
@@ -2063,6 +2601,7 @@ export type ReservationOmit<
   | "advancePaidRupees"
   | "securityDepositRupees"
   | "paymentMethod"
+  | "paymentCollection"
   | "currency"
   | "dispatchChecks"
   | "cancellationReason"
@@ -2110,6 +2649,14 @@ export type $ReservationPayload<
       reference: string;
       customerId: string;
       vehicleId: string;
+      vehicleName: string | null;
+      vehicleRegistrationNumber: string | null;
+      customerSnapshot: runtime.JsonValue | null;
+      createdBy: string | null;
+      referredBy: string | null;
+      takenBy: $Enums.ResponsibleParty;
+      selfDrive: boolean;
+      intakeRequestId: string | null;
       status: $Enums.ReservationStatus;
       pickupAt: Date;
       returnAt: Date;
@@ -2125,7 +2672,8 @@ export type $ReservationPayload<
       totalAmountRupees: number;
       advancePaidRupees: number;
       securityDepositRupees: number;
-      paymentMethod: $Enums.PaymentMethod;
+      paymentMethod: $Enums.PaymentMethod | null;
+      paymentCollection: $Enums.PaymentCollection | null;
       currency: string;
       dispatchChecks: string[];
       cancellationReason: string | null;
@@ -2763,6 +3311,14 @@ export interface ReservationFieldRefs {
   readonly reference: Prisma.FieldRef<"Reservation", "String">;
   readonly customerId: Prisma.FieldRef<"Reservation", "String">;
   readonly vehicleId: Prisma.FieldRef<"Reservation", "String">;
+  readonly vehicleName: Prisma.FieldRef<"Reservation", "String">;
+  readonly vehicleRegistrationNumber: Prisma.FieldRef<"Reservation", "String">;
+  readonly customerSnapshot: Prisma.FieldRef<"Reservation", "Json">;
+  readonly createdBy: Prisma.FieldRef<"Reservation", "String">;
+  readonly referredBy: Prisma.FieldRef<"Reservation", "String">;
+  readonly takenBy: Prisma.FieldRef<"Reservation", "ResponsibleParty">;
+  readonly selfDrive: Prisma.FieldRef<"Reservation", "Boolean">;
+  readonly intakeRequestId: Prisma.FieldRef<"Reservation", "String">;
   readonly status: Prisma.FieldRef<"Reservation", "ReservationStatus">;
   readonly pickupAt: Prisma.FieldRef<"Reservation", "DateTime">;
   readonly returnAt: Prisma.FieldRef<"Reservation", "DateTime">;
@@ -2779,6 +3335,10 @@ export interface ReservationFieldRefs {
   readonly advancePaidRupees: Prisma.FieldRef<"Reservation", "Int">;
   readonly securityDepositRupees: Prisma.FieldRef<"Reservation", "Int">;
   readonly paymentMethod: Prisma.FieldRef<"Reservation", "PaymentMethod">;
+  readonly paymentCollection: Prisma.FieldRef<
+    "Reservation",
+    "PaymentCollection"
+  >;
   readonly currency: Prisma.FieldRef<"Reservation", "String">;
   readonly dispatchChecks: Prisma.FieldRef<"Reservation", "String[]">;
   readonly cancellationReason: Prisma.FieldRef<"Reservation", "String">;

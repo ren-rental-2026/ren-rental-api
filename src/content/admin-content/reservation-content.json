@@ -17,12 +17,7 @@
       "pass": "Booking Completed",
       "pendingDate": "Date pending"
     },
-    "vehicle": {
-      "vehicleId": "renault-triber-2026",
-      "name": "Renault Triber - 2026 (7 Seater)",
-      "registrationNumber": "TN 38 BX 4410",
-      "specifications": "1.0L Turbo Dual VVT · Manual · Dual Blower AC · 84 HP"
-    },
+    "defaultVehicleId": "renault-triber-2026",
     "reservation": {
       "referencePrefix": "RR"
     },
@@ -74,6 +69,10 @@
       {
         "id": "cash",
         "label": "Paid by cash"
+      },
+      {
+        "id": "not-paid",
+        "label": "Not paid — collect at pickup"
       }
     ],
     "dispatchChecks": [
@@ -103,6 +102,20 @@
         "estimate": "Reservation Estimate",
         "pickupChecklist": "Pickup Checklist"
       },
+      "selfRental": {
+        "label": "Self rental",
+        "yes": "Yes",
+        "no": "No",
+        "driverFeeNote": "*Driver fees will be discussed on the day of the trip."
+      },
+      "policies": {
+        "title": "Rental Policies",
+        "items": [
+          "Fuel is full to full. Return the vehicle with a full tank.",
+          "Toll charges are excluded and will be added to the final bill.",
+          "An experienced driver can be arranged on request for an additional fee."
+        ]
+      },
       "fields": {
         "customerName": {
           "label": "Customer Name",
@@ -118,7 +131,7 @@
         },
         "emergencyContact": {
           "label": "Emergency Contact (Optional)",
-          "placeholder": "Enter contact number and relationship"
+          "placeholder": "Enter 10-digit mobile number"
         },
         "bookingId": {
           "label": "Booking ID / Rental ID",
@@ -178,7 +191,7 @@
           "placeholder": "Enter refundable deposit"
         },
         "paymentMethod": {
-          "label": "Transaction Gateway / Mode",
+          "label": "Payment Status / Mode",
           "placeholder": "Select payment method"
         }
       },
@@ -230,6 +243,10 @@
         "draftSaveFailed": "Could not save the draft in this browser. Check available storage.",
         "pastPickupDate": "Pickup date cannot be in the past. Choose today or a future date.",
         "invalidSchedule": "Choose a valid pickup and return date and time first.",
+        "invalidEmergencyContact": "Enter a valid 10-digit emergency mobile number, or leave it blank.",
+        "paymentMethodRequired": "Select a payment method for the amount received.",
+        "paymentAmountRequired": "Enter an amount collected at booking.",
+        "unpaidAmountNotAllowed": "Clear advance and deposit amounts when no payment was collected.",
         "reservationSaveFailed": "Could not save this reservation in the browser. Check available storage.",
         "reservationSaved": "Reservation saved on this device. The trip pass is ready.",
         "requiredFieldsComplete": "All required fields complete",
@@ -242,7 +259,7 @@
         "pdfTitle": "Rental Booking Confirmation",
         "eyebrow": "REN RENTAL · RESERVATIONS",
         "title": "Trip Pass Preview",
-        "description": "This trip sheet is read-only.",
+        "description": "Review your reservation details.",
         "brandName": "Ren Rental",
         "tagline": "PREMIUM SELF-DRIVE RENTALS",
         "documentTitle": "RESERVATION DISPATCH PASS",
@@ -258,7 +275,7 @@
           "terrain": "Terrain Profile",
           "advancePaid": "Advance Paid",
           "securityDeposit": "Refundable Security Deposit",
-          "paymentMethod": "Payment Method"
+          "paymentMethod": "Payment Status / Mode"
         },
         "sections": {
           "itinerary": "Rental Duration & Itinerary",

@@ -430,6 +430,7 @@ export const ModelName = {
   Customer: "Customer",
   Vehicle: "Vehicle",
   Reservation: "Reservation",
+  ReservationSequence: "ReservationSequence",
   Invoice: "Invoice",
   InvoiceLineItem: "InvoiceLineItem",
   InvoicePayment: "InvoicePayment",
@@ -460,6 +461,7 @@ export type TypeMap<
       | "customer"
       | "vehicle"
       | "reservation"
+      | "reservationSequence"
       | "invoice"
       | "invoiceLineItem"
       | "invoicePayment"
@@ -692,6 +694,82 @@ export type TypeMap<
           args: Prisma.ReservationCountArgs<ExtArgs>;
           result:
             | runtime.Types.Utils.Optional<Prisma.ReservationCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    ReservationSequence: {
+      payload: Prisma.$ReservationSequencePayload<ExtArgs>;
+      fields: Prisma.ReservationSequenceFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.ReservationSequenceFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.ReservationSequenceFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        findFirst: {
+          args: Prisma.ReservationSequenceFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.ReservationSequenceFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        findMany: {
+          args: Prisma.ReservationSequenceFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>[];
+        };
+        create: {
+          args: Prisma.ReservationSequenceCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        createMany: {
+          args: Prisma.ReservationSequenceCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.ReservationSequenceCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>[];
+        };
+        delete: {
+          args: Prisma.ReservationSequenceDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        update: {
+          args: Prisma.ReservationSequenceUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        deleteMany: {
+          args: Prisma.ReservationSequenceDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.ReservationSequenceUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.ReservationSequenceUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>[];
+        };
+        upsert: {
+          args: Prisma.ReservationSequenceUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationSequencePayload>;
+        };
+        aggregate: {
+          args: Prisma.ReservationSequenceAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReservationSequence>;
+        };
+        groupBy: {
+          args: Prisma.ReservationSequenceGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.ReservationSequenceGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.ReservationSequenceCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.ReservationSequenceCountAggregateOutputType>
             | number;
         };
       };
@@ -1150,6 +1228,14 @@ export const ReservationScalarFieldEnum = {
   reference: "reference",
   customerId: "customerId",
   vehicleId: "vehicleId",
+  vehicleName: "vehicleName",
+  vehicleRegistrationNumber: "vehicleRegistrationNumber",
+  customerSnapshot: "customerSnapshot",
+  createdBy: "createdBy",
+  referredBy: "referredBy",
+  takenBy: "takenBy",
+  selfDrive: "selfDrive",
+  intakeRequestId: "intakeRequestId",
   status: "status",
   pickupAt: "pickupAt",
   returnAt: "returnAt",
@@ -1166,6 +1252,7 @@ export const ReservationScalarFieldEnum = {
   advancePaidRupees: "advancePaidRupees",
   securityDepositRupees: "securityDepositRupees",
   paymentMethod: "paymentMethod",
+  paymentCollection: "paymentCollection",
   currency: "currency",
   dispatchChecks: "dispatchChecks",
   cancellationReason: "cancellationReason",
@@ -1176,10 +1263,20 @@ export const ReservationScalarFieldEnum = {
 export type ReservationScalarFieldEnum =
   (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum];
 
+export const ReservationSequenceScalarFieldEnum = {
+  bookingDate: "bookingDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type ReservationSequenceScalarFieldEnum =
+  (typeof ReservationSequenceScalarFieldEnum)[keyof typeof ReservationSequenceScalarFieldEnum];
+
 export const InvoiceScalarFieldEnum = {
   id: "id",
   reference: "reference",
   reservationId: "reservationId",
+  billTo: "billTo",
   status: "status",
   issuedAt: "issuedAt",
   dueAt: "dueAt",
@@ -1357,6 +1454,36 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<
 >;
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "Json"
+>;
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "QueryMode"
+>;
+
+/**
+ * Reference to a field of type 'ResponsibleParty'
+ */
+export type EnumResponsiblePartyFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "ResponsibleParty"
+>;
+
+/**
+ * Reference to a field of type 'ResponsibleParty[]'
+ */
+export type ListEnumResponsiblePartyFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "ResponsibleParty[]">;
+
+/**
  * Reference to a field of type 'ReservationStatus'
  */
 export type EnumReservationStatusFieldRefInput<$PrismaModel> =
@@ -1397,6 +1524,18 @@ export type ListEnumPaymentMethodFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "PaymentMethod[]">;
 
 /**
+ * Reference to a field of type 'PaymentCollection'
+ */
+export type EnumPaymentCollectionFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "PaymentCollection">;
+
+/**
+ * Reference to a field of type 'PaymentCollection[]'
+ */
+export type ListEnumPaymentCollectionFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "PaymentCollection[]">;
+
+/**
  * Reference to a field of type 'InvoiceStatus'
  */
 export type EnumInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
@@ -1409,22 +1548,6 @@ export type EnumInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  */
 export type ListEnumInvoiceStatusFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "InvoiceStatus[]">;
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<
-  $PrismaModel,
-  "Json"
->;
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<
-  $PrismaModel,
-  "QueryMode"
->;
 
 /**
  * Reference to a field of type 'Float'
@@ -1602,6 +1725,7 @@ export type GlobalOmitConfig = {
   customer?: Prisma.CustomerOmit;
   vehicle?: Prisma.VehicleOmit;
   reservation?: Prisma.ReservationOmit;
+  reservationSequence?: Prisma.ReservationSequenceOmit;
   invoice?: Prisma.InvoiceOmit;
   invoiceLineItem?: Prisma.InvoiceLineItemOmit;
   invoicePayment?: Prisma.InvoicePaymentOmit;

@@ -57,6 +57,7 @@ export const ModelName = {
   Customer: "Customer",
   Vehicle: "Vehicle",
   Reservation: "Reservation",
+  ReservationSequence: "ReservationSequence",
   Invoice: "Invoice",
   InvoiceLineItem: "InvoiceLineItem",
   InvoicePayment: "InvoicePayment",
@@ -115,6 +116,14 @@ export const ReservationScalarFieldEnum = {
   reference: "reference",
   customerId: "customerId",
   vehicleId: "vehicleId",
+  vehicleName: "vehicleName",
+  vehicleRegistrationNumber: "vehicleRegistrationNumber",
+  customerSnapshot: "customerSnapshot",
+  createdBy: "createdBy",
+  referredBy: "referredBy",
+  takenBy: "takenBy",
+  selfDrive: "selfDrive",
+  intakeRequestId: "intakeRequestId",
   status: "status",
   pickupAt: "pickupAt",
   returnAt: "returnAt",
@@ -131,6 +140,7 @@ export const ReservationScalarFieldEnum = {
   advancePaidRupees: "advancePaidRupees",
   securityDepositRupees: "securityDepositRupees",
   paymentMethod: "paymentMethod",
+  paymentCollection: "paymentCollection",
   currency: "currency",
   dispatchChecks: "dispatchChecks",
   cancellationReason: "cancellationReason",
@@ -141,10 +151,20 @@ export const ReservationScalarFieldEnum = {
 export type ReservationScalarFieldEnum =
   (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum];
 
+export const ReservationSequenceScalarFieldEnum = {
+  bookingDate: "bookingDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type ReservationSequenceScalarFieldEnum =
+  (typeof ReservationSequenceScalarFieldEnum)[keyof typeof ReservationSequenceScalarFieldEnum];
+
 export const InvoiceScalarFieldEnum = {
   id: "id",
   reference: "reference",
   reservationId: "reservationId",
+  billTo: "billTo",
   status: "status",
   issuedAt: "issuedAt",
   dueAt: "dueAt",

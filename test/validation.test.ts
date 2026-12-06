@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   reservationCreateSchema,
+  reservationIntakeSchema,
   reservationUpdateSchema,
   invoiceCreateSchema,
   moneySchema,
@@ -34,7 +35,50 @@ const reservation = {
   plannedDistanceKm: 100,
   paymentMethod: "CASH",
 };
+const billedRental = {
+  ...rental,
+  createdBy: "9432",
+  referredBy: "booked-from-web",
+};
+const reservationIntake = {
+  ...billedRental,
+  requestId: "22222222-2222-4222-8222-222222222222",
+  customer: { fullName: "Test Guest", phoneNumber: "9876543210" },
+  vehicleRegistrationNumber: "TN 01 AA 1234",
+  takenBy: "CUSTOMER",
+  pickupLocation: "Komarapalayam",
+  destination: "Salem",
+  terrain: "highway",
+  plannedDistanceKm: 100,
+  paymentCollection: "AT_PICKUP",
+};
 describe("intake and pricing", () => {
+  it.each([
+    [{ createdBy: undefined }, ["createdBy"]],
+    [{ referredBy: undefined }, ["referredBy"]],
+    [
+      { customer: { ...reservationIntake.customer, emergencyPhone: "12345" } },
+      ["customer", "emergencyPhone"],
+    ],
+    [{ advancePaidRupees: 100 }, ["paymentMethod"]],
+    [{ paymentCollection: "AT_BOOKING" }, ["paymentCollection"]],
+  ] as const)(
+    "rejects invalid reservation intake %j at %j",
+    (changes, path) => {
+      const parsed = reservationIntakeSchema.safeParse({
+        ...reservationIntake,
+        ...changes,
+      });
+      expect(parsed.error?.issues).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path })]),
+      );
+    },
+  );
+  it("requires a payment method for return money on a billing intake", () => {
+    expect(() =>
+      calculateBilling({ ...billedRental, returnPaidRupees: 100 }),
+    ).toThrow("Payment method is required when payment is received.");
+  });
   it("calculates reservation totals using the current UI rule", () => {
     expect(reservationTotal(reservationCreateSchema.parse(reservation))).toBe(
       2200,
@@ -105,7 +149,7 @@ describe("intake and pricing", () => {
   });
   it("calculates billing charges, tax, discount and payment balance", () => {
     const result = calculateBilling({
-      ...rental,
+      ...billedRental,
       paymentMethod: "UPI",
       tollChargesRupees: 200,
       discountRupees: 400,
@@ -120,7 +164,7 @@ describe("intake and pricing", () => {
   it("handles kilometre and package billing", () => {
     expect(
       calculateBilling({
-        ...rental,
+        ...billedRental,
         paymentMethod: "CASH",
         billingScheme: "KILOMETRE",
         perKmRateRupees: 10,
@@ -131,7 +175,7 @@ describe("intake and pricing", () => {
     ).toBe(500);
     expect(
       calculateBilling({
-        ...rental,
+        ...billedRental,
         paymentMethod: "CASH",
         billingScheme: "PACKAGE",
         packageAmountRupees: 3000,
@@ -145,7 +189,7 @@ describe("intake and pricing", () => {
     { dailyRateRupees: undefined },
   ])("rejects invalid billing values %j", (value) => {
     expect(() =>
-      calculateBilling({ ...rental, paymentMethod: "CASH", ...value }),
+      calculateBilling({ ...billedRental, paymentMethod: "CASH", ...value }),
     ).toThrow();
   });
   it("accepts only known draft fields", () => {
