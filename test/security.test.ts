@@ -2,13 +2,16 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from "jose";
 import { createAccessGuard } from "../src/middleware/access.js";
 import { errorHandler } from "../src/middleware/errors.js";
-import { createRequestLimiter } from "../src/middleware/security.js";
+import {
+  createRequestLimiter,
+  WorkerSafeMemoryStore,
+} from "../src/middleware/security.js";
 import { app } from "../src/app.js";
 let privateKey: Awaited<ReturnType<typeof generateKeyPair>>["privateKey"];
 let protectedApp: ReturnType<typeof express>;
@@ -197,5 +200,51 @@ describe("request boundaries", () => {
           .send({ mobile: "9876543210", travelDate: "2020-01-01" })
       ).status,
     ).toBe(400);
+  });
+});
+describe("Worker-safe rate-limit store", () => {
+  it("expires keys lazily and supports decrement and reset operations", () => {
+    const store = new WorkerSafeMemoryStore();
+    store.init({ windowMs: 1_000 } as Parameters<typeof store.init>[0]);
+    expect(store.get("missing")).toBeUndefined();
+
+    const client = store.increment("client");
+    expect(client.totalHits).toBe(1);
+    expect(store.get("client")).toBe(client);
+    store.decrement("client");
+    expect(store.get("client")?.totalHits).toBe(0);
+    store.decrement("client");
+    store.decrement("missing");
+
+    client.resetTime = new Date(Date.now() - 1);
+    expect(store.get("client")).toBeUndefined();
+
+    store.increment("reset-key");
+    store.resetKey("reset-key");
+    expect(store.get("reset-key")).toBeUndefined();
+    store.increment("reset-all");
+    store.resetAll();
+    expect(store.get("reset-all")).toBeUndefined();
+  });
+
+  it("cleans expired entries in batches without scheduling a timer", () => {
+    vi.useFakeTimers();
+    try {
+      const start = new Date("2026-12-07T00:00:00.000Z");
+      vi.setSystemTime(start);
+      const store = new WorkerSafeMemoryStore();
+      store.init({ windowMs: 1_000 } as Parameters<typeof store.init>[0]);
+      for (let index = 0; index <= 1_024; index += 1)
+        store.increment(`old-${index}`);
+
+      vi.setSystemTime(new Date(start.getTime() + 1_001));
+      for (let index = 0; index < 128; index += 1)
+        store.increment(`active-${index}`);
+
+      expect(store.get("active-127")?.totalHits).toBe(1);
+      expect(store.get("old-0")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
