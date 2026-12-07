@@ -24,7 +24,7 @@ it.each([
   [{ code: "P2025" }, 404],
   [{ code: "P1001" }, 503],
   [{ type: "encoding.unsupported" }, 415],
-  [new Error("secret database details"), 500],
+  [new Error("database query failed"), 500],
   [new ApiError(400, "Bad request"), 400],
 ])("maps error %j without exposing internals", async (error, status) => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -33,9 +33,53 @@ it.each([
   app.use(errorHandler);
   const result = await request(app).get("/");
   expect(result.status).toBe(status);
-  expect(JSON.stringify(result.body)).not.toContain("secret database details");
-  if (status === 500) expect(log).toHaveBeenCalled();
+  expect(JSON.stringify(result.body)).not.toContain("database query failed");
+  if (status === 500) {
+    expect(log).toHaveBeenCalled();
+    expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({
+      errorName: "Error",
+      detail: "database query failed",
+    });
+  }
 });
+it("redacts database passwords from internal error logs", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const app = express();
+  app.get("/", (_req, _res, next) =>
+    next(
+      new Error(
+        "connection failed postgresql://dbuser:topsecret@db.example/db",
+      ),
+    ),
+  );
+  app.use(errorHandler);
+
+  const result = await request(app).get("/");
+  const logged = JSON.stringify(log.mock.calls);
+
+  expect(result.status).toBe(500);
+  expect(logged).toContain("[REDACTED]");
+  expect(logged).not.toContain("topsecret");
+});
+it.each([
+  ["database unavailable", "string", "database unavailable"],
+  [{ failure: true }, "object", "Unknown thrown value"],
+])(
+  "logs safe details for non-Error throws",
+  async (thrown, errorName, detail) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const app = express();
+    app.get("/", (_req, _res, next) => next(thrown));
+    app.use(errorHandler);
+
+    const result = await request(app).get("/");
+    expect(result.status).toBe(500);
+    expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({
+      errorName,
+      detail,
+    });
+  },
+);
 it("records production writes with and without an actor but never logs request bodies", async () => {
   vi.stubEnv("NODE_ENV", "production");
   const log = vi.spyOn(console, "info").mockImplementation(() => {});

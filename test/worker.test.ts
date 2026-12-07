@@ -10,12 +10,14 @@ const mocks = vi.hoisted(() => ({
   app: { listen: vi.fn() },
   createApp: vi.fn(),
   configureDatabase: vi.fn(),
+  flushDatabaseDisconnects: vi.fn(),
   configureAccessGuard: vi.fn(),
 }));
 
 vi.mock("../src/app.js", () => ({ createApp: mocks.createApp }));
 vi.mock("../src/lib/prisma.js", () => ({
   configureDatabase: mocks.configureDatabase,
+  flushDatabaseDisconnects: mocks.flushDatabaseDisconnects,
 }));
 vi.mock("../src/middleware/access.js", () => ({
   configureAccessGuard: mocks.configureAccessGuard,

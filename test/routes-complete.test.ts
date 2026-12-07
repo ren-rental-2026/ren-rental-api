@@ -32,7 +32,10 @@ const db = vi.hoisted(() => {
     customerInquiry: model(),
   };
 });
-vi.mock("../src/lib/prisma.js", () => ({ prisma: db }));
+vi.mock("../src/lib/prisma.js", () => ({
+  prisma: db,
+  databaseRequestContext: (_req, _res, next) => next(),
+}));
 vi.mock("../src/middleware/access.js", () => ({
   requireAccess: ((_req, res, next) => {
     res.locals.actorId = "staff";
