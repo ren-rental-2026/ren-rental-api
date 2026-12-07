@@ -8,6 +8,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "observability": { "enabled": true },
+  "previews": {
+    "vars": {
+      "CORS_ORIGIN": "https://ren-rental.pages.dev,http://localhost:5173",
+      "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
+      "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4"
+    }
+  },
   "vars": {
     "CORS_ORIGIN": "https://ren-rental.pages.dev,http://localhost:5173",
     "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
