@@ -5,7 +5,7 @@
 import { httpServerHandler } from "cloudflare:node";
 import { env } from "cloudflare:workers";
 import { createApp } from "./app.js";
-import { configureDatabase } from "./lib/prisma.js";
+import { configureDatabase, flushDatabaseDisconnects } from "./lib/prisma.js";
 import { configureAccessGuard } from "./middleware/access.js";
 
 const origins = (env.CORS_ORIGIN ?? "http://localhost:5173")
@@ -28,12 +28,14 @@ const handler = httpServerHandler({ port });
 let databaseConfigured = false;
 
 export default {
-  fetch(...args: Parameters<typeof handler.fetch>) {
+  async fetch(...args: Parameters<typeof handler.fetch>) {
     // Hyperdrive exposes its connection string only during a request.
     if (!databaseConfigured && env.HYPERDRIVE) {
       configureDatabase(env.HYPERDRIVE.connectionString);
       databaseConfigured = true;
     }
-    return handler.fetch(...args);
+    const response = await handler.fetch(...args);
+    await flushDatabaseDisconnects();
+    return response;
   },
 };

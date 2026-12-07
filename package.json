@@ -51,7 +51,7 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   },
   "overrides": {
     "effect": "3.22.1",

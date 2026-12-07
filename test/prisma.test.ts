@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   adapter: vi.fn(),
   constructor: vi.fn(),
-  disconnect: vi.fn(),
+  disconnect: vi.fn(() => Promise.resolve()),
   model: { value: "model" },
 }));
 vi.mock("@prisma/adapter-pg", () => ({
@@ -23,7 +23,7 @@ vi.mock("../src/generated/prisma/client.js", () => ({
       mocks.constructor(options);
     }
     $disconnect() {
-      mocks.disconnect(this.reservation);
+      return mocks.disconnect(this.reservation);
     }
   },
 }));
@@ -54,6 +54,7 @@ it("lazily creates one client and binds methods to it", async () => {
   expect(mocks.constructor).toHaveBeenCalledTimes(1);
   expect(mocks.adapter).toHaveBeenCalledWith({
     connectionString: "postgresql://test",
+    max: 1,
   });
   expect(mocks.disconnect).toHaveBeenCalledWith(mocks.model);
 });
@@ -63,7 +64,39 @@ it("uses an explicitly configured database connection", async () => {
   expect(db.prisma.reservation).toBe(mocks.model);
   expect(mocks.adapter).toHaveBeenCalledWith({
     connectionString: "postgresql://configured",
+    max: 1,
   });
+});
+it("prefers the pooled database URL when no Hyperdrive binding is configured", async () => {
+  vi.stubEnv("DATABASE_URL_POOLED", "postgresql://pooled");
+  const db = await import("../src/lib/prisma.js");
+  expect(db.prisma.reservation).toBe(mocks.model);
+  expect(mocks.adapter).toHaveBeenCalledWith({
+    connectionString: "postgresql://pooled",
+    max: 1,
+  });
+});
+it("scopes a Worker database client to the request and disconnects on response close", async () => {
+  const db = await import("../src/lib/prisma.js");
+  db.configureDatabase("postgresql://worker");
+  const listeners: Record<string, () => void> = {};
+  const response = {
+    once: vi.fn((event: string, listener: () => void) => {
+      listeners[event] = listener;
+      return response;
+    }),
+  };
+  const next = vi.fn(() => {
+    expect(db.prisma.reservation).toBe(mocks.model);
+  });
+
+  db.databaseRequestContext({} as never, response as never, next);
+  expect(next).toHaveBeenCalledOnce();
+  expect(mocks.constructor).toHaveBeenCalledOnce();
+  listeners.close?.();
+  listeners.finish?.();
+  await db.flushDatabaseDisconnects();
+  expect(mocks.disconnect).toHaveBeenCalledOnce();
 });
 it("rejects database configuration after the client has been created", async () => {
   vi.stubEnv("DATABASE_URL", "postgresql://test");

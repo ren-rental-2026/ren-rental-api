@@ -80,13 +80,26 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
           "INTERNAL_SERVER_ERROR",
           "An unexpected server error occurred.",
         ]);
-  if (status === 500)
+  if (status === 500) {
+    const detail =
+      error instanceof Error
+        ? error.message
+        : typeof error === "string"
+          ? error
+          : "Unknown thrown value";
+    const safeDetail = detail.replace(
+      /(postgres(?:ql)?:\/\/[^:\s/@]+:)[^@\s/]+@/gi,
+      "$1[REDACTED]@",
+    );
     console.error(
       JSON.stringify({
         event: "api_error",
         requestId,
         code: "INTERNAL_SERVER_ERROR",
+        errorName: error instanceof Error ? error.name : typeof error,
+        detail: safeDetail,
       }),
     );
+  }
   res.status(status).json({ error: { code, message, requestId } });
 };

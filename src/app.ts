@@ -15,6 +15,7 @@ import { vehiclesRouter } from "./routes/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
 import { draftsRouter } from "./routes/drafts.js";
 import { requireAccess } from "./middleware/access.js";
+import { databaseRequestContext } from "./lib/prisma.js";
 import {
   createRequestLimiter,
   originGuard,
@@ -42,6 +43,7 @@ export function createApp(
     response.status(200).json({ status: "ok" }),
   );
   app.use("/api/v1/content", contentRouter);
+  app.use("/api", databaseRequestContext);
   app.use(
     "/api/v1/inquiries",
     createRequestLimiter(5, 15 * 60_000),
