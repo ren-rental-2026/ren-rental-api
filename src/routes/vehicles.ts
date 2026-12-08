@@ -7,25 +7,38 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { optionalPageQuerySchema } from "../lib/schemas.js";
 
-const fleetVehicleInclude = {
-  _count: { select: { reservations: { where: { status: "ACTIVE" } } } },
-  reservations: {
-    where: {
-      billingScheme: "DAY",
-      status: { in: ["CONFIRMED", "ACTIVE", "COMPLETED"] },
-      dailyRateRupees: { not: null },
+const fleetVehicleInclude = (now: Date) =>
+  ({
+    _count: {
+      select: {
+        reservations: {
+          where: {
+            status: "CONFIRMED",
+            pickupAt: { lte: now },
+            returnAt: { gt: now },
+          },
+        },
+      },
     },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 1,
-    select: { dailyRateRupees: true },
-  },
-} satisfies Prisma.VehicleInclude;
+    reservations: {
+      where: {
+        billingScheme: "DAY",
+        status: { in: ["CONFIRMED", "COMPLETED"] },
+        dailyRateRupees: { not: null },
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 1,
+      select: { dailyRateRupees: true },
+    },
+  }) satisfies Prisma.VehicleInclude;
 
 function fleetVehicleView({
   _count,
   reservations,
   ...vehicle
-}: Prisma.VehicleGetPayload<{ include: typeof fleetVehicleInclude }>) {
+}: Prisma.VehicleGetPayload<{
+  include: ReturnType<typeof fleetVehicleInclude>;
+}>) {
   return {
     ...vehicle,
     availability: _count.reservations > 0 ? "ON_RENT" : "AVAILABLE",
@@ -43,7 +56,7 @@ vehiclesRouter.get("/", async (req, res) => {
   const findManyArgs = {
     where,
     orderBy: [{ make: "asc" }, { model: "asc" }, { id: "asc" }],
-    include: fleetVehicleInclude,
+    include: fleetVehicleInclude(new Date()),
     ...(isPaginated ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
   } satisfies Prisma.VehicleFindManyArgs;
   const items = await prisma.vehicle.findMany(findManyArgs);
