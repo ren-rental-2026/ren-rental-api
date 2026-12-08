@@ -45,9 +45,7 @@ reservationsRouter.get("/", async (req, res) => {
     .extend({
       sort: z.enum(["createdAt", "pickupAt", "totalAmountRupees"]).optional(),
       order: z.enum(["asc", "desc"]).optional(),
-      status: z
-        .enum(["PENDING", "CONFIRMED", "ACTIVE", "COMPLETED", "CANCELLED"])
-        .optional(),
+      status: z.enum(["CONFIRMED", "COMPLETED", "CANCELLED"]).optional(),
       search: z.string().trim().max(100).optional(),
       year: z.coerce.number().int().min(2000).max(2200).optional(),
       month: z.coerce.number().int().min(1).max(12).optional(),
@@ -137,7 +135,7 @@ async function assertVehicleAvailable(
     where: {
       vehicleId: input.vehicleId,
       id: excludeId ? { not: excludeId } : undefined,
-      status: { in: ["PENDING", "CONFIRMED", "ACTIVE"] },
+      status: "CONFIRMED",
       pickupAt: { lt: input.returnAt },
       returnAt: { gt: input.pickupAt },
     },
@@ -231,6 +229,7 @@ reservationsRouter.post("/intake", async (req, res) => {
           ...reservationInput,
           reference,
           intakeRequestId: requestId,
+          status: "CONFIRMED",
           customerId: customer.id,
           customerSnapshot: customerInput,
           vehicleId: vehicle.id,
@@ -260,7 +259,7 @@ reservationsRouter.post("/", async (req, res) => {
     async (tx) => {
       await assertVehicleAvailable(tx, input);
       return tx.reservation.create({
-        data: { ...input, totalAmountRupees },
+        data: { ...input, totalAmountRupees, status: "CONFIRMED" },
         include: { customer: true, vehicle: true },
       });
     },
@@ -336,7 +335,7 @@ reservationsRouter.patch("/:id", async (req, res) => {
 reservationsRouter.patch("/:id/status", async (req, res) => {
   const id = idSchema.parse(req.params.id);
   const { status } = z
-    .strictObject({ status: z.enum(["CONFIRMED", "ACTIVE", "COMPLETED"]) })
+    .strictObject({ status: z.literal("COMPLETED") })
     .parse(req.body);
   const data = await prisma.$transaction(
     async (tx) => {
@@ -347,32 +346,12 @@ reservationsRouter.patch("/:id/status", async (req, res) => {
           "Reservation was not found.",
           "RESERVATION_NOT_FOUND",
         );
-      const allowed: Record<string, string[]> = {
-        PENDING: ["CONFIRMED"],
-        CONFIRMED: ["ACTIVE"],
-        ACTIVE: ["COMPLETED"],
-      };
-      if (!allowed[existing.status]?.includes(status))
+      if (existing.status !== "CONFIRMED")
         throw new ApiError(
           409,
           "This status change is not allowed.",
           "INVALID_STATUS_TRANSITION",
         );
-      if (status === "ACTIVE") {
-        const active = await tx.reservation.findFirst({
-          where: {
-            vehicleId: existing.vehicleId,
-            status: "ACTIVE",
-            id: { not: id },
-          },
-        });
-        if (active)
-          throw new ApiError(
-            409,
-            "Vehicle is still on another active trip.",
-            "VEHICLE_ALREADY_ACTIVE",
-          );
-      }
       return tx.reservation.update({
         where: { id, status: existing.status, updatedAt: existing.updatedAt },
         data: { status },
@@ -394,7 +373,7 @@ reservationsRouter.patch("/:id/cancellation", async (req, res) => {
       "Reservation was not found.",
       "RESERVATION_NOT_FOUND",
     );
-  if (["COMPLETED", "CANCELLED"].includes(existing.status))
+  if (existing.status !== "CONFIRMED")
     throw new ApiError(
       409,
       "This reservation cannot be cancelled in its current status.",

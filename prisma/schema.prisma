@@ -13,9 +13,7 @@ datasource db {
 }
 
 enum ReservationStatus {
-  PENDING
   CONFIRMED
-  ACTIVE
   COMPLETED
   CANCELLED
 }
@@ -87,7 +85,7 @@ model Reservation {
   takenBy               ResponsibleParty  @default(CUSTOMER)
   selfDrive             Boolean           @default(true)
   intakeRequestId       String?           @unique @db.Uuid
-  status                ReservationStatus @default(PENDING)
+  status                ReservationStatus @default(CONFIRMED)
   pickupAt              DateTime          @db.Timestamptz(3)
   returnAt              DateTime          @db.Timestamptz(3)
   pickupLocation        String            @db.VarChar(200)

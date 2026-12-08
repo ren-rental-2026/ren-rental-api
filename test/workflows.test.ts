@@ -155,6 +155,7 @@ it("blocks edits to closed reservations", async () => {
   ).toBe(409);
 });
 it("guards lifecycle updates against stale records", async () => {
+  db.reservation.findUnique.mockResolvedValueOnce({ status: "COMPLETED" });
   expect(
     (
       await request(app)
@@ -166,7 +167,7 @@ it("guards lifecycle updates against stale records", async () => {
     (
       await request(app)
         .patch("/api/v1/reservations/" + id + "/status")
-        .send({ status: "ACTIVE" })
+        .send({ status: "COMPLETED" })
     ).status,
   ).toBe(200);
   expect(db.reservation.update.mock.calls[0]?.[0].where).toMatchObject({

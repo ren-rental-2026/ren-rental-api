@@ -20,10 +20,6 @@
         "label": "All"
       },
       {
-        "value": "ACTIVE",
-        "label": "Active"
-      },
-      {
         "value": "CONFIRMED",
         "label": "Confirmed"
       },
@@ -56,11 +52,11 @@
     "cards": [
       {
         "key": "vehicleCount",
-        "label": "Vehicles on Rent",
+        "label": "Vehicles Booked",
         "value": "1 Vehicle",
         "icon": "commute",
         "left": "50 reservations",
-        "right": "Currently Rented",
+        "right": "Confirmed bookings",
         "hideIcon": true
       },
       {
@@ -75,11 +71,11 @@
       },
       {
         "key": "pickupQueue",
-        "label": "Ready for Pickup",
+        "label": "Confirmed Reservations",
         "value": "0",
         "icon": "speed",
         "left": "Confirmed reservations",
-        "right": "Awaiting pickup",
+        "right": "Open bookings",
         "hideIcon": true
       },
       {
@@ -118,7 +114,7 @@
         "title": "Edit reservation",
         "icon": "edit",
         "ariaLabel": "Edit reservation",
-        "statuses": ["ACTIVE", "CONFIRMED"]
+        "statuses": ["CONFIRMED"]
       },
       {
         "id": "receipt",
@@ -134,13 +130,13 @@
         "title": "Cancel reservation",
         "icon": "delete",
         "ariaLabel": "Cancel reservation",
-        "statuses": ["ACTIVE", "CONFIRMED"]
+        "statuses": ["CONFIRMED"]
       }
     ],
     "copy": {
       "cancellationTitle": "Cancel Reservation",
       "cancellationPrompt": "Are you sure you want to cancel reservation #",
-      "cancellationConsequences": "? The deposit will be released and the refund process will start.",
+      "cancellationConsequences": "? This will mark the reservation as cancelled.",
       "keepActive": "Keep Reservation",
       "confirmCancellation": "Confirm Cancellation",
       "initiateNewDispatch": "Create New Reservation",

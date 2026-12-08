@@ -9,9 +9,7 @@
  */
 
 export const ReservationStatus = {
-  PENDING: "PENDING",
   CONFIRMED: "CONFIRMED",
-  ACTIVE: "ACTIVE",
   COMPLETED: "COMPLETED",
   CANCELLED: "CANCELLED",
 } as const;

@@ -7,9 +7,9 @@ import { prisma } from "../lib/prisma.js";
 import { invoiceStatusWhere } from "../lib/invoice-status.js";
 export const dashboardRouter = Router();
 dashboardRouter.get("/summary", async (_req, res) => {
+  const now = new Date();
   const [
     total,
-    active,
     confirmed,
     completed,
     cancelled,
@@ -26,16 +26,19 @@ dashboardRouter.get("/summary", async (_req, res) => {
   ] = await prisma.$transaction(
     [
       prisma.reservation.count(),
-      prisma.reservation.count({ where: { status: "ACTIVE" } }),
       prisma.reservation.count({ where: { status: "CONFIRMED" } }),
       prisma.reservation.count({ where: { status: "COMPLETED" } }),
       prisma.reservation.count({ where: { status: "CANCELLED" } }),
       prisma.reservation.aggregate({
-        where: { status: { in: ["ACTIVE", "CONFIRMED", "PENDING"] } },
+        where: { status: "CONFIRMED" },
         _sum: { securityDepositRupees: true },
       }),
       prisma.reservation.findMany({
-        where: { status: "ACTIVE" },
+        where: {
+          status: "CONFIRMED",
+          pickupAt: { lte: now },
+          returnAt: { gt: now },
+        },
         select: { vehicleId: true },
         distinct: ["vehicleId"],
       }),
@@ -74,7 +77,7 @@ dashboardRouter.get("/summary", async (_req, res) => {
   );
   res.json({
     data: {
-      reservations: { total, active, confirmed, completed, cancelled },
+      reservations: { total, confirmed, completed, cancelled },
       vehiclesOnRent: vehicles.length,
       depositsHeldRupees: deposits._sum.securityDepositRupees ?? 0,
       customers,

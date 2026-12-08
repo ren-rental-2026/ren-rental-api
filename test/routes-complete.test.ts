@@ -66,7 +66,7 @@ const booking = {
   securityDepositRupees: 0,
   dispatchChecks: [],
   currency: "INR",
-  status: "PENDING",
+  status: "CONFIRMED",
   pickupAt: new Date(rental.pickupAt),
   returnAt: new Date(rental.returnAt),
   updatedAt: new Date(),
@@ -178,12 +178,20 @@ it("lists active fleet vehicles with availability derived from active trips", as
       where: { active: true },
       include: {
         _count: {
-          select: { reservations: { where: { status: "ACTIVE" } } },
+          select: {
+            reservations: {
+              where: {
+                status: "CONFIRMED",
+                pickupAt: { lte: expect.any(Date) },
+                returnAt: { gt: expect.any(Date) },
+              },
+            },
+          },
         },
         reservations: {
           where: {
             billingScheme: "DAY",
-            status: { in: ["CONFIRMED", "ACTIVE", "COMPLETED"] },
+            status: { in: ["CONFIRMED", "COMPLETED"] },
             dailyRateRupees: { not: null },
           },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -240,7 +248,7 @@ it("uses search, status, month and sorting criteria", async () => {
         search: "Person",
         year: 2027,
         month: 1,
-        status: "PENDING",
+        status: route === "invoices" ? "PENDING" : "CONFIRMED",
         sort: route === "invoices" ? "issuedAt" : "totalAmountRupees",
         order: "asc",
         page: 2,
@@ -584,7 +592,7 @@ it.each(["", "/status", "/cancellation"])(
           .patch("/api/v1/reservations/" + id + suffix)
           .send(
             suffix === "/status"
-              ? { status: "ACTIVE" }
+              ? { status: "COMPLETED" }
               : suffix
                 ? { reason: "Change" }
                 : { destination: "Town" },
@@ -608,7 +616,7 @@ it("cancels open bookings and rejects closed lifecycle operations", async () => 
     (
       await request(app)
         .patch("/api/v1/reservations/" + id + "/status")
-        .send({ status: "CONFIRMED" })
+        .send({ status: "COMPLETED" })
     ).status,
   ).toBe(200);
   db.reservation.findUnique.mockResolvedValue({
@@ -626,21 +634,20 @@ it("cancels open bookings and rejects closed lifecycle operations", async () => 
     (
       await request(app)
         .patch("/api/v1/reservations/" + id + "/status")
-        .send({ status: "ACTIVE" })
+        .send({ status: "COMPLETED" })
     ).status,
   ).toBe(409);
   db.reservation.findUnique.mockResolvedValue({
     ...booking,
     status: "CONFIRMED",
   });
-  db.reservation.findFirst.mockResolvedValue({ id });
   expect(
     (
       await request(app)
         .patch("/api/v1/reservations/" + id + "/status")
         .send({ status: "ACTIVE" })
     ).status,
-  ).toBe(409);
+  ).toBe(400);
 });
 it("quotes billing and creates generic invoices with each initial status", async () => {
   expect(
