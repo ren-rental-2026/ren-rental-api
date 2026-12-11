@@ -8,6 +8,7 @@ INSERT INTO "Vehicle" (
   "modelYear",
   "registrationNumber",
   "seatCount",
+  "dailyRateRupees",
   "active",
   "createdAt",
   "updatedAt"
@@ -20,6 +21,7 @@ VALUES (
   2026,
   'TN34MC7845',
   7,
+  2500,
   TRUE,
   CURRENT_TIMESTAMP,
   CURRENT_TIMESTAMP
