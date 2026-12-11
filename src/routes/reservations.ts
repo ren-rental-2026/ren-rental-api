@@ -16,6 +16,7 @@ import {
 } from "../lib/schemas.js";
 import { reservationTotal } from "../lib/pricing.js";
 import { indiaMonthRange } from "../lib/dates.js";
+import { allocateReservationReference } from "../lib/business-references.js";
 import type { Prisma } from "../generated/prisma/client.js";
 export const reservationsRouter = Router();
 function withDisplayReference<T extends { reference: string }>(reservation: T) {
@@ -28,18 +29,6 @@ function withDisplayReference<T extends { reference: string }>(reservation: T) {
   };
 }
 
-function indiaDateKey(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).formatToParts(date);
-  const values = Object.fromEntries(
-    parts.map(({ type, value }) => [type, value]),
-  );
-  return `${values.day}${values.month}${values.year}`;
-}
 reservationsRouter.get("/", async (req, res) => {
   const query = optionalPageQuerySchema
     .extend({
@@ -212,17 +201,10 @@ reservationsRouter.post("/intake", async (req, res) => {
         returnAt: reservationInput.returnAt,
       });
 
-      const bookingDate = indiaDateKey(new Date());
-      const tripDate = indiaDateKey(reservationInput.pickupAt);
-      const [sequence] = await tx.$queryRaw<{ lastNumber: number }[]>`
-        INSERT INTO "ReservationSequence" ("bookingDate", "tripDate", "lastNumber")
-        VALUES (${bookingDate}, ${tripDate}, 1)
-        ON CONFLICT ("bookingDate", "tripDate")
-        DO UPDATE SET "lastNumber" = "ReservationSequence"."lastNumber" + 1
-        RETURNING "lastNumber"
-      `;
-      if (!sequence) throw new Error("Reservation number allocation failed.");
-      const reference = `${bookingDate}_${tripDate}_${String(sequence.lastNumber).padStart(2, "0")}`;
+      const reference = await allocateReservationReference(
+        tx,
+        reservationInput.pickupAt,
+      );
 
       return tx.reservation.create({
         data: {
@@ -258,8 +240,9 @@ reservationsRouter.post("/", async (req, res) => {
   const item = await prisma.$transaction(
     async (tx) => {
       await assertVehicleAvailable(tx, input);
+      const reference = await allocateReservationReference(tx, input.pickupAt);
       return tx.reservation.create({
-        data: { ...input, totalAmountRupees, status: "CONFIRMED" },
+        data: { ...input, reference, totalAmountRupees, status: "CONFIRMED" },
         include: { customer: true, vehicle: true },
       });
     },

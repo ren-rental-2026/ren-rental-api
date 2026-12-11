@@ -69,6 +69,16 @@ export type ReservationSequence = Prisma.ReservationSequenceModel;
  */
 export type Invoice = Prisma.InvoiceModel;
 /**
+ * Model InvoiceSequence
+ *
+ */
+export type InvoiceSequence = Prisma.InvoiceSequenceModel;
+/**
+ * Model PaymentSequence
+ *
+ */
+export type PaymentSequence = Prisma.PaymentSequenceModel;
+/**
  * Model InvoiceLineItem
  *
  */
@@ -88,3 +98,18 @@ export type CustomerInquiry = Prisma.CustomerInquiryModel;
  *
  */
 export type IntakeDraft = Prisma.IntakeDraftModel;
+/**
+ * Model FinanceAccount
+ *
+ */
+export type FinanceAccount = Prisma.FinanceAccountModel;
+/**
+ * Model FinanceMonth
+ *
+ */
+export type FinanceMonth = Prisma.FinanceMonthModel;
+/**
+ * Model FinanceTransaction
+ *
+ */
+export type FinanceTransaction = Prisma.FinanceTransactionModel;

@@ -78,10 +78,12 @@ export const reservationQuoteSchema = reservationFields
     path: ["returnAt"],
     message: "Return must be after pickup.",
   });
-export const reservationCreateSchema = reservationFields.refine(
-  (data) => data.returnAt > data.pickupAt,
-  { path: ["returnAt"], message: "Return must be after pickup." },
-);
+export const reservationCreateSchema = reservationFields
+  .omit({ reference: true })
+  .refine((data) => data.returnAt > data.pickupAt, {
+    path: ["returnAt"],
+    message: "Return must be after pickup.",
+  });
 export const reservationIntakeSchema = reservationFields
   .omit({
     customerId: true,
@@ -194,7 +196,6 @@ export const billingIntakeSchema = rentalFields
   );
 export const invoiceCreateSchema = z
   .strictObject({
-    reference: z.string().trim().min(1).max(40),
     reservationId: idSchema,
     dueAt: timestampSchema.optional(),
     subtotalRupees: moneySchema,

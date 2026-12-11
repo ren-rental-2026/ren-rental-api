@@ -36,31 +36,34 @@ export type InvoicePaymentSumAggregateOutputType = {
 
 export type InvoicePaymentMinAggregateOutputType = {
   id: string | null;
+  reference: string | null;
   invoiceId: string | null;
   method: $Enums.PaymentMethod | null;
   amountRupees: number | null;
   paidAt: Date | null;
-  reference: string | null;
+  externalReference: string | null;
   idempotencyKey: string | null;
 };
 
 export type InvoicePaymentMaxAggregateOutputType = {
   id: string | null;
+  reference: string | null;
   invoiceId: string | null;
   method: $Enums.PaymentMethod | null;
   amountRupees: number | null;
   paidAt: Date | null;
-  reference: string | null;
+  externalReference: string | null;
   idempotencyKey: string | null;
 };
 
 export type InvoicePaymentCountAggregateOutputType = {
   id: number;
+  reference: number;
   invoiceId: number;
   method: number;
   amountRupees: number;
   paidAt: number;
-  reference: number;
+  externalReference: number;
   idempotencyKey: number;
   _all: number;
 };
@@ -75,31 +78,34 @@ export type InvoicePaymentSumAggregateInputType = {
 
 export type InvoicePaymentMinAggregateInputType = {
   id?: true;
+  reference?: true;
   invoiceId?: true;
   method?: true;
   amountRupees?: true;
   paidAt?: true;
-  reference?: true;
+  externalReference?: true;
   idempotencyKey?: true;
 };
 
 export type InvoicePaymentMaxAggregateInputType = {
   id?: true;
+  reference?: true;
   invoiceId?: true;
   method?: true;
   amountRupees?: true;
   paidAt?: true;
-  reference?: true;
+  externalReference?: true;
   idempotencyKey?: true;
 };
 
 export type InvoicePaymentCountAggregateInputType = {
   id?: true;
+  reference?: true;
   invoiceId?: true;
   method?: true;
   amountRupees?: true;
   paidAt?: true;
-  reference?: true;
+  externalReference?: true;
   idempotencyKey?: true;
   _all?: true;
 };
@@ -203,11 +209,12 @@ export type InvoicePaymentGroupByArgs<
 
 export type InvoicePaymentGroupByOutputType = {
   id: string;
+  reference: string;
   invoiceId: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt: Date;
-  reference: string | null;
+  externalReference: string | null;
   idempotencyKey: string | null;
   _count: InvoicePaymentCountAggregateOutputType | null;
   _avg: InvoicePaymentAvgAggregateOutputType | null;
@@ -235,12 +242,14 @@ export type InvoicePaymentWhereInput = {
   OR?: Prisma.InvoicePaymentWhereInput[];
   NOT?: Prisma.InvoicePaymentWhereInput | Prisma.InvoicePaymentWhereInput[];
   id?: Prisma.UuidFilter<"InvoicePayment"> | string;
+  reference?: Prisma.StringFilter<"InvoicePayment"> | string;
   invoiceId?: Prisma.UuidFilter<"InvoicePayment"> | string;
   method?:
     Prisma.EnumPaymentMethodFilter<"InvoicePayment"> | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFilter<"InvoicePayment"> | number;
   paidAt?: Prisma.DateTimeFilter<"InvoicePayment"> | Date | string;
-  reference?: Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
+  externalReference?:
+    Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
   idempotencyKey?:
     Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
   invoice?: Prisma.XOR<
@@ -251,11 +260,12 @@ export type InvoicePaymentWhereInput = {
 
 export type InvoicePaymentOrderByWithRelationInput = {
   id?: Prisma.SortOrder;
+  reference?: Prisma.SortOrder;
   invoiceId?: Prisma.SortOrder;
   method?: Prisma.SortOrder;
   amountRupees?: Prisma.SortOrder;
   paidAt?: Prisma.SortOrder;
-  reference?: Prisma.SortOrderInput | Prisma.SortOrder;
+  externalReference?: Prisma.SortOrderInput | Prisma.SortOrder;
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder;
   invoice?: Prisma.InvoiceOrderByWithRelationInput;
 };
@@ -263,6 +273,7 @@ export type InvoicePaymentOrderByWithRelationInput = {
 export type InvoicePaymentWhereUniqueInput = Prisma.AtLeast<
   {
     id?: string;
+    reference?: string;
     invoiceId_idempotencyKey?: Prisma.InvoicePaymentInvoiceIdIdempotencyKeyCompoundUniqueInput;
     AND?: Prisma.InvoicePaymentWhereInput | Prisma.InvoicePaymentWhereInput[];
     OR?: Prisma.InvoicePaymentWhereInput[];
@@ -272,7 +283,8 @@ export type InvoicePaymentWhereUniqueInput = Prisma.AtLeast<
       Prisma.EnumPaymentMethodFilter<"InvoicePayment"> | $Enums.PaymentMethod;
     amountRupees?: Prisma.IntFilter<"InvoicePayment"> | number;
     paidAt?: Prisma.DateTimeFilter<"InvoicePayment"> | Date | string;
-    reference?: Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
+    externalReference?:
+      Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
     idempotencyKey?:
       Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
     invoice?: Prisma.XOR<
@@ -280,16 +292,17 @@ export type InvoicePaymentWhereUniqueInput = Prisma.AtLeast<
       Prisma.InvoiceWhereInput
     >;
   },
-  "id" | "invoiceId_idempotencyKey"
+  "id" | "reference" | "invoiceId_idempotencyKey"
 >;
 
 export type InvoicePaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder;
+  reference?: Prisma.SortOrder;
   invoiceId?: Prisma.SortOrder;
   method?: Prisma.SortOrder;
   amountRupees?: Prisma.SortOrder;
   paidAt?: Prisma.SortOrder;
-  reference?: Prisma.SortOrderInput | Prisma.SortOrder;
+  externalReference?: Prisma.SortOrderInput | Prisma.SortOrder;
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder;
   _count?: Prisma.InvoicePaymentCountOrderByAggregateInput;
   _avg?: Prisma.InvoicePaymentAvgOrderByAggregateInput;
@@ -307,6 +320,7 @@ export type InvoicePaymentScalarWhereWithAggregatesInput = {
     | Prisma.InvoicePaymentScalarWhereWithAggregatesInput
     | Prisma.InvoicePaymentScalarWhereWithAggregatesInput[];
   id?: Prisma.UuidWithAggregatesFilter<"InvoicePayment"> | string;
+  reference?: Prisma.StringWithAggregatesFilter<"InvoicePayment"> | string;
   invoiceId?: Prisma.UuidWithAggregatesFilter<"InvoicePayment"> | string;
   method?:
     | Prisma.EnumPaymentMethodWithAggregatesFilter<"InvoicePayment">
@@ -314,7 +328,7 @@ export type InvoicePaymentScalarWhereWithAggregatesInput = {
   amountRupees?: Prisma.IntWithAggregatesFilter<"InvoicePayment"> | number;
   paidAt?:
     Prisma.DateTimeWithAggregatesFilter<"InvoicePayment"> | Date | string;
-  reference?:
+  externalReference?:
     Prisma.StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null;
   idempotencyKey?:
     Prisma.StringNullableWithAggregatesFilter<"InvoicePayment"> | string | null;
@@ -322,31 +336,35 @@ export type InvoicePaymentScalarWhereWithAggregatesInput = {
 
 export type InvoicePaymentCreateInput = {
   id?: string;
+  reference: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
   invoice: Prisma.InvoiceCreateNestedOneWithoutPaymentsInput;
 };
 
 export type InvoicePaymentUncheckedCreateInput = {
   id?: string;
+  reference: string;
   invoiceId: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
 };
 
 export type InvoicePaymentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   invoice?: Prisma.InvoiceUpdateOneRequiredWithoutPaymentsNestedInput;
@@ -354,45 +372,52 @@ export type InvoicePaymentUpdateInput = {
 
 export type InvoicePaymentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   invoiceId?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 
 export type InvoicePaymentCreateManyInput = {
   id?: string;
+  reference: string;
   invoiceId: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
 };
 
 export type InvoicePaymentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 
 export type InvoicePaymentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   invoiceId?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
@@ -414,11 +439,12 @@ export type InvoicePaymentInvoiceIdIdempotencyKeyCompoundUniqueInput = {
 
 export type InvoicePaymentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder;
+  reference?: Prisma.SortOrder;
   invoiceId?: Prisma.SortOrder;
   method?: Prisma.SortOrder;
   amountRupees?: Prisma.SortOrder;
   paidAt?: Prisma.SortOrder;
-  reference?: Prisma.SortOrder;
+  externalReference?: Prisma.SortOrder;
   idempotencyKey?: Prisma.SortOrder;
 };
 
@@ -428,21 +454,23 @@ export type InvoicePaymentAvgOrderByAggregateInput = {
 
 export type InvoicePaymentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder;
+  reference?: Prisma.SortOrder;
   invoiceId?: Prisma.SortOrder;
   method?: Prisma.SortOrder;
   amountRupees?: Prisma.SortOrder;
   paidAt?: Prisma.SortOrder;
-  reference?: Prisma.SortOrder;
+  externalReference?: Prisma.SortOrder;
   idempotencyKey?: Prisma.SortOrder;
 };
 
 export type InvoicePaymentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder;
+  reference?: Prisma.SortOrder;
   invoiceId?: Prisma.SortOrder;
   method?: Prisma.SortOrder;
   amountRupees?: Prisma.SortOrder;
   paidAt?: Prisma.SortOrder;
-  reference?: Prisma.SortOrder;
+  externalReference?: Prisma.SortOrder;
   idempotencyKey?: Prisma.SortOrder;
 };
 
@@ -566,19 +594,21 @@ export type EnumPaymentMethodFieldUpdateOperationsInput = {
 
 export type InvoicePaymentCreateWithoutInvoiceInput = {
   id?: string;
+  reference: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
 };
 
 export type InvoicePaymentUncheckedCreateWithoutInvoiceInput = {
   id?: string;
+  reference: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
 };
 
@@ -634,54 +664,63 @@ export type InvoicePaymentScalarWhereInput = {
     | Prisma.InvoicePaymentScalarWhereInput
     | Prisma.InvoicePaymentScalarWhereInput[];
   id?: Prisma.UuidFilter<"InvoicePayment"> | string;
+  reference?: Prisma.StringFilter<"InvoicePayment"> | string;
   invoiceId?: Prisma.UuidFilter<"InvoicePayment"> | string;
   method?:
     Prisma.EnumPaymentMethodFilter<"InvoicePayment"> | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFilter<"InvoicePayment"> | number;
   paidAt?: Prisma.DateTimeFilter<"InvoicePayment"> | Date | string;
-  reference?: Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
+  externalReference?:
+    Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
   idempotencyKey?:
     Prisma.StringNullableFilter<"InvoicePayment"> | string | null;
 };
 
 export type InvoicePaymentCreateManyInvoiceInput = {
   id?: string;
+  reference: string;
   method: $Enums.PaymentMethod;
   amountRupees: number;
   paidAt?: Date | string;
-  reference?: string | null;
+  externalReference?: string | null;
   idempotencyKey?: string | null;
 };
 
 export type InvoicePaymentUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 
 export type InvoicePaymentUncheckedUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
 
 export type InvoicePaymentUncheckedUpdateManyWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
+  reference?: Prisma.StringFieldUpdateOperationsInput | string;
   method?:
     Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
   amountRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
-  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  externalReference?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   idempotencyKey?:
     Prisma.NullableStringFieldUpdateOperationsInput | string | null;
 };
@@ -692,11 +731,12 @@ export type InvoicePaymentSelect<
 > = runtime.Types.Extensions.GetSelect<
   {
     id?: boolean;
+    reference?: boolean;
     invoiceId?: boolean;
     method?: boolean;
     amountRupees?: boolean;
     paidAt?: boolean;
-    reference?: boolean;
+    externalReference?: boolean;
     idempotencyKey?: boolean;
     invoice?: boolean | Prisma.InvoiceDefaultArgs<ExtArgs>;
   },
@@ -709,11 +749,12 @@ export type InvoicePaymentSelectCreateManyAndReturn<
 > = runtime.Types.Extensions.GetSelect<
   {
     id?: boolean;
+    reference?: boolean;
     invoiceId?: boolean;
     method?: boolean;
     amountRupees?: boolean;
     paidAt?: boolean;
-    reference?: boolean;
+    externalReference?: boolean;
     idempotencyKey?: boolean;
     invoice?: boolean | Prisma.InvoiceDefaultArgs<ExtArgs>;
   },
@@ -726,11 +767,12 @@ export type InvoicePaymentSelectUpdateManyAndReturn<
 > = runtime.Types.Extensions.GetSelect<
   {
     id?: boolean;
+    reference?: boolean;
     invoiceId?: boolean;
     method?: boolean;
     amountRupees?: boolean;
     paidAt?: boolean;
-    reference?: boolean;
+    externalReference?: boolean;
     idempotencyKey?: boolean;
     invoice?: boolean | Prisma.InvoiceDefaultArgs<ExtArgs>;
   },
@@ -739,11 +781,12 @@ export type InvoicePaymentSelectUpdateManyAndReturn<
 
 export type InvoicePaymentSelectScalar = {
   id?: boolean;
+  reference?: boolean;
   invoiceId?: boolean;
   method?: boolean;
   amountRupees?: boolean;
   paidAt?: boolean;
-  reference?: boolean;
+  externalReference?: boolean;
   idempotencyKey?: boolean;
 };
 
@@ -752,11 +795,12 @@ export type InvoicePaymentOmit<
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetOmit<
   | "id"
+  | "reference"
   | "invoiceId"
   | "method"
   | "amountRupees"
   | "paidAt"
-  | "reference"
+  | "externalReference"
   | "idempotencyKey",
   ExtArgs["result"]["invoicePayment"]
 >;
@@ -790,11 +834,12 @@ export type $InvoicePaymentPayload<
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
       id: string;
+      reference: string;
       invoiceId: string;
       method: $Enums.PaymentMethod;
       amountRupees: number;
       paidAt: Date;
-      reference: string | null;
+      externalReference: string | null;
       idempotencyKey: string | null;
     },
     ExtArgs["result"]["invoicePayment"]
@@ -1409,11 +1454,12 @@ export interface Prisma__InvoicePaymentClient<
  */
 export interface InvoicePaymentFieldRefs {
   readonly id: Prisma.FieldRef<"InvoicePayment", "String">;
+  readonly reference: Prisma.FieldRef<"InvoicePayment", "String">;
   readonly invoiceId: Prisma.FieldRef<"InvoicePayment", "String">;
   readonly method: Prisma.FieldRef<"InvoicePayment", "PaymentMethod">;
   readonly amountRupees: Prisma.FieldRef<"InvoicePayment", "Int">;
   readonly paidAt: Prisma.FieldRef<"InvoicePayment", "DateTime">;
-  readonly reference: Prisma.FieldRef<"InvoicePayment", "String">;
+  readonly externalReference: Prisma.FieldRef<"InvoicePayment", "String">;
   readonly idempotencyKey: Prisma.FieldRef<"InvoicePayment", "String">;
 }
 

@@ -43,6 +43,7 @@ export type InvoiceSumAggregateOutputType = {
 export type InvoiceMinAggregateOutputType = {
   id: string | null;
   reference: string | null;
+  intakeRequestId: string | null;
   reservationId: string | null;
   billTo: $Enums.ResponsibleParty | null;
   status: $Enums.InvoiceStatus | null;
@@ -62,6 +63,7 @@ export type InvoiceMinAggregateOutputType = {
 export type InvoiceMaxAggregateOutputType = {
   id: string | null;
   reference: string | null;
+  intakeRequestId: string | null;
   reservationId: string | null;
   billTo: $Enums.ResponsibleParty | null;
   status: $Enums.InvoiceStatus | null;
@@ -81,6 +83,7 @@ export type InvoiceMaxAggregateOutputType = {
 export type InvoiceCountAggregateOutputType = {
   id: number;
   reference: number;
+  intakeRequestId: number;
   reservationId: number;
   billTo: number;
   status: number;
@@ -118,6 +121,7 @@ export type InvoiceSumAggregateInputType = {
 export type InvoiceMinAggregateInputType = {
   id?: true;
   reference?: true;
+  intakeRequestId?: true;
   reservationId?: true;
   billTo?: true;
   status?: true;
@@ -137,6 +141,7 @@ export type InvoiceMinAggregateInputType = {
 export type InvoiceMaxAggregateInputType = {
   id?: true;
   reference?: true;
+  intakeRequestId?: true;
   reservationId?: true;
   billTo?: true;
   status?: true;
@@ -156,6 +161,7 @@ export type InvoiceMaxAggregateInputType = {
 export type InvoiceCountAggregateInputType = {
   id?: true;
   reference?: true;
+  intakeRequestId?: true;
   reservationId?: true;
   billTo?: true;
   status?: true;
@@ -272,6 +278,7 @@ export type InvoiceGroupByArgs<
 export type InvoiceGroupByOutputType = {
   id: string;
   reference: string;
+  intakeRequestId: string | null;
   reservationId: string;
   billTo: $Enums.ResponsibleParty;
   status: $Enums.InvoiceStatus;
@@ -315,6 +322,7 @@ export type InvoiceWhereInput = {
   NOT?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[];
   id?: Prisma.UuidFilter<"Invoice"> | string;
   reference?: Prisma.StringFilter<"Invoice"> | string;
+  intakeRequestId?: Prisma.UuidNullableFilter<"Invoice"> | string | null;
   reservationId?: Prisma.UuidFilter<"Invoice"> | string;
   billTo?:
     Prisma.EnumResponsiblePartyFilter<"Invoice"> | $Enums.ResponsibleParty;
@@ -344,6 +352,7 @@ export type InvoiceWhereInput = {
 export type InvoiceOrderByWithRelationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
   billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
@@ -370,6 +379,7 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<
   {
     id?: string;
     reference?: string;
+    intakeRequestId?: string;
     AND?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[];
     OR?: Prisma.InvoiceWhereInput[];
     NOT?: Prisma.InvoiceWhereInput | Prisma.InvoiceWhereInput[];
@@ -398,12 +408,13 @@ export type InvoiceWhereUniqueInput = Prisma.AtLeast<
     lineItems?: Prisma.InvoiceLineItemListRelationFilter;
     payments?: Prisma.InvoicePaymentListRelationFilter;
   },
-  "id" | "reference"
+  "id" | "reference" | "intakeRequestId"
 >;
 
 export type InvoiceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
   billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
@@ -438,6 +449,8 @@ export type InvoiceScalarWhereWithAggregatesInput = {
     | Prisma.InvoiceScalarWhereWithAggregatesInput[];
   id?: Prisma.UuidWithAggregatesFilter<"Invoice"> | string;
   reference?: Prisma.StringWithAggregatesFilter<"Invoice"> | string;
+  intakeRequestId?:
+    Prisma.UuidNullableWithAggregatesFilter<"Invoice"> | string | null;
   reservationId?: Prisma.UuidWithAggregatesFilter<"Invoice"> | string;
   billTo?:
     | Prisma.EnumResponsiblePartyWithAggregatesFilter<"Invoice">
@@ -473,6 +486,7 @@ export type InvoiceScalarWhereWithAggregatesInput = {
 export type InvoiceCreateInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -497,6 +511,7 @@ export type InvoiceCreateInput = {
 export type InvoiceUncheckedCreateInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   reservationId: string;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
@@ -521,6 +536,8 @@ export type InvoiceUncheckedCreateInput = {
 export type InvoiceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -550,6 +567,8 @@ export type InvoiceUpdateInput = {
 export type InvoiceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
@@ -579,6 +598,7 @@ export type InvoiceUncheckedUpdateInput = {
 export type InvoiceCreateManyInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   reservationId: string;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
@@ -601,6 +621,8 @@ export type InvoiceCreateManyInput = {
 export type InvoiceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -627,6 +649,8 @@ export type InvoiceUpdateManyMutationInput = {
 export type InvoiceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
@@ -664,6 +688,7 @@ export type InvoiceOrderByRelationAggregateInput = {
 export type InvoiceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
   billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
@@ -693,6 +718,7 @@ export type InvoiceAvgOrderByAggregateInput = {
 export type InvoiceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
   billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
@@ -712,6 +738,7 @@ export type InvoiceMaxOrderByAggregateInput = {
 export type InvoiceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrder;
   reservationId?: Prisma.SortOrder;
   billTo?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
@@ -893,6 +920,7 @@ export type InvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
 export type InvoiceCreateWithoutReservationInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -916,6 +944,7 @@ export type InvoiceCreateWithoutReservationInput = {
 export type InvoiceUncheckedCreateWithoutReservationInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -985,6 +1014,7 @@ export type InvoiceScalarWhereInput = {
   NOT?: Prisma.InvoiceScalarWhereInput | Prisma.InvoiceScalarWhereInput[];
   id?: Prisma.UuidFilter<"Invoice"> | string;
   reference?: Prisma.StringFilter<"Invoice"> | string;
+  intakeRequestId?: Prisma.UuidNullableFilter<"Invoice"> | string | null;
   reservationId?: Prisma.UuidFilter<"Invoice"> | string;
   billTo?:
     Prisma.EnumResponsiblePartyFilter<"Invoice"> | $Enums.ResponsibleParty;
@@ -1008,6 +1038,7 @@ export type InvoiceScalarWhereInput = {
 export type InvoiceCreateWithoutLineItemsInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -1031,6 +1062,7 @@ export type InvoiceCreateWithoutLineItemsInput = {
 export type InvoiceUncheckedCreateWithoutLineItemsInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   reservationId: string;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
@@ -1082,6 +1114,8 @@ export type InvoiceUpdateToOneWithWhereWithoutLineItemsInput = {
 export type InvoiceUpdateWithoutLineItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -1110,6 +1144,8 @@ export type InvoiceUpdateWithoutLineItemsInput = {
 export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
@@ -1138,6 +1174,7 @@ export type InvoiceUncheckedUpdateWithoutLineItemsInput = {
 export type InvoiceCreateWithoutPaymentsInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -1161,6 +1198,7 @@ export type InvoiceCreateWithoutPaymentsInput = {
 export type InvoiceUncheckedCreateWithoutPaymentsInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   reservationId: string;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
@@ -1212,6 +1250,8 @@ export type InvoiceUpdateToOneWithWhereWithoutPaymentsInput = {
 export type InvoiceUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -1240,6 +1280,8 @@ export type InvoiceUpdateWithoutPaymentsInput = {
 export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
@@ -1268,6 +1310,7 @@ export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
 export type InvoiceCreateManyReservationInput = {
   id?: string;
   reference: string;
+  intakeRequestId?: string | null;
   billTo?: $Enums.ResponsibleParty;
   status?: $Enums.InvoiceStatus;
   issuedAt?: Date | string;
@@ -1289,6 +1332,8 @@ export type InvoiceCreateManyReservationInput = {
 export type InvoiceUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -1317,6 +1362,8 @@ export type InvoiceUpdateWithoutReservationInput = {
 export type InvoiceUncheckedUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -1345,6 +1392,8 @@ export type InvoiceUncheckedUpdateWithoutReservationInput = {
 export type InvoiceUncheckedUpdateManyWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   billTo?:
     | Prisma.EnumResponsiblePartyFieldUpdateOperationsInput
     | $Enums.ResponsibleParty;
@@ -1425,6 +1474,7 @@ export type InvoiceSelect<
   {
     id?: boolean;
     reference?: boolean;
+    intakeRequestId?: boolean;
     reservationId?: boolean;
     billTo?: boolean;
     status?: boolean;
@@ -1457,6 +1507,7 @@ export type InvoiceSelectCreateManyAndReturn<
   {
     id?: boolean;
     reference?: boolean;
+    intakeRequestId?: boolean;
     reservationId?: boolean;
     billTo?: boolean;
     status?: boolean;
@@ -1486,6 +1537,7 @@ export type InvoiceSelectUpdateManyAndReturn<
   {
     id?: boolean;
     reference?: boolean;
+    intakeRequestId?: boolean;
     reservationId?: boolean;
     billTo?: boolean;
     status?: boolean;
@@ -1511,6 +1563,7 @@ export type InvoiceSelectUpdateManyAndReturn<
 export type InvoiceSelectScalar = {
   id?: boolean;
   reference?: boolean;
+  intakeRequestId?: boolean;
   reservationId?: boolean;
   billTo?: boolean;
   status?: boolean;
@@ -1536,6 +1589,7 @@ export type InvoiceOmit<
 > = runtime.Types.Extensions.GetOmit<
   | "id"
   | "reference"
+  | "intakeRequestId"
   | "reservationId"
   | "billTo"
   | "status"
@@ -1591,6 +1645,7 @@ export type $InvoicePayload<
     {
       id: string;
       reference: string;
+      intakeRequestId: string | null;
       reservationId: string;
       billTo: $Enums.ResponsibleParty;
       status: $Enums.InvoiceStatus;
@@ -2232,6 +2287,7 @@ export interface Prisma__InvoiceClient<
 export interface InvoiceFieldRefs {
   readonly id: Prisma.FieldRef<"Invoice", "String">;
   readonly reference: Prisma.FieldRef<"Invoice", "String">;
+  readonly intakeRequestId: Prisma.FieldRef<"Invoice", "String">;
   readonly reservationId: Prisma.FieldRef<"Invoice", "String">;
   readonly billTo: Prisma.FieldRef<"Invoice", "ResponsibleParty">;
   readonly status: Prisma.FieldRef<"Invoice", "InvoiceStatus">;

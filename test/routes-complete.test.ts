@@ -30,6 +30,9 @@ const db = vi.hoisted(() => {
     invoicePayment: model(),
     intakeDraft: model(),
     customerInquiry: model(),
+    financeAccount: model(),
+    financeMonth: model(),
+    financeTransaction: model(),
   };
 });
 vi.mock("../src/lib/prisma.js", () => ({
@@ -79,7 +82,6 @@ const billedRental = {
   referredBy: "booked-from-web",
 };
 const invoiceBody = {
-  reference: "INV-1",
   reservationId: id,
   subtotalRupees: 1000,
   lineItems: [{ description: "Rental", quantity: 1, unitAmountRupees: 1000 }],
@@ -98,6 +100,9 @@ beforeEach(() => {
     "invoicePayment",
     "intakeDraft",
     "customerInquiry",
+    "financeAccount",
+    "financeMonth",
+    "financeTransaction",
   ] as const) {
     db[name].findMany.mockResolvedValue([]);
     db[name].count.mockResolvedValue(0);
@@ -120,13 +125,351 @@ beforeEach(() => {
   }
   db.reservation.findUnique.mockResolvedValue(booking);
   db.vehicle.findUnique.mockResolvedValue({ active: true });
-  db.invoice.findUnique.mockResolvedValue({
-    id,
-    status: "PENDING",
-    dueAt: null,
-    totalRupees: 1000,
-    payments: [],
+  db.invoice.findUnique.mockImplementation(async ({ where }) => {
+    if (where.intakeRequestId) return null;
+    return {
+      id,
+      status: "PENDING",
+      dueAt: null,
+      totalRupees: 1000,
+      payments: [],
+      reservation: { pickupAt: booking.pickupAt },
+    };
   });
+});
+
+const financeTransaction = {
+  id,
+  reference: "PAY-11122026-11122026-01",
+  date: new Date("2026-12-02T00:00:00.000Z"),
+  type: "CREDIT" as const,
+  category: "Rent",
+  description: "Customer rent",
+  amountPaisa: 250000,
+  monthId: id,
+  month: { id, month: "2026-12", isClosed: false },
+};
+const financeMonth = {
+  id,
+  month: "2026-12",
+  openingBalancePaisa: 500000,
+  closingBalancePaisa: null,
+  isClosed: false,
+  transactions: [financeTransaction],
+};
+const financeAccount = {
+  holderName: "Staff",
+  bankName: "IOB",
+  accountLabel: "Primary",
+  minimumBalancePaisa: 51000,
+  months: [financeMonth],
+};
+
+function seedFinance(months = [financeMonth]) {
+  db.financeAccount.findUnique.mockResolvedValue({
+    ...financeAccount,
+    months,
+  });
+  db.financeMonth.findUnique.mockResolvedValue(financeMonth);
+  db.financeMonth.findFirst.mockResolvedValue(financeMonth);
+  db.financeMonth.create.mockImplementation(async ({ data }) => ({
+    ...financeMonth,
+    ...data,
+  }));
+  db.financeMonth.update.mockImplementation(async ({ data }) => ({
+    ...financeMonth,
+    ...data,
+  }));
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  db.financeTransaction.create.mockImplementation(async ({ data }) => ({
+    ...financeTransaction,
+    ...data,
+  }));
+  db.financeTransaction.update.mockImplementation(async ({ data }) => ({
+    ...financeTransaction,
+    ...data,
+  }));
+}
+
+it("reads initialized finance ledgers, closed months and validation errors", async () => {
+  seedFinance();
+  const active = await request(app).get("/api/v1/finance");
+  expect(active.status).toBe(200);
+  expect(active.body.data).toMatchObject({
+    selectedMonth: "2026-12",
+    activeMonth: "2026-12",
+    currentBalanceRupees: 7500,
+    availableBalanceRupees: 6990,
+    summary: {
+      totalCreditRupees: 2500,
+      totalDebitRupees: 0,
+      closingBalanceRupees: 7500,
+    },
+  });
+  expect(active.body.data.transactions[0]).toMatchObject({
+    date: "2026-12-02",
+    type: "Credit",
+    usage: "Customer rent",
+  });
+  expect((await request(app).get("/api/v1/finance?month=broken")).status).toBe(
+    400,
+  );
+
+  const closed = {
+    ...financeMonth,
+    id: key,
+    month: "2026-11",
+    isClosed: true,
+    closingBalancePaisa: 450000,
+    transactions: [],
+  };
+  seedFinance([closed, financeMonth]);
+  const history = await request(app).get("/api/v1/finance?month=2026-11");
+  expect(history.body.data).toMatchObject({
+    currentBalanceRupees: 7500,
+    lastMonthClosingBalanceRupees: 5000,
+    summary: { closingBalanceRupees: 4500 },
+    canCompleteMonth: false,
+  });
+
+  seedFinance([]);
+  expect((await request(app).get("/api/v1/finance")).status).toBe(404);
+  seedFinance([
+    financeMonth,
+    { ...financeMonth, id: key, month: "2027-01", transactions: [] },
+  ]);
+  expect((await request(app).get("/api/v1/finance?month=2026-10")).status).toBe(
+    404,
+  );
+  expect((await request(app).get("/api/v1/finance?month=2027-01")).status).toBe(
+    409,
+  );
+  seedFinance([
+    { ...financeMonth, isClosed: true, closingBalancePaisa: 750000 },
+  ]);
+  const noActive = await request(app).get("/api/v1/finance");
+  expect(noActive.body.data).toMatchObject({
+    activeMonth: null,
+    currentBalanceRupees: 7500,
+  });
+  seedFinance([
+    {
+      ...financeMonth,
+      isClosed: true,
+      closingBalancePaisa: null,
+      transactions: [],
+    },
+  ]);
+  db.financeAccount.findUnique.mockImplementation(async () => ({
+    ...financeAccount,
+    minimumBalancePaisa: 600000,
+    months: [
+      {
+        ...financeMonth,
+        isClosed: true,
+        closingBalancePaisa: null,
+        transactions: [],
+      },
+    ],
+  }));
+  const derivedClosed = await request(app).get("/api/v1/finance");
+  expect(derivedClosed.body.data).toMatchObject({
+    currentBalanceRupees: 5000,
+    availableBalanceRupees: 0,
+  });
+});
+
+it("creates finance transactions idempotently and rejects invalid or inactive writes", async () => {
+  seedFinance();
+  const payload = {
+    requestId: "33333333-3333-4333-8333-333333333333",
+    month: "2026-12",
+    date: "2026-12-15",
+    type: "Debit",
+    category: "Fuel",
+    description: "Fuel purchase",
+    amountRupees: 125.5,
+  };
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/transactions")
+        .send({ ...payload, date: "2026-02-30" })
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/transactions")
+        .send({ ...payload, date: "2026-11-15" })
+    ).status,
+  ).toBe(422);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/transactions")
+        .send({ ...payload, amountRupees: 0.001 })
+    ).status,
+  ).toBe(400);
+
+  const created = await request(app)
+    .post("/api/v1/finance/transactions")
+    .send(payload);
+  expect(created.status).toBe(201);
+  expect(created.body.data).toMatchObject({
+    type: "Debit",
+    category: "Fuel",
+    usage: "Fuel purchase",
+    amountRupees: 125.5,
+  });
+  expect(db.financeTransaction.create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ type: "DEBIT", amountPaisa: 12550 }),
+    }),
+  );
+
+  db.financeTransaction.findUnique.mockResolvedValue(financeTransaction);
+  const repeated = await request(app)
+    .post("/api/v1/finance/transactions")
+    .send(payload);
+  expect(repeated.status).toBe(201);
+  expect(repeated.body.data.id).toBe(id);
+
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  const credit = await request(app)
+    .post("/api/v1/finance/transactions")
+    .send({
+      ...payload,
+      requestId: "44444444-4444-4444-8444-444444444444",
+      type: "Credit",
+    });
+  expect(credit.status).toBe(201);
+  expect(db.financeTransaction.create).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ type: "CREDIT" }),
+    }),
+  );
+
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  db.financeMonth.findUnique.mockResolvedValue(null);
+  expect(
+    (await request(app).post("/api/v1/finance/transactions").send(payload))
+      .status,
+  ).toBe(409);
+  db.financeMonth.findUnique.mockResolvedValue({
+    ...financeMonth,
+    isClosed: true,
+  });
+  db.financeMonth.findFirst.mockResolvedValue(financeMonth);
+  expect(
+    (await request(app).post("/api/v1/finance/transactions").send(payload))
+      .status,
+  ).toBe(409);
+  db.financeMonth.findUnique.mockResolvedValue(financeMonth);
+  db.$queryRaw.mockResolvedValue([]);
+  expect(
+    (await request(app).post("/api/v1/finance/transactions").send(payload))
+      .status,
+  ).toBe(500);
+});
+
+it("updates only transactions in the active month and completes the month", async () => {
+  seedFinance();
+  const endpoint = `/api/v1/finance/transactions/${id}`;
+  expect(
+    (
+      await request(app)
+        .patch("/api/v1/finance/transactions/nope")
+        .send({ category: "X" })
+    ).status,
+  ).toBe(400);
+  expect((await request(app).patch(endpoint).send({})).status).toBe(400);
+
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  expect(
+    (await request(app).patch(endpoint).send({ description: "Changed" }))
+      .status,
+  ).toBe(404);
+  db.financeTransaction.findUnique.mockResolvedValue({
+    ...financeTransaction,
+    month: { ...financeMonth, isClosed: true },
+  });
+  expect(
+    (await request(app).patch(endpoint).send({ description: "Changed" }))
+      .status,
+  ).toBe(409);
+  db.financeTransaction.findUnique.mockResolvedValue(financeTransaction);
+  expect(
+    (await request(app).patch(endpoint).send({ date: "2026-11-15" })).status,
+  ).toBe(422);
+  const updated = await request(app).patch(endpoint).send({
+    type: "Debit",
+    category: "Fuel",
+    description: "  Fuel  ",
+    amountRupees: 10,
+  });
+  expect(updated.status).toBe(200);
+  expect(updated.body.data).toMatchObject({
+    type: "Debit",
+    usage: "Fuel",
+    amountRupees: 10,
+  });
+  const editedCredit = await request(app)
+    .patch(endpoint)
+    .send({ date: "2026-12-20", type: "Credit" });
+  expect(editedCredit.status).toBe(200);
+  expect(db.financeTransaction.update).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        date: new Date("2026-12-20T00:00:00.000Z"),
+        type: "CREDIT",
+      }),
+    }),
+  );
+
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/months/invalid/complete")
+        .send({})
+    ).status,
+  ).toBe(400);
+  db.financeMonth.findFirst.mockResolvedValue(null);
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/months/2026-12/complete")
+        .send({})
+    ).status,
+  ).toBe(409);
+  db.financeMonth.findFirst.mockResolvedValue({
+    ...financeMonth,
+    isClosed: true,
+  });
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/finance/months/2026-12/complete")
+        .send({})
+    ).status,
+  ).toBe(409);
+  db.financeMonth.findFirst.mockResolvedValue(financeMonth);
+  const completed = await request(app)
+    .post("/api/v1/finance/months/2026-12/complete")
+    .send({});
+  expect(completed.status).toBe(200);
+  expect(completed.body.data).toEqual({
+    completedMonth: "2026-12",
+    nextMonth: "2027-01",
+  });
+  expect(db.financeMonth.update).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        isClosed: true,
+        closingBalancePaisa: 750000,
+      }),
+    }),
+  );
 });
 it.each(["customers", "vehicles", "reservations", "invoices", "drafts"])(
   "lists %s with pagination",
@@ -333,6 +676,41 @@ it("returns session identity and protected content", async () => {
       billingHistory: { header: { title: expect.anything() } },
     },
   });
+  expect(admin.body.data.content.navigationItems).toContainEqual(
+    expect.objectContaining({ id: "finance", path: "/admin/finance" }),
+  );
+  expect(admin.body.data.content.pages).toMatchObject({
+    dashboard: {
+      description: expect.any(String),
+      headerStatus: "Operations Overview",
+      headerIcon: "space_dashboard",
+    },
+    settings: {
+      description: expect.any(String),
+      headerStatus: "System Settings",
+      headerIcon: "tune",
+    },
+  });
+  expect(admin.body.data.content.screens).toMatchObject({
+    billing: { displayText: { page: { headerStatus: "BILLING INTAKE" } } },
+    reservationHistory: {
+      header: { title: "Reservations", description: expect.any(String) },
+    },
+    billingHistory: { header: { description: expect.any(String) } },
+    finance: {
+      header: {
+        title: "Finance",
+        description: expect.any(String),
+        primaryActionLabel: "Register Payment",
+      },
+      paymentModal: {
+        categories: {
+          Credit: expect.arrayContaining(["Customer", "Interest"]),
+          Debit: expect.arrayContaining(["Petrol", "Services"]),
+        },
+      },
+    },
+  });
   expect((await request(app).get("/missing")).status).toBe(404);
 });
 it.each([null, 200])(
@@ -445,8 +823,8 @@ it("creates reservation intake with customer, vehicle and attribution in one tra
     });
   expect(response.status).toBe(201);
   expect(response.body.data).toMatchObject({
-    displayReference: expect.stringMatching(/^\d{8}_01012027$/),
-    reference: expect.stringMatching(/^\d{8}_01012027_01$/),
+    displayReference: expect.stringMatching(/^RES-\d{8}-01012027-01$/),
+    reference: expect.stringMatching(/^RES-\d{8}-01012027-01$/),
     customerSnapshot: { fullName: "Person", phoneNumber: "9876543210" },
     vehicleName: "Renault Triber RXT (2026)",
     vehicleRegistrationNumber: "TN 34 MC 7845",
@@ -474,7 +852,7 @@ it("creates reservation intake with customer, vehicle and attribution in one tra
         paymentCollection: "AT_PICKUP",
         takenBy: "OWNER",
         intakeRequestId: "22222222-2222-4222-8222-222222222222",
-        reference: expect.stringMatching(/^\d{8}_01012027_01$/),
+        reference: expect.stringMatching(/^RES-\d{8}-01012027-01$/),
         totalAmountRupees: 1000,
       }),
     }),
@@ -677,7 +1055,7 @@ it.each([undefined, "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"])(
     const response = await request(app)
       .post("/api/v1/invoices/intake")
       .send({
-        reference: "INV-2",
+        requestId: "33333333-3333-4333-8333-333333333333",
         reservationId: id,
         dueAt,
         intake: { ...billedRental, paymentMethod: undefined },
@@ -688,6 +1066,27 @@ it.each([undefined, "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"])(
     );
   },
 );
+it("returns an existing invoice intake on retry and handles invoice reference allocation failure", async () => {
+  const intake = {
+    requestId: "55555555-5555-4555-8555-555555555555",
+    reservationId: id,
+    intake: { ...billedRental, paymentMethod: undefined },
+  };
+  db.$queryRaw.mockResolvedValueOnce([]);
+  expect(
+    (await request(app).post("/api/v1/invoices/intake").send(intake)).status,
+  ).toBe(500);
+
+  db.invoice.findUnique.mockResolvedValue({
+    id,
+    reference: "BILL-11122026-01012027-01",
+    lineItems: [],
+    payments: [],
+  });
+  const retry = await request(app).post("/api/v1/invoices/intake").send(intake);
+  expect(retry.status).toBe(201);
+  expect(retry.body.data.id).toBe(id);
+});
 it.each([null, { status: "CANCELLED" }])(
   "rejects billing against unavailable reservation %j",
   async (value) => {
@@ -697,9 +1096,11 @@ it.each([null, { status: "CANCELLED" }])(
     ).toBe(409);
     expect(
       (
-        await request(app)
-          .post("/api/v1/invoices/intake")
-          .send({ reference: "INV", reservationId: id, intake: billedRental })
+        await request(app).post("/api/v1/invoices/intake").send({
+          requestId: "33333333-3333-4333-8333-333333333333",
+          reservationId: id,
+          intake: billedRental,
+        })
       ).status,
     ).toBe(409);
   },
@@ -747,6 +1148,7 @@ it.each([null, new Date("2099-01-01"), new Date(0)])(
       totalRupees: 1000,
       dueAt,
       payments: [{ amountRupees: 100 }],
+      reservation: { pickupAt: booking.pickupAt },
     });
     for (const amountRupees of [100, 900]) {
       const response = await request(app)
@@ -766,7 +1168,7 @@ it.each([null, new Date("2099-01-01"), new Date(0)])(
 );
 it.each([
   { method: "UPI" },
-  { reference: "new" },
+  { externalReference: "new" },
   { paidAt: "2020-01-02T00:00:00Z" },
   { paidAt: "2020-01-01T00:00:00Z" },
 ])("checks every payment retry attribute %j", async (override) => {
@@ -776,7 +1178,7 @@ it.each([
         idempotencyKey: key,
         amountRupees: 100,
         method: "CASH",
-        reference: "old",
+        externalReference: "old",
         paidAt: new Date("2020-01-01"),
       },
     ],
@@ -784,7 +1186,12 @@ it.each([
   const response = await request(app)
     .post("/api/v1/invoices/" + id + "/payments")
     .set("Idempotency-Key", key)
-    .send({ method: "CASH", amountRupees: 100, reference: "old", ...override });
+    .send({
+      method: "CASH",
+      amountRupees: 100,
+      externalReference: "old",
+      ...override,
+    });
   expect(response.status).toBe(
     override.paidAt === "2020-01-01T00:00:00Z" ? 201 : 409,
   );

@@ -7,6 +7,7 @@ import request from "supertest";
 import type { RequestHandler } from "express";
 const db = vi.hoisted(() => ({
   $transaction: vi.fn(),
+  $queryRaw: vi.fn(),
   reservation: {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
@@ -38,7 +39,6 @@ import { app } from "../src/app.js";
 const id = "11111111-1111-4111-8111-111111111111";
 const key = "33333333-3333-4333-8333-333333333333";
 const reservation = {
-  reference: "RR-1",
   customerId: id,
   vehicleId: "22222222-2222-4222-8222-222222222222",
   pickupAt: "2027-01-01T00:00:00Z",
@@ -61,6 +61,7 @@ beforeEach(() => {
   db.$transaction.mockImplementation(async (work) =>
     typeof work === "function" ? work(db) : Promise.all(work),
   );
+  db.$queryRaw.mockResolvedValue([{ lastNumber: 1 }]);
   db.reservation.findUnique.mockResolvedValue({
     ...reservation,
     id,
@@ -82,12 +83,16 @@ beforeEach(() => {
   db.vehicle.findUnique.mockResolvedValue({ active: true });
   db.reservation.create.mockImplementation(async (args) => args.data);
   db.reservation.update.mockImplementation(async (args) => args.data);
-  db.invoice.findUnique.mockResolvedValue({
-    id,
-    status: "PENDING",
-    totalRupees: 1000,
-    dueAt: new Date(0),
-    payments: [],
+  db.invoice.findUnique.mockImplementation(async ({ where }) => {
+    if (where.intakeRequestId) return null;
+    return {
+      id,
+      status: "PENDING",
+      totalRupees: 1000,
+      dueAt: new Date(0),
+      payments: [],
+      reservation: { pickupAt: new Date(reservation.pickupAt) },
+    };
   });
   db.invoice.update.mockImplementation(async (args) => ({
     id,
@@ -214,7 +219,7 @@ it("returns a repeated payment without inserting again and detects key reuse", a
         idempotencyKey: key,
         amountRupees: 1000,
         method: "CASH",
-        reference: null,
+        externalReference: null,
       },
     ],
   });
@@ -241,7 +246,7 @@ it("creates intake snapshots and calculated payment records", async () => {
   const result = await request(app)
     .post("/api/v1/invoices/intake")
     .send({
-      reference: "INV-1",
+      requestId: "33333333-3333-4333-8333-333333333333",
       reservationId: id,
       intake: {
         createdBy: "4648",

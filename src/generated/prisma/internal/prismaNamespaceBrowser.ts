@@ -59,10 +59,15 @@ export const ModelName = {
   Reservation: "Reservation",
   ReservationSequence: "ReservationSequence",
   Invoice: "Invoice",
+  InvoiceSequence: "InvoiceSequence",
+  PaymentSequence: "PaymentSequence",
   InvoiceLineItem: "InvoiceLineItem",
   InvoicePayment: "InvoicePayment",
   CustomerInquiry: "CustomerInquiry",
   IntakeDraft: "IntakeDraft",
+  FinanceAccount: "FinanceAccount",
+  FinanceMonth: "FinanceMonth",
+  FinanceTransaction: "FinanceTransaction",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -103,6 +108,7 @@ export const VehicleScalarFieldEnum = {
   modelYear: "modelYear",
   registrationNumber: "registrationNumber",
   seatCount: "seatCount",
+  dailyRateRupees: "dailyRateRupees",
   active: "active",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
@@ -163,6 +169,7 @@ export type ReservationSequenceScalarFieldEnum =
 export const InvoiceScalarFieldEnum = {
   id: "id",
   reference: "reference",
+  intakeRequestId: "intakeRequestId",
   reservationId: "reservationId",
   billTo: "billTo",
   status: "status",
@@ -185,6 +192,24 @@ export const InvoiceScalarFieldEnum = {
 export type InvoiceScalarFieldEnum =
   (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum];
 
+export const InvoiceSequenceScalarFieldEnum = {
+  issueDate: "issueDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type InvoiceSequenceScalarFieldEnum =
+  (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum];
+
+export const PaymentSequenceScalarFieldEnum = {
+  paymentDate: "paymentDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type PaymentSequenceScalarFieldEnum =
+  (typeof PaymentSequenceScalarFieldEnum)[keyof typeof PaymentSequenceScalarFieldEnum];
+
 export const InvoiceLineItemScalarFieldEnum = {
   id: "id",
   invoiceId: "invoiceId",
@@ -199,11 +224,12 @@ export type InvoiceLineItemScalarFieldEnum =
 
 export const InvoicePaymentScalarFieldEnum = {
   id: "id",
+  reference: "reference",
   invoiceId: "invoiceId",
   method: "method",
   amountRupees: "amountRupees",
   paidAt: "paidAt",
-  reference: "reference",
+  externalReference: "externalReference",
   idempotencyKey: "idempotencyKey",
 } as const;
 
@@ -235,6 +261,54 @@ export const IntakeDraftScalarFieldEnum = {
 
 export type IntakeDraftScalarFieldEnum =
   (typeof IntakeDraftScalarFieldEnum)[keyof typeof IntakeDraftScalarFieldEnum];
+
+export const FinanceAccountScalarFieldEnum = {
+  id: "id",
+  holderName: "holderName",
+  bankName: "bankName",
+  accountLabel: "accountLabel",
+  minimumBalancePaisa: "minimumBalancePaisa",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceAccountScalarFieldEnum =
+  (typeof FinanceAccountScalarFieldEnum)[keyof typeof FinanceAccountScalarFieldEnum];
+
+export const FinanceMonthScalarFieldEnum = {
+  id: "id",
+  accountId: "accountId",
+  month: "month",
+  openingBalancePaisa: "openingBalancePaisa",
+  closingBalancePaisa: "closingBalancePaisa",
+  isClosed: "isClosed",
+  closedAt: "closedAt",
+  closedBy: "closedBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceMonthScalarFieldEnum =
+  (typeof FinanceMonthScalarFieldEnum)[keyof typeof FinanceMonthScalarFieldEnum];
+
+export const FinanceTransactionScalarFieldEnum = {
+  id: "id",
+  reference: "reference",
+  intakeRequestId: "intakeRequestId",
+  monthId: "monthId",
+  date: "date",
+  type: "type",
+  category: "category",
+  description: "description",
+  amountPaisa: "amountPaisa",
+  createdBy: "createdBy",
+  updatedBy: "updatedBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceTransactionScalarFieldEnum =
+  (typeof FinanceTransactionScalarFieldEnum)[keyof typeof FinanceTransactionScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
