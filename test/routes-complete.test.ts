@@ -471,6 +471,48 @@ it("updates only transactions in the active month and completes the month", asyn
     }),
   );
 });
+
+it("deletes finance transactions only from the active open month", async () => {
+  seedFinance();
+  app.set("trust proxy", true);
+  const endpoint = `/api/v1/finance/transactions/${id}`;
+  const deleteRequest = () =>
+    request(app).delete(endpoint).set("X-Forwarded-For", "198.51.100.17");
+
+  expect(
+    (
+      await request(app)
+        .delete("/api/v1/finance/transactions/nope")
+        .set("X-Forwarded-For", "198.51.100.17")
+    ).status,
+  ).toBe(400);
+
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  expect((await deleteRequest()).status).toBe(404);
+  expect(db.financeTransaction.delete).not.toHaveBeenCalled();
+
+  db.financeTransaction.findUnique.mockResolvedValue({
+    ...financeTransaction,
+    month: { ...financeMonth, isClosed: true },
+  });
+  expect((await deleteRequest()).status).toBe(409);
+  expect(db.financeTransaction.delete).not.toHaveBeenCalled();
+
+  db.financeTransaction.findUnique.mockResolvedValue(financeTransaction);
+  db.financeMonth.findFirst.mockResolvedValue(null);
+  expect((await deleteRequest()).status).toBe(409);
+
+  db.financeMonth.findFirst.mockResolvedValue({ ...financeMonth, id: key });
+  expect((await deleteRequest()).status).toBe(409);
+  expect(db.financeTransaction.delete).not.toHaveBeenCalled();
+
+  db.financeMonth.findFirst.mockResolvedValue(financeMonth);
+  const deleted = await deleteRequest();
+  expect(deleted.status).toBe(204);
+  expect(deleted.text).toBe("");
+  expect(db.financeTransaction.delete).toHaveBeenCalledWith({ where: { id } });
+});
+
 it.each(["customers", "vehicles", "reservations", "invoices", "drafts"])(
   "lists %s with pagination",
   async (route) => {

@@ -317,6 +317,37 @@ financeRouter.patch("/transactions/:id", async (req, res) => {
   res.json({ data: transactionView(transaction) });
 });
 
+financeRouter.delete("/transactions/:id", async (req, res) => {
+  const id = z.string().uuid().parse(req.params.id);
+  await prisma.$transaction(
+    async (tx) => {
+      const current = await tx.financeTransaction.findUnique({
+        where: { id },
+        include: { month: true },
+      });
+      if (!current)
+        throw new ApiError(
+          404,
+          "Finance transaction was not found.",
+          "FINANCE_TRANSACTION_NOT_FOUND",
+        );
+      const activeMonth = await tx.financeMonth.findFirst({
+        where: { accountId: ACCOUNT_ID, isClosed: false },
+        orderBy: { month: "asc" },
+      });
+      if (current.month.isClosed || activeMonth?.id !== current.monthId)
+        throw new ApiError(
+          409,
+          "Transactions in closed months cannot be deleted.",
+          "FINANCE_MONTH_CLOSED",
+        );
+      await tx.financeTransaction.delete({ where: { id } });
+    },
+    { isolationLevel: "Serializable" },
+  );
+  res.status(204).end();
+});
+
 financeRouter.post("/months/:month/complete", async (req, res) => {
   const monthKey = monthKeySchema.parse(req.params.month);
   const actorId = String(res.locals.actorId);
