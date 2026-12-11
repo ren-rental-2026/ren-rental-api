@@ -1,4 +1,4 @@
-/*
+/**
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
@@ -66,6 +66,7 @@ model Vehicle {
   modelYear          Int
   registrationNumber String        @unique @db.VarChar(20)
   seatCount          Int
+  dailyRateRupees    Int
   active             Boolean       @default(true)
   createdAt          DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
@@ -73,43 +74,43 @@ model Vehicle {
 }
 
 model Reservation {
-  id                    String            @id @default(uuid()) @db.Uuid
-  reference             String            @unique @db.VarChar(40)
-  customerId            String            @db.Uuid
-  vehicleId             String            @db.Uuid
-  vehicleName           String?           @db.VarChar(160)
-  vehicleRegistrationNumber String?       @db.VarChar(20)
-  customerSnapshot      Json?
-  createdBy             String?           @db.VarChar(40)
-  referredBy            String?           @db.VarChar(40)
-  takenBy               ResponsibleParty  @default(CUSTOMER)
-  selfDrive             Boolean           @default(true)
-  intakeRequestId       String?           @unique @db.Uuid
-  status                ReservationStatus @default(CONFIRMED)
-  pickupAt              DateTime          @db.Timestamptz(3)
-  returnAt              DateTime          @db.Timestamptz(3)
-  pickupLocation        String            @db.VarChar(200)
-  destination           String            @db.VarChar(200)
-  terrain               String            @db.VarChar(40)
-  plannedDistanceKm     Int
-  billingScheme         BillingScheme
-  dailyRateRupees       Int?
-  extraHourRateRupees   Int?
-  perKmRateRupees       Int?
-  packageAmountRupees   Int?
-  totalAmountRupees     Int
-  advancePaidRupees     Int               @default(0)
-  securityDepositRupees Int               @default(0)
-  paymentMethod         PaymentMethod?
-  paymentCollection     PaymentCollection?
-  currency              String            @default("INR") @db.Char(3)
-  dispatchChecks        String[]          @default([])
-  cancellationReason    String?           @db.VarChar(300)
-  createdAt             DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
-  customer              Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  vehicle               Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  invoices              Invoice[]
+  id                        String             @id @default(uuid()) @db.Uuid
+  reference                 String             @unique @db.VarChar(40)
+  customerId                String             @db.Uuid
+  vehicleId                 String             @db.Uuid
+  vehicleName               String?            @db.VarChar(160)
+  vehicleRegistrationNumber String?            @db.VarChar(20)
+  customerSnapshot          Json?
+  createdBy                 String?            @db.VarChar(40)
+  referredBy                String?            @db.VarChar(40)
+  takenBy                   ResponsibleParty   @default(CUSTOMER)
+  selfDrive                 Boolean            @default(true)
+  intakeRequestId           String?            @unique @db.Uuid
+  status                    ReservationStatus  @default(CONFIRMED)
+  pickupAt                  DateTime           @db.Timestamptz(3)
+  returnAt                  DateTime           @db.Timestamptz(3)
+  pickupLocation            String             @db.VarChar(200)
+  destination               String             @db.VarChar(200)
+  terrain                   String             @db.VarChar(40)
+  plannedDistanceKm         Int
+  billingScheme             BillingScheme
+  dailyRateRupees           Int?
+  extraHourRateRupees       Int?
+  perKmRateRupees           Int?
+  packageAmountRupees       Int?
+  totalAmountRupees         Int
+  advancePaidRupees         Int                @default(0)
+  securityDepositRupees     Int                @default(0)
+  paymentMethod             PaymentMethod?
+  paymentCollection         PaymentCollection?
+  currency                  String             @default("INR") @db.Char(3)
+  dispatchChecks            String[]           @default([])
+  cancellationReason        String?            @db.VarChar(300)
+  createdAt                 DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime           @updatedAt @db.Timestamptz(3)
+  customer                  Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicle                   Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  invoices                  Invoice[]
 
   @@index([status, pickupAt])
   @@index([customerId, createdAt])
@@ -125,31 +126,48 @@ model ReservationSequence {
 }
 
 model Invoice {
-  id                   String        @id @default(uuid()) @db.Uuid
-  reference            String        @unique @db.VarChar(40)
-  reservationId        String        @db.Uuid
-  billTo               ResponsibleParty @default(CUSTOMER)
-  status               InvoiceStatus @default(PENDING)
-  issuedAt             DateTime      @default(now()) @db.Timestamptz(3)
-  dueAt                DateTime?     @db.Timestamptz(3)
-  subtotalRupees       Int
-  taxRupees            Int           @default(0)
-  discountRupees       Int           @default(0)
-  totalRupees          Int
-  currency             String        @default("INR") @db.Char(3)
-  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
-  reservation          Reservation   @relation(fields: [reservationId], references: [id], onDelete: Restrict)
-  intakeSnapshot       Json?
-  customerSnapshot     Json?
-  vehicleSnapshot      Json?
-  voidReason           String? @db.VarChar(300)
-  voidedAt             DateTime? @db.Timestamptz(3)
-  lineItems            InvoiceLineItem[]
-  payments             InvoicePayment[]
+  id               String            @id @default(uuid()) @db.Uuid
+  reference        String            @unique @db.VarChar(40)
+  intakeRequestId  String?           @unique @db.Uuid
+  reservationId    String            @db.Uuid
+  billTo           ResponsibleParty  @default(CUSTOMER)
+  status           InvoiceStatus     @default(PENDING)
+  issuedAt         DateTime          @default(now()) @db.Timestamptz(3)
+  dueAt            DateTime?         @db.Timestamptz(3)
+  subtotalRupees   Int
+  taxRupees        Int               @default(0)
+  discountRupees   Int               @default(0)
+  totalRupees      Int
+  currency         String            @default("INR") @db.Char(3)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+  reservation      Reservation       @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  intakeSnapshot   Json?
+  customerSnapshot Json?
+  vehicleSnapshot  Json?
+  voidReason       String?           @db.VarChar(300)
+  voidedAt         DateTime?         @db.Timestamptz(3)
+  lineItems        InvoiceLineItem[]
+  payments         InvoicePayment[]
 
   @@index([status, issuedAt])
   @@index([reservationId])
+}
+
+model InvoiceSequence {
+  issueDate  String @db.Char(8)
+  tripDate   String @db.Char(8)
+  lastNumber Int    @default(0)
+
+  @@id([issueDate, tripDate])
+}
+
+model PaymentSequence {
+  paymentDate String @db.Char(8)
+  tripDate    String @db.Char(8)
+  lastNumber  Int    @default(0)
+
+  @@id([paymentDate, tripDate])
 }
 
 model InvoiceLineItem {
@@ -165,39 +183,96 @@ model InvoiceLineItem {
 }
 
 model InvoicePayment {
-  id           String        @id @default(uuid()) @db.Uuid
-  invoiceId    String        @db.Uuid
-  method       PaymentMethod
-  amountRupees Int
-  paidAt       DateTime      @default(now()) @db.Timestamptz(3)
-  reference    String?       @db.VarChar(100)
-  invoice      Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  id                String        @id @default(uuid()) @db.Uuid
+  reference         String        @unique @db.VarChar(40)
+  invoiceId         String        @db.Uuid
+  method            PaymentMethod
+  amountRupees      Int
+  paidAt            DateTime      @default(now()) @db.Timestamptz(3)
+  externalReference String?       @db.VarChar(100)
+  invoice           Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   idempotencyKey String? @db.VarChar(80)
+
   @@unique([invoiceId, idempotencyKey])
   @@index([invoiceId, paidAt])
 }
 
 model CustomerInquiry {
-  id               String   @id @default(uuid()) @db.Uuid
-  name             String?  @db.VarChar(80)
-  email            String?  @db.VarChar(254)
-  phoneNumber      String   @db.VarChar(15)
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String?  @db.VarChar(80)
+  email             String?  @db.VarChar(254)
+  phoneNumber       String   @db.VarChar(15)
   preferredTravelAt DateTime @db.Timestamptz(3)
-  source           String   @default("callback") @db.VarChar(30)
-  status           String   @default("RECEIVED") @db.VarChar(20)
-  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  source            String   @default("callback") @db.VarChar(30)
+  status            String   @default("RECEIVED") @db.VarChar(20)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([status, createdAt])
   @@index([phoneNumber, createdAt])
 }
 
 model IntakeDraft {
- id String @id @default(uuid()) @db.Uuid
- ownerId String @db.VarChar(200)
- kind String @db.VarChar(20)
- payload Json
- createdAt DateTime @default(now()) @db.Timestamptz(3)
- updatedAt DateTime @updatedAt @db.Timestamptz(3)
- @@index([ownerId, kind])
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.VarChar(200)
+  kind      String   @db.VarChar(20)
+  payload   Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([ownerId, kind])
+}
+
+enum FinanceTransactionType {
+  CREDIT
+  DEBIT
+}
+
+model FinanceAccount {
+  id                  String         @id @default("primary") @db.VarChar(40)
+  holderName          String         @db.VarChar(160)
+  bankName            String         @db.VarChar(120)
+  accountLabel        String         @db.VarChar(80)
+  minimumBalancePaisa Int
+  createdAt           DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime       @updatedAt @db.Timestamptz(3)
+  months              FinanceMonth[]
+}
+
+model FinanceMonth {
+  id                  String               @id @default(uuid()) @db.Uuid
+  accountId           String               @db.VarChar(40)
+  month               String               @db.Char(7)
+  openingBalancePaisa Int
+  closingBalancePaisa Int?
+  isClosed            Boolean              @default(false)
+  closedAt            DateTime?            @db.Timestamptz(3)
+  closedBy            String?              @db.VarChar(200)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @db.Timestamptz(3)
+  account             FinanceAccount       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  transactions        FinanceTransaction[]
+
+  @@unique([accountId, month])
+  @@index([accountId, month])
+  @@index([accountId, isClosed])
+}
+
+model FinanceTransaction {
+  id          String                 @id @default(uuid()) @db.Uuid
+  reference   String                 @unique @db.VarChar(40)
+  intakeRequestId String              @unique @db.Uuid
+  monthId     String                 @db.Uuid
+  date        DateTime               @db.Date
+  type        FinanceTransactionType
+  category    String                 @db.VarChar(60)
+  description String                 @db.VarChar(120)
+  amountPaisa Int
+  createdBy   String                 @db.VarChar(200)
+  updatedBy   String                 @db.VarChar(200)
+  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime               @updatedAt @db.Timestamptz(3)
+  month       FinanceMonth           @relation(fields: [monthId], references: [id], onDelete: Restrict)
+
+  @@index([monthId, date, id])
 }

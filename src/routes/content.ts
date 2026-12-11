@@ -7,6 +7,7 @@ import adminContent from "../content/admin-content/admin-content.json" with { ty
 import billingContent from "../content/admin-content/billing-content.json" with { type: "json" };
 import billingUi from "../content/admin-content/billing-history-ui.json" with { type: "json" };
 import vehiclesUi from "../content/admin-content/vehicles-ui.json" with { type: "json" };
+import financeUi from "../content/admin-content/finance-ui.json" with { type: "json" };
 import homeContent from "../content/home-content/home-content-bundle.js";
 import locations from "../content/locations.json" with { type: "json" };
 import reservationContent from "../content/admin-content/reservation-content.json" with { type: "json" };
@@ -25,6 +26,7 @@ const adminContentBundle = {
       reservationHistory: reservationUi.ui,
       billingHistory: billingUi.ui,
       vehicles: vehiclesUi.ui,
+      finance: financeUi.ui,
     },
   },
 };

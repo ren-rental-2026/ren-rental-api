@@ -106,7 +106,8 @@
       "page": {
         "title": "Generate Final Bill",
         "description": "Enter rental, charge, and payment details to prepare the final invoice.",
-        "requiredFieldsStatus": "Complete all required fields"
+        "requiredFieldsStatus": "Complete all required fields",
+        "headerStatus": "BILLING INTAKE"
       },
       "sections": {
         "rentalInformation": "Rental Information",

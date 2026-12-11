@@ -19,8 +19,30 @@ import {
 import { ApiError } from "../middleware/errors.js";
 import { indiaMonthRange } from "../lib/dates.js";
 import { calculateBilling } from "../lib/pricing.js";
+import {
+  allocatePaymentReference,
+  indiaDateKey,
+} from "../lib/business-references.js";
 import type { Prisma } from "../generated/prisma/client.js";
 export const invoicesRouter = Router();
+
+async function allocateInvoiceReference(
+  tx: Prisma.TransactionClient,
+  pickupAt: Date,
+) {
+  const issueDate = indiaDateKey(new Date());
+  const tripDate = indiaDateKey(pickupAt);
+  const [sequence] = await tx.$queryRaw<{ lastNumber: number }[]>`
+    INSERT INTO "InvoiceSequence" ("issueDate", "tripDate", "lastNumber")
+    VALUES (${issueDate}, ${tripDate}, 1)
+    ON CONFLICT ("issueDate", "tripDate")
+    DO UPDATE SET "lastNumber" = "InvoiceSequence"."lastNumber" + 1
+    RETURNING "lastNumber"
+  `;
+  if (!sequence) throw new Error("Bill number allocation failed.");
+  return `BILL-${issueDate}-${tripDate}-${String(sequence.lastNumber).padStart(2, "0")}`;
+}
+
 invoicesRouter.get("/", async (req, res) => {
   const query = optionalPageQuerySchema
     .extend({
@@ -123,7 +145,7 @@ invoicesRouter.post("/quote", (req, res) =>
 invoicesRouter.post("/intake", async (req, res) => {
   const envelope = z
     .strictObject({
-      reference: z.string().trim().min(1).max(40),
+      requestId: z.uuid(),
       reservationId: idSchema,
       dueAt: timestampSchema.optional(),
       intake: z.unknown(),
@@ -132,6 +154,11 @@ invoicesRouter.post("/intake", async (req, res) => {
   const totals = calculateBilling(envelope.intake);
   const item = await prisma.$transaction(
     async (tx) => {
+      const existing = await tx.invoice.findUnique({
+        where: { intakeRequestId: envelope.requestId },
+        include: { lineItems: true, payments: true },
+      });
+      if (existing) return existing;
       const reservation = await tx.reservation.findUnique({
         where: { id: envelope.reservationId },
         include: { customer: true, vehicle: true },
@@ -142,9 +169,32 @@ invoicesRouter.post("/intake", async (req, res) => {
           "A valid reservation is required for billing.",
           "INVALID_RESERVATION",
         );
+      const reference = await allocateInvoiceReference(
+        tx,
+        reservation.pickupAt,
+      );
+      const paymentAmounts = [
+        totals.input.advancePaidRupees,
+        totals.input.returnPaidRupees,
+      ].filter((amount) => amount > 0);
+      const payments = [];
+      for (const amountRupees of paymentAmounts) {
+        const paidAt = new Date();
+        payments.push({
+          reference: await allocatePaymentReference(
+            tx,
+            paidAt,
+            reservation.pickupAt,
+          ),
+          amountRupees,
+          paidAt,
+          method: totals.input.paymentMethod!,
+        });
+      }
       return tx.invoice.create({
         data: {
-          reference: envelope.reference,
+          reference,
+          intakeRequestId: envelope.requestId,
           reservationId: envelope.reservationId,
           billTo: totals.input.billTo,
           dueAt: envelope.dueAt,
@@ -166,17 +216,7 @@ invoicesRouter.post("/intake", async (req, res) => {
           },
           vehicleSnapshot: JSON.parse(JSON.stringify(reservation.vehicle)),
           lineItems: { create: totals.lineItems },
-          payments: {
-            create: [
-              totals.input.advancePaidRupees,
-              totals.input.returnPaidRupees,
-            ]
-              .filter((amount) => amount > 0)
-              .map((amountRupees) => ({
-                amountRupees,
-                method: totals.input.paymentMethod!,
-              })),
-          },
+          payments: { create: payments },
         },
         include: { lineItems: true, payments: true },
       });
@@ -199,6 +239,9 @@ invoicesRouter.post("/", async (req, res) => {
       "A valid reservation is required.",
       "INVALID_RESERVATION",
     );
+  const reference = await prisma.$transaction((tx) =>
+    allocateInvoiceReference(tx, reservation.pickupAt),
+  );
   const item = await prisma.invoice.create({
     data: {
       customerSnapshot: {
@@ -213,7 +256,7 @@ invoicesRouter.post("/", async (req, res) => {
           : input.dueAt && input.dueAt < new Date()
             ? "OVERDUE"
             : "PENDING",
-      reference: input.reference,
+      reference,
       reservationId: input.reservationId,
       dueAt: input.dueAt,
       subtotalRupees: input.subtotalRupees,
@@ -258,7 +301,7 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
           "Payment date cannot be in the future.",
         )
         .optional(),
-      reference: z.string().trim().max(100).optional(),
+      externalReference: z.string().trim().max(100).optional(),
     })
     .parse(req.body);
   const idempotencyKey = z.string().uuid().parse(req.get("Idempotency-Key"));
@@ -266,7 +309,10 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
     async (tx) => {
       const invoice = await tx.invoice.findUnique({
         where: { id },
-        include: { payments: true },
+        include: {
+          payments: true,
+          reservation: { select: { pickupAt: true } },
+        },
       });
       if (!invoice)
         throw new ApiError(404, "Invoice was not found.", "INVOICE_NOT_FOUND");
@@ -277,7 +323,7 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
         if (
           duplicate.amountRupees !== input.amountRupees ||
           duplicate.method !== input.method ||
-          duplicate.reference !== (input.reference ?? null) ||
+          duplicate.externalReference !== (input.externalReference ?? null) ||
           (input.paidAt &&
             duplicate.paidAt.getTime() !== input.paidAt.getTime())
         )
@@ -304,8 +350,21 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
           "Payment exceeds the remaining invoice balance.",
           "PAYMENT_EXCEEDS_BALANCE",
         );
+      const paidAt = input.paidAt ?? new Date();
       const payment = await tx.invoicePayment.create({
-        data: { invoiceId: id, idempotencyKey, ...input },
+        data: {
+          invoiceId: id,
+          idempotencyKey,
+          method: input.method,
+          amountRupees: input.amountRupees,
+          paidAt,
+          externalReference: input.externalReference,
+          reference: await allocatePaymentReference(
+            tx,
+            paidAt,
+            invoice.reservation.pickupAt,
+          ),
+        },
       });
       const updatedInvoice = await tx.invoice.update({
         where: { id },

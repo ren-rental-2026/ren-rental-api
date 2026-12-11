@@ -432,10 +432,15 @@ export const ModelName = {
   Reservation: "Reservation",
   ReservationSequence: "ReservationSequence",
   Invoice: "Invoice",
+  InvoiceSequence: "InvoiceSequence",
+  PaymentSequence: "PaymentSequence",
   InvoiceLineItem: "InvoiceLineItem",
   InvoicePayment: "InvoicePayment",
   CustomerInquiry: "CustomerInquiry",
   IntakeDraft: "IntakeDraft",
+  FinanceAccount: "FinanceAccount",
+  FinanceMonth: "FinanceMonth",
+  FinanceTransaction: "FinanceTransaction",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -463,10 +468,15 @@ export type TypeMap<
       | "reservation"
       | "reservationSequence"
       | "invoice"
+      | "invoiceSequence"
+      | "paymentSequence"
       | "invoiceLineItem"
       | "invoicePayment"
       | "customerInquiry"
-      | "intakeDraft";
+      | "intakeDraft"
+      | "financeAccount"
+      | "financeMonth"
+      | "financeTransaction";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -850,6 +860,158 @@ export type TypeMap<
         };
       };
     };
+    InvoiceSequence: {
+      payload: Prisma.$InvoiceSequencePayload<ExtArgs>;
+      fields: Prisma.InvoiceSequenceFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.InvoiceSequenceFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.InvoiceSequenceFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        findFirst: {
+          args: Prisma.InvoiceSequenceFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.InvoiceSequenceFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        findMany: {
+          args: Prisma.InvoiceSequenceFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>[];
+        };
+        create: {
+          args: Prisma.InvoiceSequenceCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        createMany: {
+          args: Prisma.InvoiceSequenceCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.InvoiceSequenceCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>[];
+        };
+        delete: {
+          args: Prisma.InvoiceSequenceDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        update: {
+          args: Prisma.InvoiceSequenceUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        deleteMany: {
+          args: Prisma.InvoiceSequenceDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.InvoiceSequenceUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.InvoiceSequenceUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>[];
+        };
+        upsert: {
+          args: Prisma.InvoiceSequenceUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSequencePayload>;
+        };
+        aggregate: {
+          args: Prisma.InvoiceSequenceAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInvoiceSequence>;
+        };
+        groupBy: {
+          args: Prisma.InvoiceSequenceGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceSequenceGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.InvoiceSequenceCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.InvoiceSequenceCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    PaymentSequence: {
+      payload: Prisma.$PaymentSequencePayload<ExtArgs>;
+      fields: Prisma.PaymentSequenceFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentSequenceFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.PaymentSequenceFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        findFirst: {
+          args: Prisma.PaymentSequenceFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.PaymentSequenceFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        findMany: {
+          args: Prisma.PaymentSequenceFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>[];
+        };
+        create: {
+          args: Prisma.PaymentSequenceCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        createMany: {
+          args: Prisma.PaymentSequenceCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.PaymentSequenceCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>[];
+        };
+        delete: {
+          args: Prisma.PaymentSequenceDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        update: {
+          args: Prisma.PaymentSequenceUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        deleteMany: {
+          args: Prisma.PaymentSequenceDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.PaymentSequenceUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.PaymentSequenceUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>[];
+        };
+        upsert: {
+          args: Prisma.PaymentSequenceUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentSequencePayload>;
+        };
+        aggregate: {
+          args: Prisma.PaymentSequenceAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentSequence>;
+        };
+        groupBy: {
+          args: Prisma.PaymentSequenceGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.PaymentSequenceGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.PaymentSequenceCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.PaymentSequenceCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
     InvoiceLineItem: {
       payload: Prisma.$InvoiceLineItemPayload<ExtArgs>;
       fields: Prisma.InvoiceLineItemFieldRefs;
@@ -1154,6 +1316,234 @@ export type TypeMap<
         };
       };
     };
+    FinanceAccount: {
+      payload: Prisma.$FinanceAccountPayload<ExtArgs>;
+      fields: Prisma.FinanceAccountFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.FinanceAccountFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.FinanceAccountFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        findFirst: {
+          args: Prisma.FinanceAccountFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.FinanceAccountFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        findMany: {
+          args: Prisma.FinanceAccountFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>[];
+        };
+        create: {
+          args: Prisma.FinanceAccountCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        createMany: {
+          args: Prisma.FinanceAccountCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.FinanceAccountCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>[];
+        };
+        delete: {
+          args: Prisma.FinanceAccountDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        update: {
+          args: Prisma.FinanceAccountUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        deleteMany: {
+          args: Prisma.FinanceAccountDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.FinanceAccountUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.FinanceAccountUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>[];
+        };
+        upsert: {
+          args: Prisma.FinanceAccountUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceAccountPayload>;
+        };
+        aggregate: {
+          args: Prisma.FinanceAccountAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFinanceAccount>;
+        };
+        groupBy: {
+          args: Prisma.FinanceAccountGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.FinanceAccountGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.FinanceAccountCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.FinanceAccountCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    FinanceMonth: {
+      payload: Prisma.$FinanceMonthPayload<ExtArgs>;
+      fields: Prisma.FinanceMonthFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.FinanceMonthFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.FinanceMonthFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        findFirst: {
+          args: Prisma.FinanceMonthFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.FinanceMonthFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        findMany: {
+          args: Prisma.FinanceMonthFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>[];
+        };
+        create: {
+          args: Prisma.FinanceMonthCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        createMany: {
+          args: Prisma.FinanceMonthCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.FinanceMonthCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>[];
+        };
+        delete: {
+          args: Prisma.FinanceMonthDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        update: {
+          args: Prisma.FinanceMonthUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        deleteMany: {
+          args: Prisma.FinanceMonthDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.FinanceMonthUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.FinanceMonthUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>[];
+        };
+        upsert: {
+          args: Prisma.FinanceMonthUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceMonthPayload>;
+        };
+        aggregate: {
+          args: Prisma.FinanceMonthAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFinanceMonth>;
+        };
+        groupBy: {
+          args: Prisma.FinanceMonthGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.FinanceMonthGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.FinanceMonthCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.FinanceMonthCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    FinanceTransaction: {
+      payload: Prisma.$FinanceTransactionPayload<ExtArgs>;
+      fields: Prisma.FinanceTransactionFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.FinanceTransactionFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.FinanceTransactionFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        findFirst: {
+          args: Prisma.FinanceTransactionFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.FinanceTransactionFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        findMany: {
+          args: Prisma.FinanceTransactionFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>[];
+        };
+        create: {
+          args: Prisma.FinanceTransactionCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        createMany: {
+          args: Prisma.FinanceTransactionCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.FinanceTransactionCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>[];
+        };
+        delete: {
+          args: Prisma.FinanceTransactionDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        update: {
+          args: Prisma.FinanceTransactionUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        deleteMany: {
+          args: Prisma.FinanceTransactionDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.FinanceTransactionUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.FinanceTransactionUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>[];
+        };
+        upsert: {
+          args: Prisma.FinanceTransactionUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinanceTransactionPayload>;
+        };
+        aggregate: {
+          args: Prisma.FinanceTransactionAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFinanceTransaction>;
+        };
+        groupBy: {
+          args: Prisma.FinanceTransactionGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.FinanceTransactionGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.FinanceTransactionCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.FinanceTransactionCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -1215,6 +1605,7 @@ export const VehicleScalarFieldEnum = {
   modelYear: "modelYear",
   registrationNumber: "registrationNumber",
   seatCount: "seatCount",
+  dailyRateRupees: "dailyRateRupees",
   active: "active",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
@@ -1275,6 +1666,7 @@ export type ReservationSequenceScalarFieldEnum =
 export const InvoiceScalarFieldEnum = {
   id: "id",
   reference: "reference",
+  intakeRequestId: "intakeRequestId",
   reservationId: "reservationId",
   billTo: "billTo",
   status: "status",
@@ -1297,6 +1689,24 @@ export const InvoiceScalarFieldEnum = {
 export type InvoiceScalarFieldEnum =
   (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum];
 
+export const InvoiceSequenceScalarFieldEnum = {
+  issueDate: "issueDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type InvoiceSequenceScalarFieldEnum =
+  (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum];
+
+export const PaymentSequenceScalarFieldEnum = {
+  paymentDate: "paymentDate",
+  tripDate: "tripDate",
+  lastNumber: "lastNumber",
+} as const;
+
+export type PaymentSequenceScalarFieldEnum =
+  (typeof PaymentSequenceScalarFieldEnum)[keyof typeof PaymentSequenceScalarFieldEnum];
+
 export const InvoiceLineItemScalarFieldEnum = {
   id: "id",
   invoiceId: "invoiceId",
@@ -1311,11 +1721,12 @@ export type InvoiceLineItemScalarFieldEnum =
 
 export const InvoicePaymentScalarFieldEnum = {
   id: "id",
+  reference: "reference",
   invoiceId: "invoiceId",
   method: "method",
   amountRupees: "amountRupees",
   paidAt: "paidAt",
-  reference: "reference",
+  externalReference: "externalReference",
   idempotencyKey: "idempotencyKey",
 } as const;
 
@@ -1347,6 +1758,54 @@ export const IntakeDraftScalarFieldEnum = {
 
 export type IntakeDraftScalarFieldEnum =
   (typeof IntakeDraftScalarFieldEnum)[keyof typeof IntakeDraftScalarFieldEnum];
+
+export const FinanceAccountScalarFieldEnum = {
+  id: "id",
+  holderName: "holderName",
+  bankName: "bankName",
+  accountLabel: "accountLabel",
+  minimumBalancePaisa: "minimumBalancePaisa",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceAccountScalarFieldEnum =
+  (typeof FinanceAccountScalarFieldEnum)[keyof typeof FinanceAccountScalarFieldEnum];
+
+export const FinanceMonthScalarFieldEnum = {
+  id: "id",
+  accountId: "accountId",
+  month: "month",
+  openingBalancePaisa: "openingBalancePaisa",
+  closingBalancePaisa: "closingBalancePaisa",
+  isClosed: "isClosed",
+  closedAt: "closedAt",
+  closedBy: "closedBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceMonthScalarFieldEnum =
+  (typeof FinanceMonthScalarFieldEnum)[keyof typeof FinanceMonthScalarFieldEnum];
+
+export const FinanceTransactionScalarFieldEnum = {
+  id: "id",
+  reference: "reference",
+  intakeRequestId: "intakeRequestId",
+  monthId: "monthId",
+  date: "date",
+  type: "type",
+  category: "category",
+  description: "description",
+  amountPaisa: "amountPaisa",
+  createdBy: "createdBy",
+  updatedBy: "updatedBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type FinanceTransactionScalarFieldEnum =
+  (typeof FinanceTransactionScalarFieldEnum)[keyof typeof FinanceTransactionScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
@@ -1550,6 +2009,18 @@ export type ListEnumInvoiceStatusFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "InvoiceStatus[]">;
 
 /**
+ * Reference to a field of type 'FinanceTransactionType'
+ */
+export type EnumFinanceTransactionTypeFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "FinanceTransactionType">;
+
+/**
+ * Reference to a field of type 'FinanceTransactionType[]'
+ */
+export type ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "FinanceTransactionType[]">;
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<
@@ -1727,10 +2198,15 @@ export type GlobalOmitConfig = {
   reservation?: Prisma.ReservationOmit;
   reservationSequence?: Prisma.ReservationSequenceOmit;
   invoice?: Prisma.InvoiceOmit;
+  invoiceSequence?: Prisma.InvoiceSequenceOmit;
+  paymentSequence?: Prisma.PaymentSequenceOmit;
   invoiceLineItem?: Prisma.InvoiceLineItemOmit;
   invoicePayment?: Prisma.InvoicePaymentOmit;
   customerInquiry?: Prisma.CustomerInquiryOmit;
   intakeDraft?: Prisma.IntakeDraftOmit;
+  financeAccount?: Prisma.FinanceAccountOmit;
+  financeMonth?: Prisma.FinanceMonthOmit;
+  financeTransaction?: Prisma.FinanceTransactionOmit;
 };
 
 /* Types for Logging */

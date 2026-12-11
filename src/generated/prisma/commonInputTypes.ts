@@ -672,6 +672,41 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonFilter<$PrismaModel>;
 };
 
+export type EnumFinanceTransactionTypeFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.FinanceTransactionType
+    | Prisma.EnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>
+    | $Enums.FinanceTransactionType;
+};
+
+export type EnumFinanceTransactionTypeWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.FinanceTransactionType
+    | Prisma.EnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumFinanceTransactionTypeWithAggregatesFilter<$PrismaModel>
+    | $Enums.FinanceTransactionType;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
+};
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>;
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>;
@@ -1266,4 +1301,39 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
     | runtime.InputJsonValue
     | Prisma.JsonFieldRefInput<$PrismaModel>
     | Prisma.JsonNullValueFilter;
+};
+
+export type NestedEnumFinanceTransactionTypeFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.FinanceTransactionType
+    | Prisma.EnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>
+    | $Enums.FinanceTransactionType;
+};
+
+export type NestedEnumFinanceTransactionTypeWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.FinanceTransactionType
+    | Prisma.EnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.FinanceTransactionType[]
+    | Prisma.ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumFinanceTransactionTypeWithAggregatesFilter<$PrismaModel>
+    | $Enums.FinanceTransactionType;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
 };

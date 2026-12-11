@@ -56,3 +56,11 @@ export const ResponsibleParty = {
 
 export type ResponsibleParty =
   (typeof ResponsibleParty)[keyof typeof ResponsibleParty];
+
+export const FinanceTransactionType = {
+  CREDIT: "CREDIT",
+  DEBIT: "DEBIT",
+} as const;
+
+export type FinanceTransactionType =
+  (typeof FinanceTransactionType)[keyof typeof FinanceTransactionType];

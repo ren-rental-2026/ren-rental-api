@@ -26,7 +26,6 @@ const rental = {
 };
 const reservation = {
   ...rental,
-  reference: "RR-1",
   customerId: "11111111-1111-4111-8111-111111111111",
   vehicleId: "22222222-2222-4222-8222-222222222222",
   pickupLocation: "Komarapalayam",
@@ -132,7 +131,6 @@ describe("intake and pricing", () => {
   );
   it("checks invoice sum, unknown fields and excessive discounts", () => {
     const value = {
-      reference: "INV-1",
       reservationId: reservation.customerId,
       subtotalRupees: 100,
       lineItems: [

@@ -42,7 +42,8 @@ function fleetVehicleView({
   return {
     ...vehicle,
     availability: _count.reservations > 0 ? "ON_RENT" : "AVAILABLE",
-    dailyRateRupees: reservations[0]?.dailyRateRupees ?? null,
+    dailyRateRupees:
+      vehicle.dailyRateRupees ?? reservations[0]?.dailyRateRupees ?? null,
   };
 }
 

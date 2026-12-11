@@ -29,11 +29,13 @@ export type AggregateVehicle = {
 export type VehicleAvgAggregateOutputType = {
   modelYear: number | null;
   seatCount: number | null;
+  dailyRateRupees: number | null;
 };
 
 export type VehicleSumAggregateOutputType = {
   modelYear: number | null;
   seatCount: number | null;
+  dailyRateRupees: number | null;
 };
 
 export type VehicleMinAggregateOutputType = {
@@ -44,6 +46,7 @@ export type VehicleMinAggregateOutputType = {
   modelYear: number | null;
   registrationNumber: string | null;
   seatCount: number | null;
+  dailyRateRupees: number | null;
   active: boolean | null;
   createdAt: Date | null;
   updatedAt: Date | null;
@@ -57,6 +60,7 @@ export type VehicleMaxAggregateOutputType = {
   modelYear: number | null;
   registrationNumber: string | null;
   seatCount: number | null;
+  dailyRateRupees: number | null;
   active: boolean | null;
   createdAt: Date | null;
   updatedAt: Date | null;
@@ -70,6 +74,7 @@ export type VehicleCountAggregateOutputType = {
   modelYear: number;
   registrationNumber: number;
   seatCount: number;
+  dailyRateRupees: number;
   active: number;
   createdAt: number;
   updatedAt: number;
@@ -79,11 +84,13 @@ export type VehicleCountAggregateOutputType = {
 export type VehicleAvgAggregateInputType = {
   modelYear?: true;
   seatCount?: true;
+  dailyRateRupees?: true;
 };
 
 export type VehicleSumAggregateInputType = {
   modelYear?: true;
   seatCount?: true;
+  dailyRateRupees?: true;
 };
 
 export type VehicleMinAggregateInputType = {
@@ -94,6 +101,7 @@ export type VehicleMinAggregateInputType = {
   modelYear?: true;
   registrationNumber?: true;
   seatCount?: true;
+  dailyRateRupees?: true;
   active?: true;
   createdAt?: true;
   updatedAt?: true;
@@ -107,6 +115,7 @@ export type VehicleMaxAggregateInputType = {
   modelYear?: true;
   registrationNumber?: true;
   seatCount?: true;
+  dailyRateRupees?: true;
   active?: true;
   createdAt?: true;
   updatedAt?: true;
@@ -120,6 +129,7 @@ export type VehicleCountAggregateInputType = {
   modelYear?: true;
   registrationNumber?: true;
   seatCount?: true;
+  dailyRateRupees?: true;
   active?: true;
   createdAt?: true;
   updatedAt?: true;
@@ -227,6 +237,7 @@ export type VehicleGroupByOutputType = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -261,6 +272,7 @@ export type VehicleWhereInput = {
   modelYear?: Prisma.IntFilter<"Vehicle"> | number;
   registrationNumber?: Prisma.StringFilter<"Vehicle"> | string;
   seatCount?: Prisma.IntFilter<"Vehicle"> | number;
+  dailyRateRupees?: Prisma.IntFilter<"Vehicle"> | number;
   active?: Prisma.BoolFilter<"Vehicle"> | boolean;
   createdAt?: Prisma.DateTimeFilter<"Vehicle"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Vehicle"> | Date | string;
@@ -275,6 +287,7 @@ export type VehicleOrderByWithRelationInput = {
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
   active?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
@@ -293,6 +306,7 @@ export type VehicleWhereUniqueInput = Prisma.AtLeast<
     variant?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
     modelYear?: Prisma.IntFilter<"Vehicle"> | number;
     seatCount?: Prisma.IntFilter<"Vehicle"> | number;
+    dailyRateRupees?: Prisma.IntFilter<"Vehicle"> | number;
     active?: Prisma.BoolFilter<"Vehicle"> | boolean;
     createdAt?: Prisma.DateTimeFilter<"Vehicle"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Vehicle"> | Date | string;
@@ -309,6 +323,7 @@ export type VehicleOrderByWithAggregationInput = {
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
   active?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
@@ -335,6 +350,7 @@ export type VehicleScalarWhereWithAggregatesInput = {
   modelYear?: Prisma.IntWithAggregatesFilter<"Vehicle"> | number;
   registrationNumber?: Prisma.StringWithAggregatesFilter<"Vehicle"> | string;
   seatCount?: Prisma.IntWithAggregatesFilter<"Vehicle"> | number;
+  dailyRateRupees?: Prisma.IntWithAggregatesFilter<"Vehicle"> | number;
   active?: Prisma.BoolWithAggregatesFilter<"Vehicle"> | boolean;
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Vehicle"> | Date | string;
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Vehicle"> | Date | string;
@@ -348,6 +364,7 @@ export type VehicleCreateInput = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -362,6 +379,7 @@ export type VehicleUncheckedCreateInput = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -376,6 +394,7 @@ export type VehicleUpdateInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -390,6 +409,7 @@ export type VehicleUncheckedUpdateInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -404,6 +424,7 @@ export type VehicleCreateManyInput = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -417,6 +438,7 @@ export type VehicleUpdateManyMutationInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -430,6 +452,7 @@ export type VehicleUncheckedUpdateManyInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -443,6 +466,7 @@ export type VehicleCountOrderByAggregateInput = {
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
   active?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
@@ -451,6 +475,7 @@ export type VehicleCountOrderByAggregateInput = {
 export type VehicleAvgOrderByAggregateInput = {
   modelYear?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
 };
 
 export type VehicleMaxOrderByAggregateInput = {
@@ -461,6 +486,7 @@ export type VehicleMaxOrderByAggregateInput = {
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
   active?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
@@ -474,6 +500,7 @@ export type VehicleMinOrderByAggregateInput = {
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
   active?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
@@ -482,6 +509,7 @@ export type VehicleMinOrderByAggregateInput = {
 export type VehicleSumOrderByAggregateInput = {
   modelYear?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
+  dailyRateRupees?: Prisma.SortOrder;
 };
 
 export type VehicleScalarRelationFilter = {
@@ -535,6 +563,7 @@ export type VehicleCreateWithoutReservationsInput = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -548,6 +577,7 @@ export type VehicleUncheckedCreateWithoutReservationsInput = {
   modelYear: number;
   registrationNumber: string;
   seatCount: number;
+  dailyRateRupees: number;
   active?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -589,6 +619,7 @@ export type VehicleUpdateWithoutReservationsInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -602,6 +633,7 @@ export type VehicleUncheckedUpdateWithoutReservationsInput = {
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
+  dailyRateRupees?: Prisma.IntFieldUpdateOperationsInput | number;
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
@@ -657,6 +689,7 @@ export type VehicleSelect<
     modelYear?: boolean;
     registrationNumber?: boolean;
     seatCount?: boolean;
+    dailyRateRupees?: boolean;
     active?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
@@ -678,6 +711,7 @@ export type VehicleSelectCreateManyAndReturn<
     modelYear?: boolean;
     registrationNumber?: boolean;
     seatCount?: boolean;
+    dailyRateRupees?: boolean;
     active?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
@@ -697,6 +731,7 @@ export type VehicleSelectUpdateManyAndReturn<
     modelYear?: boolean;
     registrationNumber?: boolean;
     seatCount?: boolean;
+    dailyRateRupees?: boolean;
     active?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
@@ -712,6 +747,7 @@ export type VehicleSelectScalar = {
   modelYear?: boolean;
   registrationNumber?: boolean;
   seatCount?: boolean;
+  dailyRateRupees?: boolean;
   active?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;
@@ -728,6 +764,7 @@ export type VehicleOmit<
   | "modelYear"
   | "registrationNumber"
   | "seatCount"
+  | "dailyRateRupees"
   | "active"
   | "createdAt"
   | "updatedAt",
@@ -766,6 +803,7 @@ export type $VehiclePayload<
       modelYear: number;
       registrationNumber: string;
       seatCount: number;
+      dailyRateRupees: number;
       active: boolean;
       createdAt: Date;
       updatedAt: Date;
@@ -1373,6 +1411,7 @@ export interface VehicleFieldRefs {
   readonly modelYear: Prisma.FieldRef<"Vehicle", "Int">;
   readonly registrationNumber: Prisma.FieldRef<"Vehicle", "String">;
   readonly seatCount: Prisma.FieldRef<"Vehicle", "Int">;
+  readonly dailyRateRupees: Prisma.FieldRef<"Vehicle", "Int">;
   readonly active: Prisma.FieldRef<"Vehicle", "Boolean">;
   readonly createdAt: Prisma.FieldRef<"Vehicle", "DateTime">;
   readonly updatedAt: Prisma.FieldRef<"Vehicle", "DateTime">;

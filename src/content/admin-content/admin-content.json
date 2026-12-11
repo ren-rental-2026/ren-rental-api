@@ -38,7 +38,7 @@
         "path": "/admin/all-reservations",
         "page": "all-reservations",
         "icon": "calendar_month",
-        "label": "All Reservations",
+        "label": "Reservations",
         "section": "fleetOperations",
         "sectionLabel": "Fleet Operations",
         "sortOrder": 1
@@ -62,6 +62,16 @@
         "section": "dashboard",
         "sectionLabel": "Dashboard",
         "sortOrder": 3
+      },
+      {
+        "id": "finance",
+        "path": "/admin/finance",
+        "page": "finance",
+        "icon": "account_balance",
+        "label": "Finance",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 3.5
       },
       {
         "id": "billing-history",
@@ -96,7 +106,10 @@
     ],
     "pages": {
       "dashboard": {
-        "title": "Admin Dashboard"
+        "title": "Admin Dashboard",
+        "description": "Review reservation activity, fleet availability, and day-to-day rental operations.",
+        "headerStatus": "Operations Overview",
+        "headerIcon": "space_dashboard"
       },
       "reservations": {
         "title": "Reservations",
@@ -104,7 +117,9 @@
       },
       "settings": {
         "title": "Settings",
-        "description": "Admin settings will appear here."
+        "description": "Review administrative settings and workspace preferences.",
+        "headerStatus": "System Settings",
+        "headerIcon": "tune"
       }
     },
     "navigation": {
@@ -115,6 +130,8 @@
         "fleetArea": "Fleet Operations",
         "rentals": "Rentals",
         "billingArea": "Billing",
+        "financialArea": "Financial",
+        "finance": "Finance",
         "editReservation": "Edit Reservation"
       },
       "breadcrumbTrails": {
@@ -123,6 +140,7 @@
         "billing": ["dashboard", "rentals", "billing"],
         "reservationHistory": ["admin", "reservationArea", "all-reservations"],
         "billingHistory": ["admin", "billingArea", "billing-history"],
+        "finance": ["admin", "financialArea", "finance"],
         "vehicles": ["admin", "fleetArea", "vehicles"],
         "settings": ["dashboard", "settings"]
       },

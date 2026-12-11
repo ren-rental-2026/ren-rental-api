@@ -23,7 +23,7 @@
     },
     "pricing": {
       "currency": "INR",
-      "dailyRate": null,
+      "dailyRate": 2500,
       "extraHourRate": 0,
       "perKmRate": 11
     },

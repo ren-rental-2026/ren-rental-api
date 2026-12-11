@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "header": {
+      "title": "Finance",
+      "description": "Review account balances, track income and expenses, and manage the monthly ledger.",
+      "primaryActionLabel": "Register Payment"
+    },
+    "accountSummary": {
+      "availableBalance": "Available Balance",
+      "availableBalanceDescription": "Current account balance minus minimum balance",
+      "currentBalance": "Current Balance",
+      "currentBalanceDescription": "Includes minimum balance of",
+      "lastMonthClosingBalance": "Last Month Closing Balance",
+      "accountHolderAndBank": "Account Holder & Bank",
+      "carriedForwardPrefix": "Carried forward from",
+      "primaryFleetSuffix": "Primary Fleet"
+    },
+    "monthlySummary": {
+      "totalCredit": "Total Credit",
+      "totalDebit": "Total Debit",
+      "netMonthlyFlow": "Net Monthly Flow"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by usage, category, or date...",
+      "liveBalanceNotice": "Account balances stay current while you review a past month",
+      "all": "All",
+      "credit": "Credit",
+      "debit": "Debit",
+      "downloadPreviewLabel": "Download"
+    },
+    "preview": {
+      "brandName": "Ren Rental",
+      "brandTagline": "Premium self-drive rentals",
+      "documentLabel": "Finance Ledger",
+      "close": "Close preview",
+      "download": "Download statement",
+      "accountSummary": "Account balances and details",
+      "monthlySummary": "Monthly credit and debit summary",
+      "transactions": "Transactions",
+      "empty": "No transactions recorded for this month.",
+      "table": {
+        "date": "Date",
+        "type": "Type",
+        "category": "Category",
+        "usage": "Usage / Description",
+        "amount": "Amount"
+      }
+    },
+    "table": {
+      "date": "Date",
+      "type": "Type",
+      "category": "Category",
+      "usage": "Usage / Description",
+      "amount": "Amount",
+      "action": "Action",
+      "editTransaction": "Edit transaction",
+      "empty": "No transactions match the current filter."
+    },
+    "closing": {
+      "titlePrefix": "Closing Balance for",
+      "lastMonthClosingPrefix": "Last Month Closing",
+      "creditsLabel": "Credits",
+      "debitsLabel": "Debits",
+      "completeMonth": "Complete Month & Start Next",
+      "monthCompleted": "Month Completed"
+    },
+    "paymentModal": {
+      "registerTitle": "Register Payment",
+      "editTitle": "Edit Transaction",
+      "paymentType": "Payment Type",
+      "paymentCategory": "Payment Category",
+      "categories": {
+        "Credit": [
+          "Self Transfer",
+          "Customer",
+          "Interest",
+          "EMI Amount",
+          "Owners",
+          "Cashback"
+        ],
+        "Debit": [
+          "EMI Amount",
+          "Car Accessories",
+          "Services",
+          "Petrol",
+          "Fastag / Toll",
+          "Owners",
+          "Monthly Parking",
+          "Driver",
+          "Fine / Challan",
+          "Parking (Out places)",
+          "Bank Charges / Tax",
+          "Customer"
+        ]
+      },
+      "date": "Date",
+      "usage": "Usage / Description",
+      "amount": "Amount (₹)",
+      "usagePlaceholder": "e.g., Customer rent or fuel purchase",
+      "amountPlaceholder": "0.00",
+      "cancel": "Cancel",
+      "saveChanges": "Save Changes",
+      "dateValidation": "Choose a transaction date within the selected month."
+    }
+  }
+}

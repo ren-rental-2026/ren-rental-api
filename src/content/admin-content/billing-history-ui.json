@@ -3,6 +3,7 @@
   "ui": {
     "header": {
       "title": "Billing History",
+      "description": "Review invoices, payment statuses, and outstanding balances.",
       "badge": "Billing History",
       "badgeTone": "emerald",
       "exportLabel": "Export Invoices",

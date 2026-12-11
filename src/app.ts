@@ -10,6 +10,7 @@ import { invoicesRouter } from "./routes/invoices.js";
 import { contentRouter } from "./routes/content.js";
 import { inquiriesRouter } from "./routes/inquiries.js";
 import { dashboardRouter } from "./routes/dashboard.js";
+import { financeRouter } from "./routes/finance.js";
 import { customersRouter } from "./routes/customers.js";
 import { vehiclesRouter } from "./routes/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
@@ -59,6 +60,7 @@ export function createApp(
   app.use("/api/v1/reservations", reservationsRouter);
   app.use("/api/v1/invoices", invoicesRouter);
   app.use("/api/v1/dashboard", dashboardRouter);
+  app.use("/api/v1/finance", financeRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
