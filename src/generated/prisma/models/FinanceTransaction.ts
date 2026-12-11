@@ -241,7 +241,7 @@ export type FinanceTransactionGroupByArgs<
 export type FinanceTransactionGroupByOutputType = {
   id: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId: string | null;
   monthId: string;
   date: Date;
   type: $Enums.FinanceTransactionType;
@@ -283,7 +283,8 @@ export type FinanceTransactionWhereInput = {
     Prisma.FinanceTransactionWhereInput | Prisma.FinanceTransactionWhereInput[];
   id?: Prisma.UuidFilter<"FinanceTransaction"> | string;
   reference?: Prisma.StringFilter<"FinanceTransaction"> | string;
-  intakeRequestId?: Prisma.UuidFilter<"FinanceTransaction"> | string;
+  intakeRequestId?:
+    Prisma.UuidNullableFilter<"FinanceTransaction"> | string | null;
   monthId?: Prisma.UuidFilter<"FinanceTransaction"> | string;
   date?: Prisma.DateTimeFilter<"FinanceTransaction"> | Date | string;
   type?:
@@ -305,7 +306,7 @@ export type FinanceTransactionWhereInput = {
 export type FinanceTransactionOrderByWithRelationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
-  intakeRequestId?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   monthId?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
   type?: Prisma.SortOrder;
@@ -354,7 +355,7 @@ export type FinanceTransactionWhereUniqueInput = Prisma.AtLeast<
 export type FinanceTransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder;
   reference?: Prisma.SortOrder;
-  intakeRequestId?: Prisma.SortOrder;
+  intakeRequestId?: Prisma.SortOrderInput | Prisma.SortOrder;
   monthId?: Prisma.SortOrder;
   date?: Prisma.SortOrder;
   type?: Prisma.SortOrder;
@@ -383,7 +384,9 @@ export type FinanceTransactionScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"FinanceTransaction"> | string;
   reference?: Prisma.StringWithAggregatesFilter<"FinanceTransaction"> | string;
   intakeRequestId?:
-    Prisma.UuidWithAggregatesFilter<"FinanceTransaction"> | string;
+    | Prisma.UuidNullableWithAggregatesFilter<"FinanceTransaction">
+    | string
+    | null;
   monthId?: Prisma.UuidWithAggregatesFilter<"FinanceTransaction"> | string;
   date?:
     Prisma.DateTimeWithAggregatesFilter<"FinanceTransaction"> | Date | string;
@@ -405,7 +408,7 @@ export type FinanceTransactionScalarWhereWithAggregatesInput = {
 export type FinanceTransactionCreateInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
   category: string;
@@ -421,7 +424,7 @@ export type FinanceTransactionCreateInput = {
 export type FinanceTransactionUncheckedCreateInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   monthId: string;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
@@ -437,7 +440,8 @@ export type FinanceTransactionUncheckedCreateInput = {
 export type FinanceTransactionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
     | Prisma.EnumFinanceTransactionTypeFieldUpdateOperationsInput
@@ -455,7 +459,8 @@ export type FinanceTransactionUpdateInput = {
 export type FinanceTransactionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   monthId?: Prisma.StringFieldUpdateOperationsInput | string;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
@@ -473,7 +478,7 @@ export type FinanceTransactionUncheckedUpdateInput = {
 export type FinanceTransactionCreateManyInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   monthId: string;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
@@ -489,7 +494,8 @@ export type FinanceTransactionCreateManyInput = {
 export type FinanceTransactionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
     | Prisma.EnumFinanceTransactionTypeFieldUpdateOperationsInput
@@ -506,7 +512,8 @@ export type FinanceTransactionUpdateManyMutationInput = {
 export type FinanceTransactionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   monthId?: Prisma.StringFieldUpdateOperationsInput | string;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
@@ -704,7 +711,7 @@ export type EnumFinanceTransactionTypeFieldUpdateOperationsInput = {
 export type FinanceTransactionCreateWithoutMonthInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
   category: string;
@@ -719,7 +726,7 @@ export type FinanceTransactionCreateWithoutMonthInput = {
 export type FinanceTransactionUncheckedCreateWithoutMonthInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
   category: string;
@@ -784,7 +791,8 @@ export type FinanceTransactionScalarWhereInput = {
     | Prisma.FinanceTransactionScalarWhereInput[];
   id?: Prisma.UuidFilter<"FinanceTransaction"> | string;
   reference?: Prisma.StringFilter<"FinanceTransaction"> | string;
-  intakeRequestId?: Prisma.UuidFilter<"FinanceTransaction"> | string;
+  intakeRequestId?:
+    Prisma.UuidNullableFilter<"FinanceTransaction"> | string | null;
   monthId?: Prisma.UuidFilter<"FinanceTransaction"> | string;
   date?: Prisma.DateTimeFilter<"FinanceTransaction"> | Date | string;
   type?:
@@ -802,7 +810,7 @@ export type FinanceTransactionScalarWhereInput = {
 export type FinanceTransactionCreateManyMonthInput = {
   id?: string;
   reference: string;
-  intakeRequestId: string;
+  intakeRequestId?: string | null;
   date: Date | string;
   type: $Enums.FinanceTransactionType;
   category: string;
@@ -817,7 +825,8 @@ export type FinanceTransactionCreateManyMonthInput = {
 export type FinanceTransactionUpdateWithoutMonthInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
     | Prisma.EnumFinanceTransactionTypeFieldUpdateOperationsInput
@@ -834,7 +843,8 @@ export type FinanceTransactionUpdateWithoutMonthInput = {
 export type FinanceTransactionUncheckedUpdateWithoutMonthInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
     | Prisma.EnumFinanceTransactionTypeFieldUpdateOperationsInput
@@ -851,7 +861,8 @@ export type FinanceTransactionUncheckedUpdateWithoutMonthInput = {
 export type FinanceTransactionUncheckedUpdateManyWithoutMonthInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string;
   reference?: Prisma.StringFieldUpdateOperationsInput | string;
-  intakeRequestId?: Prisma.StringFieldUpdateOperationsInput | string;
+  intakeRequestId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   type?:
     | Prisma.EnumFinanceTransactionTypeFieldUpdateOperationsInput
@@ -1000,7 +1011,7 @@ export type $FinanceTransactionPayload<
     {
       id: string;
       reference: string;
-      intakeRequestId: string;
+      intakeRequestId: string | null;
       monthId: string;
       date: Date;
       type: $Enums.FinanceTransactionType;

@@ -259,20 +259,20 @@ model FinanceMonth {
 }
 
 model FinanceTransaction {
-  id          String                 @id @default(uuid()) @db.Uuid
-  reference   String                 @unique @db.VarChar(40)
-  intakeRequestId String              @unique @db.Uuid
-  monthId     String                 @db.Uuid
-  date        DateTime               @db.Date
-  type        FinanceTransactionType
-  category    String                 @db.VarChar(60)
-  description String                 @db.VarChar(120)
-  amountPaisa Int
-  createdBy   String                 @db.VarChar(200)
-  updatedBy   String                 @db.VarChar(200)
-  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime               @updatedAt @db.Timestamptz(3)
-  month       FinanceMonth           @relation(fields: [monthId], references: [id], onDelete: Restrict)
+  id              String                 @id @default(uuid()) @db.Uuid
+  reference       String                 @unique @db.VarChar(40)
+  intakeRequestId String?                @unique @db.Uuid
+  monthId         String                 @db.Uuid
+  date            DateTime               @db.Date
+  type            FinanceTransactionType
+  category        String                 @db.VarChar(60)
+  description     String                 @db.VarChar(120)
+  amountPaisa     Int
+  createdBy       String                 @db.VarChar(200)
+  updatedBy       String                 @db.VarChar(200)
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @db.Timestamptz(3)
+  month           FinanceMonth           @relation(fields: [monthId], references: [id], onDelete: Restrict)
 
   @@index([monthId, date, id])
 }
