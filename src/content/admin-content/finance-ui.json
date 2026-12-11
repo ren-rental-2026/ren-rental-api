@@ -55,6 +55,12 @@
       "amount": "Amount",
       "action": "Action",
       "editTransaction": "Edit transaction",
+      "deleteTransaction": "Delete transaction",
+      "deleteConfirmationTitle": "Delete this transaction?",
+      "deleteConfirmationMessage": "Delete {usage}? This cannot be undone, and the active month balance will be recalculated.",
+      "cancelDelete": "Cancel",
+      "confirmDeleteTransaction": "Delete transaction",
+      "deletingTransaction": "Deleting...",
       "empty": "No transactions match the current filter."
     },
     "closing": {
