@@ -4,9 +4,13 @@
  */
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-import { ApiError } from "../middleware/errors.js";
-import { customerSchema, idSchema, pageQuerySchema } from "../lib/schemas.js";
+import { prisma } from "../../lib/prisma.js";
+import { ApiError } from "../../middleware/errors.js";
+import {
+  customerSchema,
+  idSchema,
+  pageQuerySchema,
+} from "../../lib/admin/schemas.js";
 export const customersRouter = Router();
 
 customersRouter.get("/", async (req, res) => {

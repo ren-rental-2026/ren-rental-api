@@ -21,14 +21,24 @@
     ├── src/app.ts                    # Express middleware and route mounts
     ├── src/server.ts                 # Node entry, production config, graceful shutdown
     ├── src/worker.ts                 # Cloudflare Worker and Hyperdrive setup
-    ├── src/content/                  # Home/admin/location content; not DB records
+    ├── src/content/                  # Versioned UI content; not DB records
+    │   ├── admin-content/            # Access-protected Admin copy/configuration
+    │   └── home-content/             # Public Home content and locations
     ├── src/generated/prisma/         # Generated client; do not hand edit
-    ├── src/lib/                      # Prisma, Zod schemas, pricing, dates, invoice status
+    ├── src/lib/                      # Shared database and date utilities, Admin helpers
+    ├── src/services/admin/           # Admin workflow/business services
     ├── src/middleware/               # Access, security/request context, error response
-    ├── src/routes/                   # Content, customers, dashboard, drafts, inquiries,
-    │                                 # invoices, reservations and vehicles
-    ├── test/                         # Route, schema, workflow, security and Worker tests
-    ├── UI_API_CONTRACT.md            # UI/API field mapping
+    ├── src/routes/
+    │   ├── admin/                    # Access-protected Admin routes and content
+    │   └── public/                   # Public content and inquiry routes
+    ├── test/                         # Route, helper, workflow, security and Worker tests
+    │   ├── admin/                    # Admin helper and validation tests
+    │   ├── content/                  # Static content tests
+    │   ├── routes/                   # Public and Admin route tests
+    │   └── support/                  # Test-only platform shims and fixtures
+    ├── docs/                              # API repository guide and UI/API contract
+    │   ├── api-repository-guide.md
+    │   └── ui-api-contract.md
     ├── wrangler.jsonc
     ├── prisma.config.ts
     └── package.json / tsconfig.json / vitest.config.ts
@@ -49,11 +59,11 @@
 2. Enforce exact origin allowlist and reject cross-site writes.
 3. Helmet, credentialed CORS, global API rate limit, JSON parser (64 KB max).
 4. Public GET /health.
-5. Content routes, with their own public/staff boundary.
+5. Public Home and locations content routes.
 6. DB request context.
 7. Callback inquiry route with 5 requests / 15 minutes limit.
 8. Cloudflare Access guard for the remaining /api/v1 routes.
-9. Session, drafts, customers, vehicles, reservations, invoices, dashboard.
+9. Session, Admin content, drafts, customers, vehicles, reservations, invoices, dashboard.
 10. Not-found and common error handlers.
 
 The general in-process limiter is 120 requests/minute. It is not a global multi-instance quota; production edge limiting/shared storage is needed for that.
@@ -184,8 +194,8 @@ Customer, vehicle and reservation foreign keys restrict deletion to retain linke
 
 ## 9. Validation, calculations and dates
 
-- src/lib/schemas.ts contains strict Zod contracts, enums, UUID, timestamp, pagination and money constraints.
-- src/lib/pricing.ts calculates all reservation/invoice totals server-side.
+- src/lib/admin/schemas.ts contains strict Zod contracts, enums, UUID, timestamp, pagination and money constraints.
+- src/lib/admin/pricing.ts calculates all reservation/invoice totals server-side.
 - Reservation DAY calculation rounds duration up to hours, then full 24-hour days plus extra hours. KM is planned distance × rate; PACKAGE uses package amount. Terrain surcharge and security deposit are included in reservation total, matching current UI.
 - Invoice KM is odometer distance less included distance. Fixed/custom charges enter line items; discount precedes GST; GST rounds to nearest rupee. Security deposit does not enter invoice total.
 - India month filters translate Asia/Kolkata month boundaries into UTC.
@@ -232,7 +242,7 @@ API capabilities not currently called by UI include session, customer CRUD, draf
 
 The API can paginate, but current UI performs one unpaginated collection request for reservation/invoice history. Omitted page/pageSize currently returns all matching records. Revisit this as data volume grows.
 
-Full field mapping is maintained in UI_API_CONTRACT.md. Confirm both repositories before assuming a form edit or local draft is persisted remotely.
+Full field mapping is maintained in ui-api-contract.md. Confirm both repositories before assuming a form edit or local draft is persisted remotely.
 
 ## 13. Environment and deployment
 

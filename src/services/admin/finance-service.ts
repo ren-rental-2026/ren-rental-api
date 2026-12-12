@@ -2,45 +2,25 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { Router } from "express";
-import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-import { ApiError } from "../middleware/errors.js";
-import { allocatePaymentReference } from "../lib/business-references.js";
+import { allocatePaymentReference } from "../../lib/admin/business-references.js";
+import { prisma } from "../../lib/prisma.js";
+import { ApiError } from "../../middleware/errors.js";
 
 const ACCOUNT_ID = "primary";
-const monthKeySchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
-const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const date = new Date(value + "T00:00:00.000Z");
-    return (
-      !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value
-    );
-  });
-const amountRupeesSchema = z
-  .number()
-  .finite()
-  .positive()
-  .max(20_000_000)
-  .refine((amount) => Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-6);
-const transactionFields = {
-  date: dateSchema,
-  type: z.enum(["Credit", "Debit"]),
-  category: z.string().trim().min(1).max(60),
-  description: z.string().trim().min(1).max(120),
-  amountRupees: amountRupeesSchema,
+
+export type FinanceTransactionInput = {
+  requestId: string;
+  month: string;
+  date: string;
+  type: "Credit" | "Debit";
+  category: string;
+  description: string;
+  amountRupees: number;
 };
-const createTransactionSchema = z.strictObject({
-  requestId: z.uuid(),
-  month: monthKeySchema,
-  ...transactionFields,
-});
-const updateTransactionSchema = z
-  .strictObject(transactionFields)
-  .partial()
-  .refine((value) => Object.keys(value).length > 0);
+
+export type FinanceTransactionUpdate = Partial<
+  Omit<FinanceTransactionInput, "requestId" | "month">
+>;
 
 function toRupees(paisa: number) {
   return paisa / 100;
@@ -108,9 +88,7 @@ function assertDateInMonth(date: string, month: string) {
     );
 }
 
-export const financeRouter = Router();
-financeRouter.get("/", async (req, res) => {
-  const query = z.object({ month: monthKeySchema.optional() }).parse(req.query);
+export async function getFinanceLedger(month?: string) {
   const account = await prisma.financeAccount.findUnique({
     where: { id: ACCOUNT_ID },
     include: {
@@ -131,10 +109,9 @@ financeRouter.get("/", async (req, res) => {
 
   const activeMonth = account.months.find(({ isClosed }) => !isClosed) ?? null;
   const latestMonth = account.months.at(-1)!;
-  const selectedMonthKey =
-    query.month ?? activeMonth?.month ?? latestMonth.month;
+  const selectedMonthKey = month ?? activeMonth?.month ?? latestMonth.month;
   const selectedMonth = account.months.find(
-    ({ month }) => month === selectedMonthKey,
+    ({ month: monthValue }) => monthValue === selectedMonthKey,
   );
   if (!selectedMonth)
     throw new ApiError(
@@ -156,72 +133,66 @@ financeRouter.get("/", async (req, res) => {
   const activeSummary = activeMonth
     ? summarize(activeMonth.transactions, activeMonth.openingBalancePaisa)
     : null;
-  const months = account.months.map((month) => {
-    const summary = summarize(month.transactions, month.openingBalancePaisa);
+  const months = account.months.map((financeMonth) => {
+    const summary = summarize(
+      financeMonth.transactions,
+      financeMonth.openingBalancePaisa,
+    );
     return {
-      month: month.month,
-      openingBalanceRupees: toRupees(month.openingBalancePaisa),
+      month: financeMonth.month,
+      openingBalanceRupees: toRupees(financeMonth.openingBalancePaisa),
       closingBalanceRupees: toRupees(
-        month.isClosed && month.closingBalancePaisa != null
-          ? month.closingBalancePaisa
+        financeMonth.isClosed && financeMonth.closingBalancePaisa != null
+          ? financeMonth.closingBalancePaisa
           : summary.closingBalancePaisa,
       ),
-      isClosed: month.isClosed,
+      isClosed: financeMonth.isClosed,
     };
   });
+  const currentBalancePaisa =
+    activeSummary?.closingBalancePaisa ??
+    latestMonth.closingBalancePaisa ??
+    summarize(latestMonth.transactions, latestMonth.openingBalancePaisa)
+      .closingBalancePaisa;
 
-  res.json({
-    data: {
-      account: {
-        holderName: account.holderName,
-        bankName: account.bankName,
-        accountLabel: account.accountLabel,
-        minimumBalanceRupees: toRupees(account.minimumBalancePaisa),
-      },
-      activeMonth: activeMonth?.month ?? null,
-      selectedMonth: selectedMonth.month,
-      months,
-      isMonthClosed: selectedMonth.isClosed,
-      canCompleteMonth: Boolean(
-        activeMonth && selectedMonth.id === activeMonth.id,
-      ),
-      currentBalanceRupees: toRupees(
-        activeSummary?.closingBalancePaisa ??
-          latestMonth.closingBalancePaisa ??
-          summarize(latestMonth.transactions, latestMonth.openingBalancePaisa)
-            .closingBalancePaisa,
-      ),
-      availableBalanceRupees: toRupees(
-        Math.max(
-          0,
-          (activeSummary?.closingBalancePaisa ??
-            latestMonth.closingBalancePaisa ??
-            summarize(latestMonth.transactions, latestMonth.openingBalancePaisa)
-              .closingBalancePaisa) - account.minimumBalancePaisa,
-        ),
-      ),
-      lastMonthClosingBalanceRupees: toRupees(
-        selectedMonth.openingBalancePaisa,
-      ),
-      summary: {
-        totalCreditRupees: toRupees(selectedSummary.totalCreditPaisa),
-        totalDebitRupees: toRupees(selectedSummary.totalDebitPaisa),
-        netFlowRupees: toRupees(selectedSummary.netFlowPaisa),
-        closingBalanceRupees: toRupees(
-          selectedMonth.isClosed && selectedMonth.closingBalancePaisa != null
-            ? selectedMonth.closingBalancePaisa
-            : selectedSummary.closingBalancePaisa,
-        ),
-      },
-      transactions: selectedMonth.transactions.map(transactionView),
+  return {
+    account: {
+      holderName: account.holderName,
+      bankName: account.bankName,
+      accountLabel: account.accountLabel,
+      minimumBalanceRupees: toRupees(account.minimumBalancePaisa),
     },
-  });
-});
+    activeMonth: activeMonth?.month ?? null,
+    selectedMonth: selectedMonth.month,
+    months,
+    isMonthClosed: selectedMonth.isClosed,
+    canCompleteMonth: Boolean(
+      activeMonth && selectedMonth.id === activeMonth.id,
+    ),
+    currentBalanceRupees: toRupees(currentBalancePaisa),
+    availableBalanceRupees: toRupees(
+      Math.max(0, currentBalancePaisa - account.minimumBalancePaisa),
+    ),
+    lastMonthClosingBalanceRupees: toRupees(selectedMonth.openingBalancePaisa),
+    summary: {
+      totalCreditRupees: toRupees(selectedSummary.totalCreditPaisa),
+      totalDebitRupees: toRupees(selectedSummary.totalDebitPaisa),
+      netFlowRupees: toRupees(selectedSummary.netFlowPaisa),
+      closingBalanceRupees: toRupees(
+        selectedMonth.isClosed && selectedMonth.closingBalancePaisa != null
+          ? selectedMonth.closingBalancePaisa
+          : selectedSummary.closingBalancePaisa,
+      ),
+    },
+    transactions: selectedMonth.transactions.map(transactionView),
+  };
+}
 
-financeRouter.post("/transactions", async (req, res) => {
-  const input = createTransactionSchema.parse(req.body);
+export async function createFinanceTransaction(
+  input: FinanceTransactionInput,
+  actorId: string,
+) {
   assertDateInMonth(input.date, input.month);
-  const actorId = String(res.locals.actorId);
   const transaction = await prisma.$transaction(
     async (tx) => {
       const existing = await tx.financeTransaction.findUnique({
@@ -265,13 +236,14 @@ financeRouter.post("/transactions", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: transactionView(transaction) });
-});
+  return transactionView(transaction);
+}
 
-financeRouter.patch("/transactions/:id", async (req, res) => {
-  const id = z.string().uuid().parse(req.params.id);
-  const input = updateTransactionSchema.parse(req.body);
-  const actorId = String(res.locals.actorId);
+export async function updateFinanceTransaction(
+  id: string,
+  input: FinanceTransactionUpdate,
+  actorId: string,
+) {
   const transaction = await prisma.$transaction(
     async (tx) => {
       const current = await tx.financeTransaction.findUnique({
@@ -314,11 +286,10 @@ financeRouter.patch("/transactions/:id", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.json({ data: transactionView(transaction) });
-});
+  return transactionView(transaction);
+}
 
-financeRouter.delete("/transactions/:id", async (req, res) => {
-  const id = z.string().uuid().parse(req.params.id);
+export async function deleteFinanceTransaction(id: string) {
   await prisma.$transaction(
     async (tx) => {
       const current = await tx.financeTransaction.findUnique({
@@ -345,13 +316,10 @@ financeRouter.delete("/transactions/:id", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(204).end();
-});
+}
 
-financeRouter.post("/months/:month/complete", async (req, res) => {
-  const monthKey = monthKeySchema.parse(req.params.month);
-  const actorId = String(res.locals.actorId);
-  const result = await prisma.$transaction(
+export async function completeFinanceMonth(monthKey: string, actorId: string) {
+  return prisma.$transaction(
     async (tx) => {
       const month = await tx.financeMonth.findFirst({
         where: { accountId: ACCOUNT_ID, month: monthKey },
@@ -393,5 +361,4 @@ financeRouter.post("/months/:month/complete", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.json({ data: result });
-});
+}

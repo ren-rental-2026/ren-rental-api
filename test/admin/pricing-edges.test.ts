@@ -3,9 +3,12 @@
  * GitHub: sathiskumar-c
  */
 import { afterEach, expect, it, vi } from "vitest";
-import { reservationTotal, calculateBilling } from "../src/lib/pricing.js";
-import { reservationQuoteSchema } from "../src/lib/schemas.js";
-import { invoiceStatusWhere } from "../src/lib/invoice-status.js";
+import {
+  reservationTotal,
+  calculateBilling,
+} from "../../src/lib/admin/pricing.js";
+import { reservationQuoteSchema } from "../../src/lib/admin/schemas.js";
+import { invoiceStatusWhere } from "../../src/lib/admin/invoice-status.js";
 const rental = {
   pickupAt: "2027-01-01T00:00:00Z",
   returnAt: "2027-01-02T00:00:00Z",
@@ -18,7 +21,7 @@ const rental = {
   destination: "Town",
 };
 afterEach(() => {
-  vi.doUnmock("../src/content/admin-content/reservation-content.json");
+  vi.doUnmock("../../src/content/admin-content/reservation-content.json");
   vi.resetModules();
 });
 it("rejects reversed dates even when called directly", () => {
@@ -46,10 +49,11 @@ it("includes custom charges in the calculated invoice", () => {
 });
 it("handles a missing terrain configuration with the documented zero surcharge fallback", async () => {
   vi.resetModules();
-  vi.doMock("../src/content/admin-content/reservation-content.json", () => ({
+  vi.doMock("../../src/content/admin-content/reservation-content.json", () => ({
     default: { content: { terrainProfiles: [] } },
   }));
-  const { reservationTotal: total } = await import("../src/lib/pricing.js");
+  const { reservationTotal: total } =
+    await import("../../src/lib/admin/pricing.js");
   expect(total(reservationQuoteSchema.parse(rental))).toBe(1000);
 });
 it("builds explicit paid and void filters", () => {

@@ -2,29 +2,50 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import {
-  invoiceStatusWhere,
-  withCurrentInvoiceStatus,
-} from "../lib/invoice-status.js";
-import { Router } from "express";
-import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-import {
-  idSchema,
-  moneySchema,
-  timestampSchema,
-  invoiceCreateSchema,
-  optionalPageQuerySchema,
-} from "../lib/schemas.js";
-import { ApiError } from "../middleware/errors.js";
-import { indiaMonthRange } from "../lib/dates.js";
-import { calculateBilling } from "../lib/pricing.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import {
   allocatePaymentReference,
   indiaDateKey,
-} from "../lib/business-references.js";
-import type { Prisma } from "../generated/prisma/client.js";
-export const invoicesRouter = Router();
+} from "../../lib/admin/business-references.js";
+import {
+  invoiceStatusWhere,
+  withCurrentInvoiceStatus,
+} from "../../lib/admin/invoice-status.js";
+import { calculateBilling } from "../../lib/admin/pricing.js";
+import { invoiceCreateSchema } from "../../lib/admin/schemas.js";
+import { indiaMonthRange } from "../../lib/dates.js";
+import { prisma } from "../../lib/prisma.js";
+import { ApiError } from "../../middleware/errors.js";
+
+export type InvoiceListQuery = {
+  page?: number;
+  pageSize?: number;
+  sort?: "createdAt" | "issuedAt";
+  order?: "asc" | "desc";
+  status?: "PENDING" | "PAID" | "OVERDUE" | "VOID";
+  reservationId?: string;
+  search?: string;
+  year?: number;
+  month?: number;
+};
+
+type InvoiceIntake = {
+  requestId: string;
+  reservationId: string;
+  dueAt?: Date;
+  intake: unknown;
+};
+
+type InvoicePaymentInput = {
+  method: "CASH" | "UPI";
+  amountRupees: number;
+  paidAt?: Date;
+  externalReference?: string;
+};
+
+export function quoteInvoice(raw: unknown) {
+  return calculateBilling(raw);
+}
 
 async function allocateInvoiceReference(
   tx: Prisma.TransactionClient,
@@ -43,21 +64,7 @@ async function allocateInvoiceReference(
   return `BILL-${issueDate}-${tripDate}-${String(sequence.lastNumber).padStart(2, "0")}`;
 }
 
-invoicesRouter.get("/", async (req, res) => {
-  const query = optionalPageQuerySchema
-    .extend({
-      sort: z.enum(["createdAt", "issuedAt"]).optional(),
-      order: z.enum(["asc", "desc"]).optional(),
-      status: z.enum(["PENDING", "PAID", "OVERDUE", "VOID"]).optional(),
-      reservationId: idSchema.optional(),
-      search: z.string().trim().max(100).optional(),
-      year: z.coerce.number().int().min(2000).max(2200).optional(),
-      month: z.coerce.number().int().min(1).max(12).optional(),
-    })
-    .refine((value) => (value.year == null) === (value.month == null), {
-      message: "Provide both year and month, or neither.",
-    })
-    .parse(req.query);
+export async function listInvoices(query: InvoiceListQuery) {
   const isPaginated = query.page !== undefined || query.pageSize !== undefined;
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
@@ -129,7 +136,7 @@ invoicesRouter.get("/", async (req, res) => {
     items = await prisma.invoice.findMany(findManyArgs);
     total = items.length;
   }
-  res.json({
+  return {
     data: items.map(withCurrentInvoiceStatus),
     pagination: {
       page,
@@ -137,22 +144,12 @@ invoicesRouter.get("/", async (req, res) => {
       total,
       totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
-  });
-});
-invoicesRouter.post("/quote", (req, res) =>
-  res.json({ data: calculateBilling(req.body) }),
-);
-invoicesRouter.post("/intake", async (req, res) => {
-  const envelope = z
-    .strictObject({
-      requestId: z.uuid(),
-      reservationId: idSchema,
-      dueAt: timestampSchema.optional(),
-      intake: z.unknown(),
-    })
-    .parse(req.body);
+  };
+}
+
+export async function createInvoiceIntake(envelope: InvoiceIntake) {
   const totals = calculateBilling(envelope.intake);
-  const item = await prisma.$transaction(
+  return prisma.$transaction(
     async (tx) => {
       const existing = await tx.invoice.findUnique({
         where: { intakeRequestId: envelope.requestId },
@@ -223,10 +220,9 @@ invoicesRouter.post("/intake", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: item });
-});
-invoicesRouter.post("/", async (req, res) => {
-  const input = invoiceCreateSchema.parse(req.body);
+}
+
+export async function createInvoice(input: typeof invoiceCreateSchema._output) {
   const totalRupees =
     input.subtotalRupees + input.taxRupees - input.discountRupees;
   const reservation = await prisma.reservation.findUnique({
@@ -242,7 +238,7 @@ invoicesRouter.post("/", async (req, res) => {
   const reference = await prisma.$transaction((tx) =>
     allocateInvoiceReference(tx, reservation.pickupAt),
   );
-  const item = await prisma.invoice.create({
+  return prisma.invoice.create({
     data: {
       customerSnapshot: {
         fullName: reservation.customer.fullName,
@@ -273,10 +269,9 @@ invoicesRouter.post("/", async (req, res) => {
     },
     include: { lineItems: true },
   });
-  res.status(201).json({ data: item });
-});
-invoicesRouter.get("/:id", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
+}
+
+export async function getInvoice(id: string) {
   const item = await prisma.invoice.findUnique({
     where: { id },
     include: {
@@ -287,25 +282,15 @@ invoicesRouter.get("/:id", async (req, res) => {
   });
   if (!item)
     throw new ApiError(404, "Invoice was not found.", "INVOICE_NOT_FOUND");
-  res.json({ data: withCurrentInvoiceStatus(item) });
-});
-invoicesRouter.post("/:id/payments", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  const input = z
-    .strictObject({
-      method: z.enum(["CASH", "UPI"]),
-      amountRupees: moneySchema.refine((value) => value > 0),
-      paidAt: timestampSchema
-        .refine(
-          (value) => value <= new Date(),
-          "Payment date cannot be in the future.",
-        )
-        .optional(),
-      externalReference: z.string().trim().max(100).optional(),
-    })
-    .parse(req.body);
-  const idempotencyKey = z.string().uuid().parse(req.get("Idempotency-Key"));
-  const result = await prisma.$transaction(
+  return withCurrentInvoiceStatus(item);
+}
+
+export async function recordInvoicePayment(
+  id: string,
+  input: InvoicePaymentInput,
+  idempotencyKey: string,
+) {
+  return prisma.$transaction(
     async (tx) => {
       const invoice = await tx.invoice.findUnique({
         where: { id },
@@ -381,22 +366,10 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: result });
-});
-invoicesRouter.delete("/:id", async () => {
-  throw new ApiError(
-    405,
-    "Invoices are retained for audit. Use an audited void workflow.",
-    "METHOD_NOT_ALLOWED",
-  );
-});
+}
 
-invoicesRouter.post("/:id/void", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  const { reason } = z
-    .strictObject({ reason: z.string().trim().min(1).max(300) })
-    .parse(req.body);
-  const item = await prisma.$transaction(
+export async function voidInvoice(id: string, reason: string) {
+  return prisma.$transaction(
     async (tx) => {
       const invoice = await tx.invoice.findUnique({
         where: { id },
@@ -417,5 +390,4 @@ invoicesRouter.post("/:id/void", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.json({ data: item });
-});
+}

@@ -5,16 +5,17 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { reservationsRouter } from "./routes/reservations.js";
-import { invoicesRouter } from "./routes/invoices.js";
-import { contentRouter } from "./routes/content.js";
-import { inquiriesRouter } from "./routes/inquiries.js";
-import { dashboardRouter } from "./routes/dashboard.js";
-import { financeRouter } from "./routes/finance.js";
-import { customersRouter } from "./routes/customers.js";
-import { vehiclesRouter } from "./routes/vehicles.js";
+import { reservationsRouter } from "./routes/admin/reservations.js";
+import { invoicesRouter } from "./routes/admin/invoices.js";
+import { adminContentRouter } from "./routes/admin/content.js";
+import { publicContentRouter } from "./routes/public/content.js";
+import { inquiriesRouter } from "./routes/public/inquiries.js";
+import { dashboardRouter } from "./routes/admin/dashboard.js";
+import { financeRouter } from "./routes/admin/finance.js";
+import { customersRouter } from "./routes/admin/customers.js";
+import { vehiclesRouter } from "./routes/admin/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
-import { draftsRouter } from "./routes/drafts.js";
+import { draftsRouter } from "./routes/admin/drafts.js";
 import { requireAccess } from "./middleware/access.js";
 import { databaseRequestContext } from "./lib/prisma.js";
 import {
@@ -43,7 +44,7 @@ export function createApp(
   app.get("/health", (_request, response) =>
     response.status(200).json({ status: "ok" }),
   );
-  app.use("/api/v1/content", contentRouter);
+  app.use("/api/v1/content", publicContentRouter);
   app.use("/api", databaseRequestContext);
   app.use(
     "/api/v1/inquiries",
@@ -51,6 +52,7 @@ export function createApp(
     inquiriesRouter,
   );
   app.use("/api/v1", requireAccess);
+  app.use("/api/v1/content", adminContentRouter);
   app.get("/api/v1/session", (_req, res) =>
     res.json({ data: { subject: res.locals.actorId, role: "staff" } }),
   );
