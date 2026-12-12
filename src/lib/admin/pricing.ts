@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { z } from "zod";
-import reservationContent from "../content/admin-content/reservation-content.json" with { type: "json" };
+import reservationContent from "../../content/admin-content/reservation-content.json" with { type: "json" };
 import {
   billingIntakeSchema,
   moneySchema,
@@ -11,7 +11,7 @@ import {
   type reservationQuoteSchema,
   type rentalFields,
 } from "./schemas.js";
-import { ApiError } from "../middleware/errors.js";
+import { ApiError } from "../../middleware/errors.js";
 const terrainProfiles = z
   .object({
     content: z.object({

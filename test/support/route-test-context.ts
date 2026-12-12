@@ -1,0 +1,192 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { beforeEach, vi } from "vitest";
+import type { RequestHandler } from "express";
+const mocks = vi.hoisted(() => {
+  const model = () =>
+    Object.fromEntries(
+      [
+        "findUnique",
+        "findFirst",
+        "findMany",
+        "count",
+        "aggregate",
+        "create",
+        "upsert",
+        "update",
+        "delete",
+      ].map((method) => [method, vi.fn()]),
+    );
+  return {
+    $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
+    reservation: model(),
+    invoice: model(),
+    customer: model(),
+    vehicle: model(),
+    invoicePayment: model(),
+    intakeDraft: model(),
+    customerInquiry: model(),
+    financeAccount: model(),
+    financeMonth: model(),
+    financeTransaction: model(),
+  };
+});
+vi.mock("../../src/lib/prisma.js", () => ({
+  prisma: mocks,
+  databaseRequestContext: (_req, _res, next) => next(),
+}));
+vi.mock("../../src/middleware/access.js", () => ({
+  requireAccess: ((_req, res, next) => {
+    res.locals.actorId = "staff";
+    next();
+  }) satisfies RequestHandler,
+}));
+export const db = mocks;
+export const { app } = await import("../../src/app.js");
+export const id = "11111111-1111-4111-8111-111111111111",
+  key = "22222222-2222-4222-8222-222222222222";
+export const rental = {
+  pickupAt: "2027-01-01T00:00:00Z",
+  returnAt: "2027-01-02T00:00:00Z",
+  billingScheme: "PACKAGE",
+  packageAmountRupees: 1000,
+  paymentMethod: "CASH",
+};
+export const booking = {
+  ...rental,
+  id,
+  reference: "RR-1",
+  customerId: id,
+  vehicleId: key,
+  terrain: "highway",
+  plannedDistanceKm: 100,
+  pickupLocation: "Komarapalayam",
+  destination: "Salem",
+  advancePaidRupees: 0,
+  securityDepositRupees: 0,
+  dispatchChecks: [],
+  currency: "INR",
+  status: "CONFIRMED",
+  pickupAt: new Date(rental.pickupAt),
+  returnAt: new Date(rental.returnAt),
+  updatedAt: new Date(),
+  customer: { fullName: "Person", phoneNumber: "9876543210", email: null },
+  vehicle: { id: key },
+};
+export const billedRental = {
+  ...rental,
+  createdBy: "9432",
+  referredBy: "booked-from-web",
+};
+export const invoiceBody = {
+  reservationId: id,
+  subtotalRupees: 1000,
+  lineItems: [{ description: "Rental", quantity: 1, unitAmountRupees: 1000 }],
+};
+beforeEach(() => {
+  vi.resetAllMocks();
+  db.$transaction.mockImplementation(async (work) =>
+    typeof work === "function" ? work(db) : Promise.all(work),
+  );
+  db.$queryRaw.mockResolvedValue([{ lastNumber: 1 }]);
+  for (const name of [
+    "reservation",
+    "invoice",
+    "customer",
+    "vehicle",
+    "invoicePayment",
+    "intakeDraft",
+    "customerInquiry",
+    "financeAccount",
+    "financeMonth",
+    "financeTransaction",
+  ] as const) {
+    db[name].findMany.mockResolvedValue([]);
+    db[name].count.mockResolvedValue(0);
+    db[name].findUnique.mockResolvedValue(null);
+    db[name].findFirst.mockResolvedValue(null);
+    db[name].create.mockImplementation(async ({ data }) => ({ id, ...data }));
+    db[name].upsert.mockImplementation(async ({ create }) => ({
+      id,
+      ...create,
+    }));
+    db[name].update.mockImplementation(async ({ data }) => ({ id, ...data }));
+    db[name].aggregate.mockResolvedValue({
+      _sum: {
+        totalRupees: null,
+        amountRupees: null,
+        securityDepositRupees: null,
+      },
+      _count: 0,
+    });
+  }
+  db.reservation.findUnique.mockResolvedValue(booking);
+  db.vehicle.findUnique.mockResolvedValue({ active: true });
+  db.invoice.findUnique.mockImplementation(async ({ where }) => {
+    if (where.intakeRequestId) return null;
+    return {
+      id,
+      status: "PENDING",
+      dueAt: null,
+      totalRupees: 1000,
+      payments: [],
+      reservation: { pickupAt: booking.pickupAt },
+    };
+  });
+});
+
+export const financeTransaction = {
+  id,
+  reference: "PAY-11122026-11122026-01",
+  date: new Date("2026-12-02T00:00:00.000Z"),
+  type: "CREDIT" as const,
+  category: "Rent",
+  description: "Customer rent",
+  amountPaisa: 250000,
+  monthId: id,
+  month: { id, month: "2026-12", isClosed: false },
+};
+export const financeMonth = {
+  id,
+  month: "2026-12",
+  openingBalancePaisa: 500000,
+  closingBalancePaisa: null,
+  isClosed: false,
+  transactions: [financeTransaction],
+};
+export const financeAccount = {
+  holderName: "Staff",
+  bankName: "IOB",
+  accountLabel: "Primary",
+  minimumBalancePaisa: 51000,
+  months: [financeMonth],
+};
+
+export function seedFinance(months = [financeMonth]) {
+  db.financeAccount.findUnique.mockResolvedValue({
+    ...financeAccount,
+    months,
+  });
+  db.financeMonth.findUnique.mockResolvedValue(financeMonth);
+  db.financeMonth.findFirst.mockResolvedValue(financeMonth);
+  db.financeMonth.create.mockImplementation(async ({ data }) => ({
+    ...financeMonth,
+    ...data,
+  }));
+  db.financeMonth.update.mockImplementation(async ({ data }) => ({
+    ...financeMonth,
+    ...data,
+  }));
+  db.financeTransaction.findUnique.mockResolvedValue(null);
+  db.financeTransaction.create.mockImplementation(async ({ data }) => ({
+    ...financeTransaction,
+    ...data,
+  }));
+  db.financeTransaction.update.mockImplementation(async ({ data }) => ({
+    ...financeTransaction,
+    ...data,
+  }));
+}

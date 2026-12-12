@@ -2,24 +2,33 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { Router } from "express";
-import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-import { ApiError } from "../middleware/errors.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+import { allocateReservationReference } from "../../lib/admin/business-references.js";
+import { reservationTotal } from "../../lib/admin/pricing.js";
 import {
-  idSchema,
-  optionalPageQuerySchema,
   reservationCreateSchema,
   reservationIntakeSchema,
   reservationQuoteSchema,
   reservationUpdateSchema,
-} from "../lib/schemas.js";
-import { reservationTotal } from "../lib/pricing.js";
-import { indiaMonthRange } from "../lib/dates.js";
-import { allocateReservationReference } from "../lib/business-references.js";
-import type { Prisma } from "../generated/prisma/client.js";
-export const reservationsRouter = Router();
-function withDisplayReference<T extends { reference: string }>(reservation: T) {
+} from "../../lib/admin/schemas.js";
+import { indiaMonthRange } from "../../lib/dates.js";
+import { prisma } from "../../lib/prisma.js";
+import { ApiError } from "../../middleware/errors.js";
+
+export type ReservationListQuery = {
+  page?: number;
+  pageSize?: number;
+  sort?: "createdAt" | "pickupAt" | "totalAmountRupees";
+  order?: "asc" | "desc";
+  status?: "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  search?: string;
+  year?: number;
+  month?: number;
+};
+
+export function withDisplayReference<T extends { reference: string }>(
+  reservation: T,
+) {
   return {
     ...reservation,
     displayReference: reservation.reference.replace(
@@ -29,20 +38,11 @@ function withDisplayReference<T extends { reference: string }>(reservation: T) {
   };
 }
 
-reservationsRouter.get("/", async (req, res) => {
-  const query = optionalPageQuerySchema
-    .extend({
-      sort: z.enum(["createdAt", "pickupAt", "totalAmountRupees"]).optional(),
-      order: z.enum(["asc", "desc"]).optional(),
-      status: z.enum(["CONFIRMED", "COMPLETED", "CANCELLED"]).optional(),
-      search: z.string().trim().max(100).optional(),
-      year: z.coerce.number().int().min(2000).max(2200).optional(),
-      month: z.coerce.number().int().min(1).max(12).optional(),
-    })
-    .refine((value) => (value.year == null) === (value.month == null), {
-      message: "Provide both year and month, or neither.",
-    })
-    .parse(req.query);
+export function quoteReservation(input: typeof reservationQuoteSchema._output) {
+  return reservationTotal(input);
+}
+
+export async function listReservations(query: ReservationListQuery) {
   const isPaginated = query.page !== undefined || query.pageSize !== undefined;
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
@@ -92,7 +92,7 @@ reservationsRouter.get("/", async (req, res) => {
     items = await prisma.reservation.findMany(findManyArgs);
     total = items.length;
   }
-  res.json({
+  return {
     data: items.map(withDisplayReference),
     pagination: {
       page,
@@ -100,12 +100,9 @@ reservationsRouter.get("/", async (req, res) => {
       total,
       totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
-  });
-});
-reservationsRouter.post("/quote", (req, res) => {
-  const input = reservationQuoteSchema.parse(req.body);
-  res.json({ data: { totalAmountRupees: reservationTotal(input) } });
-});
+  };
+}
+
 async function assertVehicleAvailable(
   tx: Prisma.TransactionClient,
   input: { vehicleId: string; pickupAt: Date; returnAt: Date },
@@ -136,8 +133,10 @@ async function assertVehicleAvailable(
       "RESERVATION_OVERLAP",
     );
 }
-reservationsRouter.post("/intake", async (req, res) => {
-  const input = reservationIntakeSchema.parse(req.body);
+
+export async function createReservationIntake(
+  input: typeof reservationIntakeSchema._output,
+) {
   const {
     customer: customerInput,
     vehicleRegistrationNumber,
@@ -145,7 +144,7 @@ reservationsRouter.post("/intake", async (req, res) => {
     ...reservationInput
   } = input;
   const totalAmountRupees = reservationTotal(input);
-  const item = await prisma.$transaction(
+  return prisma.$transaction(
     async (tx) => {
       const existing = await tx.reservation.findUnique({
         where: { intakeRequestId: requestId },
@@ -161,10 +160,10 @@ reservationsRouter.post("/intake", async (req, res) => {
           .replace(/\s/g, "")
           .toUpperCase();
         const [match, duplicate] = await tx.$queryRaw<{ id: string }[]>`
-        SELECT "id" FROM "Vehicle"
-        WHERE regexp_replace(upper("registrationNumber"), '[[:space:]]', '', 'g') = ${registration}
-        LIMIT 2
-      `;
+          SELECT "id" FROM "Vehicle"
+          WHERE regexp_replace(upper("registrationNumber"), '[[:space:]]', '', 'g') = ${registration}
+          LIMIT 2
+        `;
         if (match && !duplicate) {
           vehicle = await tx.vehicle.findUnique({
             where: { id: match.id },
@@ -200,12 +199,10 @@ reservationsRouter.post("/intake", async (req, res) => {
         pickupAt: reservationInput.pickupAt,
         returnAt: reservationInput.returnAt,
       });
-
       const reference = await allocateReservationReference(
         tx,
         reservationInput.pickupAt,
       );
-
       return tx.reservation.create({
         data: {
           ...reservationInput,
@@ -232,12 +229,13 @@ reservationsRouter.post("/intake", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: withDisplayReference(item) });
-});
-reservationsRouter.post("/", async (req, res) => {
-  const input = reservationCreateSchema.parse(req.body);
+}
+
+export async function createReservation(
+  input: typeof reservationCreateSchema._output,
+) {
   const totalAmountRupees = reservationTotal(input);
-  const item = await prisma.$transaction(
+  return prisma.$transaction(
     async (tx) => {
       await assertVehicleAvailable(tx, input);
       const reference = await allocateReservationReference(tx, input.pickupAt);
@@ -248,10 +246,9 @@ reservationsRouter.post("/", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.status(201).json({ data: withDisplayReference(item) });
-});
-reservationsRouter.get("/:id", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
+}
+
+export async function getReservation(id: string) {
   const item = await prisma.reservation.findUnique({
     where: { id },
     include: {
@@ -266,12 +263,14 @@ reservationsRouter.get("/:id", async (req, res) => {
       "Reservation was not found.",
       "RESERVATION_NOT_FOUND",
     );
-  res.json({ data: withDisplayReference(item) });
-});
-reservationsRouter.patch("/:id", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  const input = reservationUpdateSchema.parse(req.body);
-  const item = await prisma.$transaction(
+  return withDisplayReference(item);
+}
+
+export async function updateReservation(
+  id: string,
+  input: typeof reservationUpdateSchema._output,
+) {
+  return prisma.$transaction(
     async (tx) => {
       const existing = await tx.reservation.findUnique({ where: { id } });
       if (!existing)
@@ -313,14 +312,10 @@ reservationsRouter.patch("/:id", async (req, res) => {
     },
     { isolationLevel: "Serializable" },
   );
-  res.json({ data: item });
-});
-reservationsRouter.patch("/:id/status", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  const { status } = z
-    .strictObject({ status: z.literal("COMPLETED") })
-    .parse(req.body);
-  const data = await prisma.$transaction(
+}
+
+export async function completeReservation(id: string) {
+  return prisma.$transaction(
     async (tx) => {
       const existing = await tx.reservation.findUnique({ where: { id } });
       if (!existing)
@@ -337,18 +332,14 @@ reservationsRouter.patch("/:id/status", async (req, res) => {
         );
       return tx.reservation.update({
         where: { id, status: existing.status, updatedAt: existing.updatedAt },
-        data: { status },
+        data: { status: "COMPLETED" },
       });
     },
     { isolationLevel: "Serializable" },
   );
-  res.json({ data });
-});
-reservationsRouter.patch("/:id/cancellation", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  const reason = z
-    .strictObject({ reason: z.string().trim().min(1).max(300) })
-    .parse(req.body).reason;
+}
+
+export async function cancelReservation(id: string, reason: string) {
   const existing = await prisma.reservation.findUnique({ where: { id } });
   if (!existing)
     throw new ApiError(
@@ -362,10 +353,8 @@ reservationsRouter.patch("/:id/cancellation", async (req, res) => {
       "This reservation cannot be cancelled in its current status.",
       "INVALID_STATUS_TRANSITION",
     );
-  res.json({
-    data: await prisma.reservation.update({
-      where: { id, status: existing.status, updatedAt: existing.updatedAt },
-      data: { status: "CANCELLED", cancellationReason: reason },
-    }),
+  return prisma.reservation.update({
+    where: { id, status: existing.status, updatedAt: existing.updatedAt },
+    data: { status: "CANCELLED", cancellationReason: reason },
   });
-});
+}

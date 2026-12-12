@@ -8,10 +8,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "cloudflare:node": fileURLToPath(
-        new URL("./test/cloudflare-node.ts", import.meta.url),
+        new URL("./test/support/cloudflare-node.ts", import.meta.url),
       ),
       "cloudflare:workers": fileURLToPath(
-        new URL("./test/cloudflare-workers.ts", import.meta.url),
+        new URL("./test/support/cloudflare-workers.ts", import.meta.url),
       ),
     },
   },

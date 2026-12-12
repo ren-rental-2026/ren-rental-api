@@ -3,8 +3,8 @@
  * GitHub: sathiskumar-c
  */
 import { Router } from "express";
-import { prisma } from "../lib/prisma.js";
-import { invoiceStatusWhere } from "../lib/invoice-status.js";
+import { prisma } from "../../lib/prisma.js";
+import { invoiceStatusWhere } from "../../lib/admin/invoice-status.js";
 export const dashboardRouter = Router();
 dashboardRouter.get("/summary", async (_req, res) => {
   const now = new Date();

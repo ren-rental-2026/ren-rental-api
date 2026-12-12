@@ -4,10 +4,10 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
-let app: (typeof import("../src/app.js"))["app"];
+let app: (typeof import("../../../src/app.js"))["app"];
 beforeAll(async () => {
   process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
-  ({ app } = await import("../src/app.js"));
+  ({ app } = await import("../../../src/app.js"));
 });
 describe("public API", () => {
   it("responds to health checks without querying the database", async () => {
@@ -31,6 +31,12 @@ describe("public API", () => {
     expect(response.body.data.content.callbackWidget.fields.mobile).toBe(
       "Mobile number",
     );
+  });
+  it("serves locations with public caching", async () => {
+    const response = await request(app).get("/api/v1/content/locations");
+    expect(response.status).toBe(200);
+    expect(response.headers["cache-control"]).toBe("public, max-age=300");
+    expect(response.body.data).toBeDefined();
   });
   it("returns not-found for unknown content and the retired founders endpoint", async () => {
     for (const key of ["unknown", "founders"]) {

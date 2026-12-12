@@ -3,9 +3,9 @@
  * GitHub: sathiskumar-c
  */
 import { Router } from "express";
-import type { Prisma } from "../generated/prisma/client.js";
-import { prisma } from "../lib/prisma.js";
-import { optionalPageQuerySchema } from "../lib/schemas.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
+import { optionalPageQuerySchema } from "../../lib/admin/schemas.js";
 
 const fleetVehicleInclude = (now: Date) =>
   ({

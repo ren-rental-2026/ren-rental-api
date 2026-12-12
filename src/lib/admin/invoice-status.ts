@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import type { Prisma, InvoiceStatus } from "../generated/prisma/client.js";
+import type { Prisma, InvoiceStatus } from "../../generated/prisma/client.js";
 export function invoiceStatusWhere(
   status?: InvoiceStatus,
   now = new Date(),

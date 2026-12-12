@@ -9,14 +9,17 @@ import {
   reservationUpdateSchema,
   invoiceCreateSchema,
   moneySchema,
-} from "../src/lib/schemas.js";
-import { reservationTotal, calculateBilling } from "../src/lib/pricing.js";
-import { indiaMonthRange } from "../src/lib/dates.js";
-import { draftSchema } from "../src/routes/drafts.js";
+} from "../../src/lib/admin/schemas.js";
+import {
+  reservationTotal,
+  calculateBilling,
+} from "../../src/lib/admin/pricing.js";
+import { indiaMonthRange } from "../../src/lib/dates.js";
+import { draftSchema } from "../../src/routes/admin/drafts.js";
 import {
   invoiceStatusWhere,
   withCurrentInvoiceStatus,
-} from "../src/lib/invoice-status.js";
+} from "../../src/lib/admin/invoice-status.js";
 const rental = {
   pickupAt: "2027-01-01T10:00:00+05:30",
   returnAt: "2027-01-02T12:00:00+05:30",

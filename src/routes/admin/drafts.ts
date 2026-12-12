@@ -4,9 +4,9 @@
  */
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../lib/prisma.js";
-import { idSchema, pageQuerySchema } from "../lib/schemas.js";
-import { ApiError } from "../middleware/errors.js";
+import { prisma } from "../../lib/prisma.js";
+import { idSchema, pageQuerySchema } from "../../lib/admin/schemas.js";
+import { ApiError } from "../../middleware/errors.js";
 // Drafts preserve incomplete UI input. Final submission uses the stricter intake schemas.
 const shared = [
   "customerName",

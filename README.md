@@ -75,7 +75,7 @@ DELETE /invoices/:id is intentionally rejected. Financial history is retained. R
 
 ## Contracts and UI mapping
 
-See [UI API contract](UI_API_CONTRACT.md) for every intake group and the frontend mapping. No frontend files were changed to start calling these endpoints in this review.
+See [API repository guide](docs/api-repository-guide.md) for architecture, runtime, routes and operations. See [UI API contract](docs/ui-api-contract.md) for every intake group and the frontend mapping. No frontend files were changed to start calling these endpoints in this review.
 
 List responses: { data: [], pagination: { page, pageSize, total, totalPages } }. Page size is capped at 100; fetch further pages if the UI needs the whole dataset for client-side sorting/filtering. Server filters are optional. Details/writes return { data: ... }. Errors return { error: { code, message, requestId, details? } }.
 

@@ -5,8 +5,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { readdir, readFile } from "node:fs/promises";
 import { z } from "zod";
-import testConfig from "../vitest.config.js";
-import lintConfig from "../eslint.config.js";
+import testConfig from "../../vitest.config.js";
+import lintConfig from "../../eslint.config.js";
 vi.mock("prisma/config", () => ({
   defineConfig: (config: {
     schema?: string;
@@ -38,12 +38,12 @@ it("enforces every coverage metric per authored file", () => {
 });
 it("configures Prisma schema, migrations and external database URL", async () => {
   vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
-  const { default: config } = await import("../prisma.config.js");
+  const { default: config } = await import("../../prisma.config.js");
   expect(config.schema).toContain("prisma/schema.prisma");
   expect(config.migrations?.path).toContain("prisma/migrations");
   expect(config.datasource?.url).toBe(process.env.DATABASE_URL);
 });
-const directory = new URL("../src/content/", import.meta.url);
+const directory = new URL("../../src/content/", import.meta.url);
 const files = (await readdir(directory)).filter((file) =>
   file.endsWith(".json"),
 );

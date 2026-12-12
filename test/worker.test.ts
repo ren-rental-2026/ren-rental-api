@@ -3,8 +3,8 @@
  * GitHub: sathiskumar-c
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { resetCloudflareNodeMock } from "./cloudflare-node.js";
-import { resetCloudflareWorkersMock } from "./cloudflare-workers.js";
+import { resetCloudflareNodeMock } from "./support/cloudflare-node.js";
+import { resetCloudflareWorkersMock } from "./support/cloudflare-workers.js";
 
 const mocks = vi.hoisted(() => ({
   app: { listen: vi.fn() },
@@ -37,7 +37,7 @@ afterEach(() => {
 
 it("starts the worker with local CORS defaults", async () => {
   const worker = await import("../src/worker.js");
-  const { handlerOptions } = await import("./cloudflare-node.js");
+  const { handlerOptions } = await import("./support/cloudflare-node.js");
   const response = await worker.default.fetch(
     new Request("http://localhost/health"),
     {},
@@ -53,7 +53,7 @@ it("starts the worker with local CORS defaults", async () => {
 
 it("applies worker CORS, Hyperdrive, and Access bindings", async () => {
   const { resetCloudflareWorkersMock } =
-    await import("./cloudflare-workers.js");
+    await import("./support/cloudflare-workers.js");
   resetCloudflareWorkersMock({
     CORS_ORIGIN: "https://one.example, , https://two.example ",
     HYPERDRIVE: { connectionString: "postgresql://worker" },
@@ -90,7 +90,7 @@ it.each([
   "skips incomplete Access settings and supports empty CORS origins: %o",
   async (bindings) => {
     const { resetCloudflareWorkersMock } =
-      await import("./cloudflare-workers.js");
+      await import("./support/cloudflare-workers.js");
     resetCloudflareWorkersMock(bindings);
     await import("../src/worker.js");
     expect(mocks.configureAccessGuard).not.toHaveBeenCalled();
