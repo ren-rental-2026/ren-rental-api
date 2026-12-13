@@ -225,6 +225,7 @@ it("returns a repeated payment without inserting again and detects key reuse", a
         idempotencyKey: key,
         amountRupees: 1000,
         method: "CASH",
+        collection: "AFTER_RETURN",
         externalReference: null,
       },
     ],

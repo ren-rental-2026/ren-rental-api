@@ -56,7 +56,10 @@ invoicesRouter.post("/intake", async (req, res) => {
       intake: z.unknown(),
     })
     .parse(req.body);
-  const item = await createInvoiceIntake(envelope);
+  const item = await createInvoiceIntake({
+    ...envelope,
+    recordedById: res.locals.actorId ?? null,
+  });
   res.status(201).json({ data: item });
 });
 
@@ -76,6 +79,7 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
   const input = z
     .strictObject({
       method: z.enum(["CASH", "UPI"]),
+      collection: z.enum(["AT_RETURN", "AFTER_RETURN"]).default("AFTER_RETURN"),
       amountRupees: moneySchema.refine((value) => value > 0),
       paidAt: timestampSchema
         .refine(
@@ -87,7 +91,11 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
     })
     .parse(req.body);
   const idempotencyKey = z.string().uuid().parse(req.get("Idempotency-Key"));
-  const result = await recordInvoicePayment(id, input, idempotencyKey);
+  const result = await recordInvoicePayment(
+    id,
+    { ...input, recordedById: res.locals.actorId ?? null },
+    idempotencyKey,
+  );
   res.status(201).json({ data: result });
 });
 

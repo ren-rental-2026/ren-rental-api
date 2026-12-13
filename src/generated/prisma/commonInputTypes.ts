@@ -575,6 +575,25 @@ export type EnumPaymentMethodFilter<$PrismaModel = never> = {
     Prisma.NestedEnumPaymentMethodFilter<$PrismaModel> | $Enums.PaymentMethod;
 };
 
+export type EnumInvoicePaymentCollectionNullableFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.InvoicePaymentCollection
+    | Prisma.EnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  in?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  notIn?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  not?:
+    | Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>
+    | $Enums.InvoicePaymentCollection
+    | null;
+};
+
 export type EnumPaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
   equals?:
     $Enums.PaymentMethod | Prisma.EnumPaymentMethodFieldRefInput<$PrismaModel>;
@@ -590,6 +609,30 @@ export type EnumPaymentMethodWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>;
   _min?: Prisma.NestedEnumPaymentMethodFilter<$PrismaModel>;
   _max?: Prisma.NestedEnumPaymentMethodFilter<$PrismaModel>;
+};
+
+export type EnumInvoicePaymentCollectionNullableWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.InvoicePaymentCollection
+    | Prisma.EnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  in?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  notIn?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  not?:
+    | Prisma.NestedEnumInvoicePaymentCollectionNullableWithAggregatesFilter<$PrismaModel>
+    | $Enums.InvoicePaymentCollection
+    | null;
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>;
 };
 
 export type JsonFilter<$PrismaModel = never> =
@@ -1246,6 +1289,27 @@ export type NestedEnumPaymentMethodFilter<$PrismaModel = never> = {
     Prisma.NestedEnumPaymentMethodFilter<$PrismaModel> | $Enums.PaymentMethod;
 };
 
+export type NestedEnumInvoicePaymentCollectionNullableFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.InvoicePaymentCollection
+    | Prisma.EnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  in?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  notIn?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  not?:
+    | Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>
+    | $Enums.InvoicePaymentCollection
+    | null;
+};
+
 export type NestedEnumPaymentMethodWithAggregatesFilter<$PrismaModel = never> =
   {
     equals?:
@@ -1264,6 +1328,30 @@ export type NestedEnumPaymentMethodWithAggregatesFilter<$PrismaModel = never> =
     _min?: Prisma.NestedEnumPaymentMethodFilter<$PrismaModel>;
     _max?: Prisma.NestedEnumPaymentMethodFilter<$PrismaModel>;
   };
+
+export type NestedEnumInvoicePaymentCollectionNullableWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.InvoicePaymentCollection
+    | Prisma.EnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  in?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  notIn?:
+    | $Enums.InvoicePaymentCollection[]
+    | Prisma.ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel>
+    | null;
+  not?:
+    | Prisma.NestedEnumInvoicePaymentCollectionNullableWithAggregatesFilter<$PrismaModel>
+    | $Enums.InvoicePaymentCollection
+    | null;
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumInvoicePaymentCollectionNullableFilter<$PrismaModel>;
+};
 
 export type NestedJsonFilter<$PrismaModel = never> =
   | Prisma.PatchUndefined<

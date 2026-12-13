@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => {
       ].map((method) => [method, vi.fn()]),
     );
   return {
+    actorId: "staff" as string | undefined,
     $transaction: vi.fn(),
     $queryRaw: vi.fn(),
     reservation: model(),
@@ -40,7 +41,7 @@ vi.mock("../../src/lib/prisma.js", () => ({
 }));
 vi.mock("../../src/middleware/access.js", () => ({
   requireAccess: ((_req, res, next) => {
-    res.locals.actorId = "staff";
+    res.locals.actorId = mocks.actorId;
     next();
   }) satisfies RequestHandler,
 }));
@@ -88,6 +89,7 @@ export const invoiceBody = {
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.actorId = "staff";
   db.$transaction.mockImplementation(async (work) =>
     typeof work === "function" ? work(db) : Promise.all(work),
   );
@@ -137,6 +139,10 @@ beforeEach(() => {
     };
   });
 });
+
+export function setRouteTestActorId(actorId: string | undefined) {
+  mocks.actorId = actorId;
+}
 
 export const financeTransaction = {
   id,

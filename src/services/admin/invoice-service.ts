@@ -34,13 +34,16 @@ type InvoiceIntake = {
   reservationId: string;
   dueAt?: Date;
   intake: unknown;
+  recordedById?: string | null;
 };
 
 type InvoicePaymentInput = {
   method: "CASH" | "UPI";
+  collection: "AT_RETURN" | "AFTER_RETURN";
   amountRupees: number;
   paidAt?: Date;
   externalReference?: string;
+  recordedById?: string | null;
 };
 
 type InvoiceReservationSnapshotSource = {
@@ -272,11 +275,17 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
         reservation.pickupAt,
       );
       const paymentAmounts = [
-        totals.input.advancePaidRupees,
-        totals.input.returnPaidRupees,
-      ].filter((amount) => amount > 0);
+        {
+          amountRupees: totals.input.advancePaidRupees,
+          collection: "AT_BOOKING" as const,
+        },
+        {
+          amountRupees: totals.input.returnPaidRupees,
+          collection: "AT_RETURN" as const,
+        },
+      ].filter(({ amountRupees }) => amountRupees > 0);
       const payments = [];
-      for (const amountRupees of paymentAmounts) {
+      for (const { amountRupees, collection } of paymentAmounts) {
         const paidAt = new Date();
         payments.push({
           reference: await allocatePaymentReference(
@@ -287,6 +296,8 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
           amountRupees,
           paidAt,
           method: totals.input.paymentMethod!,
+          collection,
+          recordedById: envelope.recordedById,
         });
       }
       return tx.invoice.create({
@@ -421,6 +432,7 @@ export async function recordInvoicePayment(
         if (
           duplicate.amountRupees !== input.amountRupees ||
           duplicate.method !== input.method ||
+          duplicate.collection !== input.collection ||
           duplicate.externalReference !== (input.externalReference ?? null) ||
           (input.paidAt &&
             duplicate.paidAt.getTime() !== input.paidAt.getTime())
@@ -454,9 +466,11 @@ export async function recordInvoicePayment(
           invoiceId: id,
           idempotencyKey,
           method: input.method,
+          collection: input.collection,
           amountRupees: input.amountRupees,
           paidAt,
           externalReference: input.externalReference,
+          recordedById: input.recordedById,
           reference: await allocatePaymentReference(
             tx,
             paidAt,

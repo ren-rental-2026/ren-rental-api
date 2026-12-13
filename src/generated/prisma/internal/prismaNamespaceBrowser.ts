@@ -227,9 +227,11 @@ export const InvoicePaymentScalarFieldEnum = {
   reference: "reference",
   invoiceId: "invoiceId",
   method: "method",
+  collection: "collection",
   amountRupees: "amountRupees",
   paidAt: "paidAt",
   externalReference: "externalReference",
+  recordedById: "recordedById",
   idempotencyKey: "idempotencyKey",
 } as const;
 
