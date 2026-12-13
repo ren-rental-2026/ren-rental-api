@@ -15,7 +15,12 @@ const db = vi.hoisted(() => ({
     update: vi.fn(),
   },
   vehicle: { findUnique: vi.fn() },
-  invoice: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+  invoice: {
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  },
   invoicePayment: { create: vi.fn() },
   intakeDraft: {
     findFirst: vi.fn(),
@@ -80,6 +85,7 @@ beforeEach(() => {
     vehicle: { id: reservation.vehicleId },
   });
   db.reservation.findFirst.mockResolvedValue(null);
+  db.invoice.findFirst.mockResolvedValue(null);
   db.vehicle.findUnique.mockResolvedValue({ active: true });
   db.reservation.create.mockImplementation(async (args) => args.data);
   db.reservation.update.mockImplementation(async (args) => args.data);
@@ -243,6 +249,18 @@ it("returns a repeated payment without inserting again and detects key reuse", a
   expect(db.invoicePayment.create).not.toHaveBeenCalled();
 });
 it("creates intake snapshots and calculated payment records", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...reservation,
+    id,
+    status: "COMPLETED",
+    totalAmountRupees: 2000,
+    pickupAt: new Date(reservation.pickupAt),
+    returnAt: new Date(reservation.returnAt),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    customer: { fullName: "Customer", phoneNumber: "9876543210", email: null },
+    vehicle: { id: reservation.vehicleId },
+  });
   const result = await request(app)
     .post("/api/v1/invoices/intake")
     .send({
