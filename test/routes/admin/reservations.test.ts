@@ -287,6 +287,10 @@ it("cancels open bookings and rejects closed lifecycle operations", async () => 
 it.each([undefined, "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"])(
   "creates an unpaid intake with due date %s",
   async (dueAt) => {
+    db.reservation.findUnique.mockResolvedValue({
+      ...booking,
+      status: "COMPLETED",
+    });
     const response = await request(app)
       .post("/api/v1/invoices/intake")
       .send({

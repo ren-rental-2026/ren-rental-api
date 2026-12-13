@@ -11,6 +11,10 @@ import {
 } from "../../support/route-test-context.js";
 
 it("quotes billing and creates generic invoices with each initial status", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+  });
   expect(
     (await request(app).post("/api/v1/invoices/quote").send(billedRental)).body
       .data.totalRupees,
@@ -34,6 +38,10 @@ it("quotes billing and creates generic invoices with each initial status", async
 });
 
 it("returns an existing invoice intake on retry and handles invoice reference allocation failure", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+  });
   const intake = {
     requestId: "55555555-5555-4555-8555-555555555555",
     reservationId: id,
@@ -53,6 +61,99 @@ it("returns an existing invoice intake on retry and handles invoice reference al
   const retry = await request(app).post("/api/v1/invoices/intake").send(intake);
   expect(retry.status).toBe(201);
   expect(retry.body.data.id).toBe(id);
+});
+
+it("rejects intake when a completed reservation already has an active invoice", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+  });
+  db.invoice.findFirst.mockResolvedValue({
+    id,
+    reference: "BILL-11122026-01012027-01",
+  });
+
+  const response = await request(app).post("/api/v1/invoices/intake").send({
+    requestId: "66666666-6666-4666-8666-666666666666",
+    reservationId: id,
+    intake: billedRental,
+  });
+
+  expect(response.status).toBe(409);
+  expect(response.body.error.code).toBe("INVOICE_ALREADY_EXISTS");
+  expect(db.invoice.create).not.toHaveBeenCalled();
+});
+it("snapshots the linked reservation fields when an invoice is created", async () => {
+  const completedBooking = {
+    ...booking,
+    status: "COMPLETED",
+    vehicleName: "Renault Triber RXT (2026)",
+    vehicleRegistrationNumber: "TN34MC7845",
+    createdBy: "9432",
+    referredBy: "6826",
+    takenBy: "OWNER",
+    selfDrive: false,
+    dailyRateRupees: 2500,
+    extraHourRateRupees: 100,
+    perKmRateRupees: 11,
+    totalAmountRupees: 5500,
+    advancePaidRupees: 1000,
+    securityDepositRupees: 500,
+    paymentMethod: "UPI",
+    paymentCollection: "AT_BOOKING",
+  };
+  db.reservation.findUnique.mockResolvedValue(completedBooking);
+
+  const response = await request(app).post("/api/v1/invoices/intake").send({
+    requestId: "44444444-4444-4444-8444-444444444444",
+    reservationId: id,
+    intake: billedRental,
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.data.intakeSnapshot.reservationSnapshot).toMatchObject({
+    id,
+    reference: "RR-1",
+    createdBy: "9432",
+    referredBy: "6826",
+    takenBy: "OWNER",
+    selfDrive: false,
+    pickupLocation: "Komarapalayam",
+    destination: "Salem",
+    plannedDistanceKm: 100,
+    billingScheme: "PACKAGE",
+    dailyRateRupees: 2500,
+    totalAmountRupees: 5500,
+    advancePaidRupees: 1000,
+    securityDepositRupees: 500,
+    paymentMethod: "UPI",
+    paymentCollection: "AT_BOOKING",
+  });
+});
+
+it("snapshots the linked reservation for invoices created through the generic endpoint", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+    createdBy: "9432",
+    referredBy: "6826",
+    takenBy: "OWNER",
+    selfDrive: false,
+  });
+
+  const response = await request(app)
+    .post("/api/v1/invoices")
+    .send(invoiceBody);
+
+  expect(response.status).toBe(201);
+  expect(response.body.data.intakeSnapshot.reservationSnapshot).toMatchObject({
+    id,
+    reference: "RR-1",
+    createdBy: "9432",
+    referredBy: "6826",
+    takenBy: "OWNER",
+    selfDrive: false,
+  });
 });
 
 it.each([null, { status: "CANCELLED" }])(

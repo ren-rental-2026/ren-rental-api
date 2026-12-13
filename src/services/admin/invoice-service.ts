@@ -43,6 +43,78 @@ type InvoicePaymentInput = {
   externalReference?: string;
 };
 
+type InvoiceReservationSnapshotSource = {
+  id: string;
+  reference: string;
+  customerId: string;
+  vehicleId: string;
+  vehicleName: string | null;
+  vehicleRegistrationNumber: string | null;
+  createdBy: string | null;
+  referredBy: string | null;
+  takenBy: string;
+  selfDrive: boolean;
+  status: string;
+  pickupAt: Date;
+  returnAt: Date;
+  pickupLocation: string;
+  destination: string;
+  terrain: string;
+  plannedDistanceKm: number;
+  billingScheme: string;
+  dailyRateRupees: number | null;
+  extraHourRateRupees: number | null;
+  perKmRateRupees: number | null;
+  packageAmountRupees: number | null;
+  totalAmountRupees: number;
+  advancePaidRupees: number;
+  securityDepositRupees: number;
+  paymentMethod: string | null;
+  paymentCollection: string | null;
+  currency: string;
+  dispatchChecks: string[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+function createInvoiceReservationSnapshot(
+  reservation: InvoiceReservationSnapshotSource,
+) {
+  return {
+    id: reservation.id,
+    reference: reservation.reference,
+    customerId: reservation.customerId,
+    vehicleId: reservation.vehicleId,
+    vehicleName: reservation.vehicleName,
+    vehicleRegistrationNumber: reservation.vehicleRegistrationNumber,
+    createdBy: reservation.createdBy,
+    referredBy: reservation.referredBy,
+    takenBy: reservation.takenBy,
+    selfDrive: reservation.selfDrive,
+    status: reservation.status,
+    pickupAt: reservation.pickupAt,
+    returnAt: reservation.returnAt,
+    pickupLocation: reservation.pickupLocation,
+    destination: reservation.destination,
+    terrain: reservation.terrain,
+    plannedDistanceKm: reservation.plannedDistanceKm,
+    billingScheme: reservation.billingScheme,
+    dailyRateRupees: reservation.dailyRateRupees,
+    extraHourRateRupees: reservation.extraHourRateRupees,
+    perKmRateRupees: reservation.perKmRateRupees,
+    packageAmountRupees: reservation.packageAmountRupees,
+    totalAmountRupees: reservation.totalAmountRupees,
+    advancePaidRupees: reservation.advancePaidRupees,
+    securityDepositRupees: reservation.securityDepositRupees,
+    paymentMethod: reservation.paymentMethod,
+    paymentCollection: reservation.paymentCollection,
+    currency: reservation.currency,
+    dispatchChecks: reservation.dispatchChecks,
+    createdAt: reservation.createdAt,
+    updatedAt: reservation.updatedAt,
+  };
+}
+
 export function quoteInvoice(raw: unknown) {
   return calculateBilling(raw);
 }
@@ -147,6 +219,41 @@ export async function listInvoices(query: InvoiceListQuery) {
   };
 }
 
+async function getCompletedReservationForInvoice(
+  tx: Prisma.TransactionClient,
+  reservationId: string,
+) {
+  const reservation = await tx.reservation.findUnique({
+    where: { id: reservationId },
+    include: { customer: true, vehicle: true },
+  });
+  if (!reservation)
+    throw new ApiError(
+      409,
+      "A valid reservation is required for billing.",
+      "INVALID_RESERVATION",
+    );
+  if (reservation.status !== "COMPLETED")
+    throw new ApiError(
+      409,
+      "The reservation must be marked completed before a final bill can be created.",
+      "RESERVATION_NOT_COMPLETED",
+    );
+
+  const existingInvoice = await tx.invoice.findFirst({
+    where: { reservationId, status: { not: "VOID" } },
+    select: { id: true, reference: true },
+  });
+  if (existingInvoice)
+    throw new ApiError(
+      409,
+      `An active bill (${existingInvoice.reference}) already exists for this reservation.`,
+      "INVOICE_ALREADY_EXISTS",
+    );
+
+  return reservation;
+}
+
 export async function createInvoiceIntake(envelope: InvoiceIntake) {
   const totals = calculateBilling(envelope.intake);
   return prisma.$transaction(
@@ -156,16 +263,10 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
         include: { lineItems: true, payments: true },
       });
       if (existing) return existing;
-      const reservation = await tx.reservation.findUnique({
-        where: { id: envelope.reservationId },
-        include: { customer: true, vehicle: true },
-      });
-      if (!reservation || reservation.status === "CANCELLED")
-        throw new ApiError(
-          409,
-          "A valid reservation is required for billing.",
-          "INVALID_RESERVATION",
-        );
+      const reservation = await getCompletedReservationForInvoice(
+        tx,
+        envelope.reservationId,
+      );
       const reference = await allocateInvoiceReference(
         tx,
         reservation.pickupAt,
@@ -205,7 +306,13 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
               : envelope.dueAt && envelope.dueAt < new Date()
                 ? "OVERDUE"
                 : "PENDING",
-          intakeSnapshot: JSON.parse(JSON.stringify(totals.input)),
+          intakeSnapshot: JSON.parse(
+            JSON.stringify({
+              ...totals.input,
+              reservationSnapshot:
+                createInvoiceReservationSnapshot(reservation),
+            }),
+          ),
           customerSnapshot: {
             fullName: reservation.customer.fullName,
             phoneNumber: reservation.customer.phoneNumber,
@@ -225,50 +332,56 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
 export async function createInvoice(input: typeof invoiceCreateSchema._output) {
   const totalRupees =
     input.subtotalRupees + input.taxRupees - input.discountRupees;
-  const reservation = await prisma.reservation.findUnique({
-    where: { id: input.reservationId },
-    include: { customer: true, vehicle: true },
-  });
-  if (!reservation || reservation.status === "CANCELLED")
-    throw new ApiError(
-      409,
-      "A valid reservation is required.",
-      "INVALID_RESERVATION",
-    );
-  const reference = await prisma.$transaction((tx) =>
-    allocateInvoiceReference(tx, reservation.pickupAt),
-  );
-  return prisma.invoice.create({
-    data: {
-      customerSnapshot: {
-        fullName: reservation.customer.fullName,
-        phoneNumber: reservation.customer.phoneNumber,
-        email: reservation.customer.email,
-      },
-      vehicleSnapshot: JSON.parse(JSON.stringify(reservation.vehicle)),
-      status:
-        totalRupees === 0
-          ? "PAID"
-          : input.dueAt && input.dueAt < new Date()
-            ? "OVERDUE"
-            : "PENDING",
-      reference,
-      reservationId: input.reservationId,
-      dueAt: input.dueAt,
-      subtotalRupees: input.subtotalRupees,
-      taxRupees: input.taxRupees,
-      discountRupees: input.discountRupees,
-      totalRupees,
-      currency: input.currency,
-      lineItems: {
-        create: input.lineItems.map((line) => ({
-          ...line,
-          amountRupees: line.quantity * line.unitAmountRupees,
-        })),
-      },
+  return prisma.$transaction(
+    async (tx) => {
+      const reservation = await getCompletedReservationForInvoice(
+        tx,
+        input.reservationId,
+      );
+      const reference = await allocateInvoiceReference(
+        tx,
+        reservation.pickupAt,
+      );
+      return tx.invoice.create({
+        data: {
+          customerSnapshot: {
+            fullName: reservation.customer.fullName,
+            phoneNumber: reservation.customer.phoneNumber,
+            email: reservation.customer.email,
+          },
+          vehicleSnapshot: JSON.parse(JSON.stringify(reservation.vehicle)),
+          intakeSnapshot: JSON.parse(
+            JSON.stringify({
+              reservationSnapshot:
+                createInvoiceReservationSnapshot(reservation),
+            }),
+          ),
+          status:
+            totalRupees === 0
+              ? "PAID"
+              : input.dueAt && input.dueAt < new Date()
+                ? "OVERDUE"
+                : "PENDING",
+          reference,
+          reservationId: input.reservationId,
+          dueAt: input.dueAt,
+          subtotalRupees: input.subtotalRupees,
+          taxRupees: input.taxRupees,
+          discountRupees: input.discountRupees,
+          totalRupees,
+          currency: input.currency,
+          lineItems: {
+            create: input.lineItems.map((line) => ({
+              ...line,
+              amountRupees: line.quantity * line.unitAmountRupees,
+            })),
+          },
+        },
+        include: { lineItems: true },
+      });
     },
-    include: { lineItems: true },
-  });
+    { isolationLevel: "Serializable" },
+  );
 }
 
 export async function getInvoice(id: string) {
