@@ -30,7 +30,7 @@ invoicesRouter.get("/", async (req, res) => {
     .extend({
       sort: z.enum(["createdAt", "issuedAt"]).optional(),
       order: z.enum(["asc", "desc"]).optional(),
-      status: z.enum(["PENDING", "PAID", "OVERDUE", "VOID"]).optional(),
+      status: z.enum(["PENDING", "PAID", "VOID"]).optional(),
       reservationId: idSchema.optional(),
       search: z.string().trim().max(100).optional(),
       year: z.coerce.number().int().min(2000).max(2200).optional(),

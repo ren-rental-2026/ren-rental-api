@@ -9,7 +9,7 @@
       "exportLabel": "Export Invoices",
       "createLabel": "Create Invoice",
       "createIcon": "receipt_long",
-      "createPath": "/admin/billing"
+      "createPath": "/admin/invoices/new"
     },
     "search": {
       "id": "invoiceSearch",
@@ -29,8 +29,8 @@
         "label": "Pending"
       },
       {
-        "value": "OVERDUE",
-        "label": "Overdue"
+        "value": "VOID",
+        "label": "Voided"
       }
     ],
     "table": {
@@ -39,10 +39,9 @@
         "Invoice Ref",
         "Client Identity",
         "Reservation Ref",
-        "Issued Date",
-        "Due Date",
+        "Created Date",
         "Net Total",
-        "Payment Status",
+        "Invoice Status",
         "Actions"
       ],
       "caption": "Displaying ledger entries",
@@ -79,12 +78,10 @@
         "currency": "₹"
       },
       {
-        "label": "Overdue",
-        "value": "6,500",
-        "icon": "warning",
-        "left": "4 overdue invoices",
-        "right": "Follow-up required",
-        "tone": "rose",
+        "label": "Average Invoice Value",
+        "value": "0",
+        "icon": "calculate",
+        "left": "Per active invoice",
         "currency": "₹"
       }
     ],
@@ -96,16 +93,11 @@
         "iconSize": true
       },
       {
-        "id": "print",
-        "title": "Print Invoice",
-        "icon": "print",
-        "iconSize": true
-      },
-      {
-        "id": "download",
-        "title": "Download PDF",
-        "icon": "download",
-        "iconSize": true
+        "id": "void",
+        "title": "Void Invoice",
+        "icon": "block",
+        "iconSize": true,
+        "ariaLabel": "Void invoice"
       }
     ],
     "copy": {
@@ -138,7 +130,18 @@
       "roundOffAmount": "- ₹0.00",
       "totalSettled": "Total Settled:",
       "invoiceTerms": "This invoice was generated electronically. No signature is required.",
-      "ledgerStatementSuccessfullyExported": "Invoice list exported successfully"
+      "ledgerStatementSuccessfullyExported": "Invoice list exported successfully",
+      "voidEyebrow": "Invoice correction",
+      "voidTitle": "Void this invoice?",
+      "voidMessage": "Invoice {invoiceId} will be marked as void and removed from active billing totals. This action is retained in the audit history.",
+      "voidReasonLabel": "Reason for voiding",
+      "voidReasonPlaceholder": "Explain why this invoice is being voided",
+      "voidReasonValidation": "Enter a reason using 1 to 300 characters.",
+      "voidCancel": "Keep invoice",
+      "voidConfirm": "Void invoice",
+      "voidSubmitting": "Voiding…",
+      "voidSuccess": "Invoice voided and removed from active billing.",
+      "voidFailure": "The invoice could not be voided. Try again."
     }
   }
 }

@@ -52,7 +52,6 @@ export type InvoicePaymentCollection =
 export const InvoiceStatus = {
   PENDING: "PENDING",
   PAID: "PAID",
-  OVERDUE: "OVERDUE",
   VOID: "VOID",
 } as const;
 

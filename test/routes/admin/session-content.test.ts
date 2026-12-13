@@ -67,6 +67,41 @@ it("returns session identity and protected content", async () => {
       },
     },
   });
+  const screens = admin.body.data.content.screens;
+  expect(screens.reservation.greeting.statusLabels).toMatchObject({
+    CONFIRMED: "Reservation confirmed",
+    COMPLETED: "Trip completed",
+    CANCELLED: "Reservation cancelled",
+  });
+  expect(screens.reservation.displayText.preview.referencePending).toBe(
+    "Will be assigned after successful booking",
+  );
+  expect(screens.billing.displayText.fields).toMatchObject({
+    paymentReference: { label: "Transaction Reference (Optional)" },
+    paymentCollection: {
+      label: "Payment Collected",
+      atReturn: "At Return",
+      afterReturn: "After Return",
+    },
+    paymentReceivedInFull: {
+      label: "Paid in full",
+      enabled: expect.any(String),
+    },
+  });
+  expect(screens.billing.displayText.actions).toMatchObject({
+    markAsPaid: "Mark as paid",
+    cancelPayment: "Cancel",
+    confirmPayment: "Confirm payment",
+    recordingPayment: expect.any(String),
+  });
+  expect(screens.billing.displayText.preview).toMatchObject({
+    markPaidTitle: expect.any(String),
+    greeting: { title: "Final bill for" },
+    paymentStatusLabels: { PAID: "Paid in full" },
+  });
+  expect(screens.reservationHistory.table.columns).toContain("Client Identity");
+  expect(screens.billingHistory.table.columns).toContain("Created Date");
+  expect(screens.billingHistory.table.columns).not.toContain("Due Date");
   expect((await request(app).get("/missing")).status).toBe(404);
 });
 

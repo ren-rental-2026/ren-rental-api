@@ -11,7 +11,7 @@ import {
   setRouteTestActorId,
 } from "../../support/route-test-context.js";
 
-it("quotes billing and creates generic invoices with each initial status", async () => {
+it("quotes billing and creates generic invoices with paid or pending status", async () => {
   db.reservation.findUnique.mockResolvedValue({
     ...booking,
     status: "COMPLETED",
@@ -22,7 +22,7 @@ it("quotes billing and creates generic invoices with each initial status", async
   ).toBe(1000);
   for (const [extras, status] of [
     [{}, "PENDING"],
-    [{ dueAt: "2020-01-01T00:00:00Z" }, "OVERDUE"],
+    [{ dueAt: "2020-01-01T00:00:00Z" }, "PENDING"],
     [{ dueAt: "2099-01-01T00:00:00Z" }, "PENDING"],
     [{ discountRupees: 1000 }, "PAID"],
   ] as const) {
@@ -229,11 +229,7 @@ it.each([null, new Date("2099-01-01"), new Date(0)])(
         .send({ method: "CASH", amountRupees, paidAt: "2020-01-01T00:00:00Z" });
       expect(response.status).toBe(201);
       expect(response.body.data.invoice.status).toBe(
-        amountRupees === 900
-          ? "PAID"
-          : dueAt?.getTime() === 0
-            ? "OVERDUE"
-            : "PENDING",
+        amountRupees === 900 ? "PAID" : "PENDING",
       );
     }
   },

@@ -43,7 +43,6 @@ enum InvoicePaymentCollection {
 enum InvoiceStatus {
   PENDING
   PAID
-  OVERDUE
   VOID
 }
 

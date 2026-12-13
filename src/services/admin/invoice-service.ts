@@ -22,7 +22,7 @@ export type InvoiceListQuery = {
   pageSize?: number;
   sort?: "createdAt" | "issuedAt";
   order?: "asc" | "desc";
-  status?: "PENDING" | "PAID" | "OVERDUE" | "VOID";
+  status?: "PENDING" | "PAID" | "VOID";
   reservationId?: string;
   search?: string;
   year?: number;
@@ -311,12 +311,7 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
           taxRupees: totals.taxRupees,
           discountRupees: totals.input.discountRupees,
           totalRupees: totals.totalRupees,
-          status:
-            totals.balanceRupees === 0
-              ? "PAID"
-              : envelope.dueAt && envelope.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+          status: totals.balanceRupees === 0 ? "PAID" : "PENDING",
           intakeSnapshot: JSON.parse(
             JSON.stringify({
               ...totals.input,
@@ -367,12 +362,7 @@ export async function createInvoice(input: typeof invoiceCreateSchema._output) {
                 createInvoiceReservationSnapshot(reservation),
             }),
           ),
-          status:
-            totalRupees === 0
-              ? "PAID"
-              : input.dueAt && input.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+          status: totalRupees === 0 ? "PAID" : "PENDING",
           reference,
           reservationId: input.reservationId,
           dueAt: input.dueAt,
@@ -484,9 +474,7 @@ export async function recordInvoicePayment(
           status:
             alreadyPaid + input.amountRupees === invoice.totalRupees
               ? "PAID"
-              : invoice.dueAt && invoice.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+              : "PENDING",
         },
       });
       return { payment, invoice: updatedInvoice };
@@ -504,7 +492,7 @@ export async function voidInvoice(id: string, reason: string) {
       });
       if (!invoice)
         throw new ApiError(404, "Invoice was not found.", "INVOICE_NOT_FOUND");
-      if (invoice.status === "VOID" || invoice.payments.length)
+      if (invoice.status !== "PENDING" || invoice.payments.length)
         throw new ApiError(
           409,
           "Only unpaid, non-void invoices can be voided.",

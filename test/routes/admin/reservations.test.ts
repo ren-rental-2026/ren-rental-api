@@ -300,9 +300,7 @@ it.each([undefined, "2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"])(
         intake: { ...billedRental, paymentMethod: undefined },
       });
     expect(response.status).toBe(201);
-    expect(response.body.data.status).toBe(
-      dueAt?.startsWith("2020") ? "OVERDUE" : "PENDING",
-    );
+    expect(response.body.data.status).toBe("PENDING");
   },
 );
 
