@@ -40,10 +40,18 @@ export const PaymentCollection = {
 export type PaymentCollection =
   (typeof PaymentCollection)[keyof typeof PaymentCollection];
 
+export const InvoicePaymentCollection = {
+  AT_BOOKING: "AT_BOOKING",
+  AT_RETURN: "AT_RETURN",
+  AFTER_RETURN: "AFTER_RETURN",
+} as const;
+
+export type InvoicePaymentCollection =
+  (typeof InvoicePaymentCollection)[keyof typeof InvoicePaymentCollection];
+
 export const InvoiceStatus = {
   PENDING: "PENDING",
   PAID: "PAID",
-  OVERDUE: "OVERDUE",
   VOID: "VOID",
 } as const;
 

@@ -22,7 +22,7 @@ export type InvoiceListQuery = {
   pageSize?: number;
   sort?: "createdAt" | "issuedAt";
   order?: "asc" | "desc";
-  status?: "PENDING" | "PAID" | "OVERDUE" | "VOID";
+  status?: "PENDING" | "PAID" | "VOID";
   reservationId?: string;
   search?: string;
   year?: number;
@@ -34,13 +34,16 @@ type InvoiceIntake = {
   reservationId: string;
   dueAt?: Date;
   intake: unknown;
+  recordedById?: string | null;
 };
 
 type InvoicePaymentInput = {
   method: "CASH" | "UPI";
+  collection: "AT_RETURN" | "AFTER_RETURN";
   amountRupees: number;
   paidAt?: Date;
   externalReference?: string;
+  recordedById?: string | null;
 };
 
 type InvoiceReservationSnapshotSource = {
@@ -272,11 +275,17 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
         reservation.pickupAt,
       );
       const paymentAmounts = [
-        totals.input.advancePaidRupees,
-        totals.input.returnPaidRupees,
-      ].filter((amount) => amount > 0);
+        {
+          amountRupees: totals.input.advancePaidRupees,
+          collection: "AT_BOOKING" as const,
+        },
+        {
+          amountRupees: totals.input.returnPaidRupees,
+          collection: "AT_RETURN" as const,
+        },
+      ].filter(({ amountRupees }) => amountRupees > 0);
       const payments = [];
-      for (const amountRupees of paymentAmounts) {
+      for (const { amountRupees, collection } of paymentAmounts) {
         const paidAt = new Date();
         payments.push({
           reference: await allocatePaymentReference(
@@ -287,6 +296,8 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
           amountRupees,
           paidAt,
           method: totals.input.paymentMethod!,
+          collection,
+          recordedById: envelope.recordedById,
         });
       }
       return tx.invoice.create({
@@ -300,12 +311,7 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
           taxRupees: totals.taxRupees,
           discountRupees: totals.input.discountRupees,
           totalRupees: totals.totalRupees,
-          status:
-            totals.balanceRupees === 0
-              ? "PAID"
-              : envelope.dueAt && envelope.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+          status: totals.balanceRupees === 0 ? "PAID" : "PENDING",
           intakeSnapshot: JSON.parse(
             JSON.stringify({
               ...totals.input,
@@ -356,12 +362,7 @@ export async function createInvoice(input: typeof invoiceCreateSchema._output) {
                 createInvoiceReservationSnapshot(reservation),
             }),
           ),
-          status:
-            totalRupees === 0
-              ? "PAID"
-              : input.dueAt && input.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+          status: totalRupees === 0 ? "PAID" : "PENDING",
           reference,
           reservationId: input.reservationId,
           dueAt: input.dueAt,
@@ -421,6 +422,7 @@ export async function recordInvoicePayment(
         if (
           duplicate.amountRupees !== input.amountRupees ||
           duplicate.method !== input.method ||
+          duplicate.collection !== input.collection ||
           duplicate.externalReference !== (input.externalReference ?? null) ||
           (input.paidAt &&
             duplicate.paidAt.getTime() !== input.paidAt.getTime())
@@ -454,9 +456,11 @@ export async function recordInvoicePayment(
           invoiceId: id,
           idempotencyKey,
           method: input.method,
+          collection: input.collection,
           amountRupees: input.amountRupees,
           paidAt,
           externalReference: input.externalReference,
+          recordedById: input.recordedById,
           reference: await allocatePaymentReference(
             tx,
             paidAt,
@@ -470,9 +474,7 @@ export async function recordInvoicePayment(
           status:
             alreadyPaid + input.amountRupees === invoice.totalRupees
               ? "PAID"
-              : invoice.dueAt && invoice.dueAt < new Date()
-                ? "OVERDUE"
-                : "PENDING",
+              : "PENDING",
         },
       });
       return { payment, invoice: updatedInvoice };
@@ -490,7 +492,7 @@ export async function voidInvoice(id: string, reason: string) {
       });
       if (!invoice)
         throw new ApiError(404, "Invoice was not found.", "INVOICE_NOT_FOUND");
-      if (invoice.status === "VOID" || invoice.payments.length)
+      if (invoice.status !== "PENDING" || invoice.payments.length)
         throw new ApiError(
           409,
           "Only unpaid, non-void invoices can be voided.",

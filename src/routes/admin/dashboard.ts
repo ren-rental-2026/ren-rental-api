@@ -18,11 +18,9 @@ dashboardRouter.get("/summary", async (_req, res) => {
     invoiced,
     paid,
     pending,
-    overdue,
     customers,
     collected,
     pendingPayments,
-    overduePayments,
   ] = await prisma.$transaction(
     [
       prisma.reservation.count(),
@@ -57,19 +55,10 @@ dashboardRouter.get("/summary", async (_req, res) => {
         _sum: { totalRupees: true },
         _count: true,
       }),
-      prisma.invoice.aggregate({
-        where: invoiceStatusWhere("OVERDUE"),
-        _sum: { totalRupees: true },
-        _count: true,
-      }),
       prisma.customer.count(),
       prisma.invoicePayment.aggregate({ _sum: { amountRupees: true } }),
       prisma.invoicePayment.aggregate({
         where: { invoice: invoiceStatusWhere("PENDING") },
-        _sum: { amountRupees: true },
-      }),
-      prisma.invoicePayment.aggregate({
-        where: { invoice: invoiceStatusWhere("OVERDUE") },
         _sum: { amountRupees: true },
       }),
     ],
@@ -90,10 +79,6 @@ dashboardRouter.get("/summary", async (_req, res) => {
         pendingAmountRupees:
           (pending._sum.totalRupees ?? 0) -
           (pendingPayments._sum.amountRupees ?? 0),
-        overdue: overdue._count,
-        overdueAmountRupees:
-          (overdue._sum.totalRupees ?? 0) -
-          (overduePayments._sum.amountRupees ?? 0),
       },
     },
   });

@@ -196,6 +196,22 @@
           "label": "Payment Method",
           "placeholder": "Select payment method"
         },
+        "paymentReference": {
+          "label": "Transaction Reference (Optional)",
+          "placeholder": "Enter UPI or receipt reference"
+        },
+        "paymentCollection": {
+          "label": "Payment Collected",
+          "atReturn": "At Return",
+          "afterReturn": "After Return"
+        },
+        "paymentReceivedInFull": {
+          "label": "Paid in full",
+          "yes": "Yes",
+          "no": "No",
+          "help": "Leave off to create this bill as pending.",
+          "enabled": "The remaining balance of {amount} will be recorded as paid."
+        },
         "discount": {
           "label": "Discount (₹)",
           "placeholder": "Enter discount amount"
@@ -256,7 +272,11 @@
         "preview": "Preview Bill",
         "createBill": "Create Final Bill",
         "closePreview": "Close",
-        "printPdf": "Print / Save PDF"
+        "printPdf": "Download",
+        "markAsPaid": "Mark as paid",
+        "cancelPayment": "Cancel",
+        "confirmPayment": "Confirm payment",
+        "recordingPayment": "Recording payment…"
       },
       "messages": {
         "draftSaved": "Draft saved on this device.",
@@ -265,6 +285,9 @@
         "durationUnavailable": "Duration not calculated",
         "returnBeforePickup": "Return must be after pickup.",
         "paymentMethodRequired": "Select the payment method for the amount received.",
+        "invoiceAlreadyPaid": "This invoice has no remaining balance.",
+        "paymentRecorded": "Payment recorded. The invoice is now paid.",
+        "paymentFailed": "Could not record the payment. Try again.",
         "automaticCalculation": "Amounts calculate automatically"
       },
       "preview": {
@@ -272,10 +295,29 @@
         "eyebrow": "REN RENTAL · BILLING",
         "title": "Final Bill Preview",
         "description": "This bill preview is read-only.",
+        "markPaidTitle": "Record final payment",
+        "markPaidDescription": "Confirm how the remaining balance was received.",
         "brandName": "Ren Rental",
         "tagline": "PREMIUM SELF-DRIVE RENTALS",
         "documentTitle": "FINAL RENTAL BILL",
         "defaultInvoiceReference": "Rental invoice",
+        "greeting": {
+          "eyebrow": "REN RENTAL · BILLING SUMMARY",
+          "title": "Final bill for",
+          "fallbackCustomer": "your trip",
+          "description": "Thank you for choosing Ren Rental. This bill summarizes your completed trip and its charges.",
+          "invoiceReferenceLabel": "Invoice reference",
+          "invoiceReferencePending": "Invoice reference pending",
+          "reservationLabel": "RESERVATION",
+          "vehicleLabel": "VEHICLE",
+          "paymentLabel": "PAYMENT STATUS"
+        },
+        "paymentStatusLabels": {
+          "PAID": "Paid in full",
+          "PENDING": "Payment pending",
+          "VOID": "Voided",
+          "PREVIEW": "Bill preview"
+        },
         "fields": {
           "customerEmail": "Customer Email",
           "billingScheme": "Billing Scheme",

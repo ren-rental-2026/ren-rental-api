@@ -34,10 +34,15 @@ enum PaymentCollection {
   AT_PICKUP
 }
 
+enum InvoicePaymentCollection {
+  AT_BOOKING
+  AT_RETURN
+  AFTER_RETURN
+}
+
 enum InvoiceStatus {
   PENDING
   PAID
-  OVERDUE
   VOID
 }
 
@@ -183,14 +188,16 @@ model InvoiceLineItem {
 }
 
 model InvoicePayment {
-  id                String        @id @default(uuid()) @db.Uuid
-  reference         String        @unique @db.VarChar(40)
-  invoiceId         String        @db.Uuid
+  id                String                    @id @default(uuid()) @db.Uuid
+  reference         String                    @unique @db.VarChar(40)
+  invoiceId         String                    @db.Uuid
   method            PaymentMethod
+  collection        InvoicePaymentCollection?
   amountRupees      Int
-  paidAt            DateTime      @default(now()) @db.Timestamptz(3)
-  externalReference String?       @db.VarChar(100)
-  invoice           Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  paidAt            DateTime                  @default(now()) @db.Timestamptz(3)
+  externalReference String?                   @db.VarChar(100)
+  recordedById      String?                   @db.VarChar(80)
+  invoice           Invoice                   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   idempotencyKey String? @db.VarChar(80)
 

@@ -203,13 +203,13 @@ it("requires payment idempotency and rejects overpayment", async () => {
   ).toBe(400);
   expect(db.invoicePayment.create).not.toHaveBeenCalled();
 });
-it("records partial payments without clearing overdue status", async () => {
+it("keeps partial payment invoices pending until the balance is paid", async () => {
   const result = await request(app)
     .post("/api/v1/invoices/" + id + "/payments")
     .set("Idempotency-Key", key)
     .send({ method: "UPI", amountRupees: 400 });
   expect(result.status).toBe(201);
-  expect(result.body.data.invoice.status).toBe("OVERDUE");
+  expect(result.body.data.invoice.status).toBe("PENDING");
   expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {
     isolationLevel: "Serializable",
   });
@@ -225,6 +225,7 @@ it("returns a repeated payment without inserting again and detects key reuse", a
         idempotencyKey: key,
         amountRupees: 1000,
         method: "CASH",
+        collection: "AFTER_RETURN",
         externalReference: null,
       },
     ],
@@ -298,6 +299,18 @@ it("voids unpaid invoices but never invoices with payments", async () => {
         .send({ reason: "Entry error" })
     ).status,
   ).toBe(200);
+  db.invoice.findUnique.mockResolvedValue({
+    id,
+    status: "PAID",
+    payments: [],
+  });
+  expect(
+    (
+      await request(app)
+        .post("/api/v1/invoices/" + id + "/void")
+        .send({ reason: "Entry error" })
+    ).status,
+  ).toBe(409);
   db.invoice.findUnique.mockResolvedValue({
     id,
     status: "PENDING",

@@ -1724,9 +1724,11 @@ export const InvoicePaymentScalarFieldEnum = {
   reference: "reference",
   invoiceId: "invoiceId",
   method: "method",
+  collection: "collection",
   amountRupees: "amountRupees",
   paidAt: "paidAt",
   externalReference: "externalReference",
+  recordedById: "recordedById",
   idempotencyKey: "idempotencyKey",
 } as const;
 
@@ -2007,6 +2009,18 @@ export type EnumInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  */
 export type ListEnumInvoiceStatusFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "InvoiceStatus[]">;
+
+/**
+ * Reference to a field of type 'InvoicePaymentCollection'
+ */
+export type EnumInvoicePaymentCollectionFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "InvoicePaymentCollection">;
+
+/**
+ * Reference to a field of type 'InvoicePaymentCollection[]'
+ */
+export type ListEnumInvoicePaymentCollectionFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "InvoicePaymentCollection[]">;
 
 /**
  * Reference to a field of type 'FinanceTransactionType'

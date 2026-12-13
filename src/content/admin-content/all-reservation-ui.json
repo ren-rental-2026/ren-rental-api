@@ -9,11 +9,11 @@
       "exportLabel": "Export Reservations",
       "createLabel": "New Reservation",
       "createIcon": "add",
-      "createPath": "/admin/reservations"
+      "createPath": "/admin/reservations/new"
     },
     "search": {
       "id": "reservationSearch",
-      "placeholder": "Filter by reservation ID, guest name, contact..."
+      "placeholder": "Filter by reservation ID, client name, contact..."
     },
     "tabs": [
       {
@@ -37,7 +37,7 @@
       "id": "reservationTable",
       "columns": [
         "Reservation Ref",
-        "Guest Identity",
+        "Client Identity",
         "Fleet Asset",
         "Departure",
         "Return",
@@ -120,16 +120,24 @@
       {
         "id": "receipt",
         "slot": 1,
-        "title": "View receipt details",
+        "title": "View bill",
         "icon": "receipt_long",
-        "ariaLabel": "View receipt details for",
+        "ariaLabel": "View bill for",
+        "statuses": ["COMPLETED"]
+      },
+      {
+        "id": "createBill",
+        "slot": 1,
+        "title": "Create bill",
+        "icon": "receipt_long",
+        "ariaLabel": "Create bill for",
         "statuses": ["COMPLETED"]
       },
       {
         "id": "cancel",
         "slot": 2,
         "title": "Cancel reservation",
-        "icon": "delete",
+        "icon": "cancel",
         "ariaLabel": "Cancel reservation",
         "statuses": ["CONFIRMED"]
       }

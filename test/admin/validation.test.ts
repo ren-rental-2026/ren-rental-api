@@ -212,14 +212,14 @@ describe("intake and pricing", () => {
       "2027-01-31T18:30:00.000Z",
     );
   });
-  it("derives overdue state without overwriting paid/void invoices", () => {
+  it("keeps invoices paid or pending regardless of due date", () => {
     expect(
       withCurrentInvoiceStatus({ status: "PENDING", dueAt: new Date(0) })
         .status,
-    ).toBe("OVERDUE");
+    ).toBe("PENDING");
     expect(
       withCurrentInvoiceStatus({ status: "PAID", dueAt: new Date(0) }).status,
     ).toBe("PAID");
-    expect(invoiceStatusWhere("PENDING")).toHaveProperty("OR");
+    expect(invoiceStatusWhere("PENDING")).toEqual({ status: "PENDING" });
   });
 });

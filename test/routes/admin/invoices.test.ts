@@ -8,9 +8,10 @@ import {
   booking,
   billedRental,
   invoiceBody,
+  setRouteTestActorId,
 } from "../../support/route-test-context.js";
 
-it("quotes billing and creates generic invoices with each initial status", async () => {
+it("quotes billing and creates generic invoices with paid or pending status", async () => {
   db.reservation.findUnique.mockResolvedValue({
     ...booking,
     status: "COMPLETED",
@@ -21,7 +22,7 @@ it("quotes billing and creates generic invoices with each initial status", async
   ).toBe(1000);
   for (const [extras, status] of [
     [{}, "PENDING"],
-    [{ dueAt: "2020-01-01T00:00:00Z" }, "OVERDUE"],
+    [{ dueAt: "2020-01-01T00:00:00Z" }, "PENDING"],
     [{ dueAt: "2099-01-01T00:00:00Z" }, "PENDING"],
     [{ discountRupees: 1000 }, "PAID"],
   ] as const) {
@@ -228,11 +229,7 @@ it.each([null, new Date("2099-01-01"), new Date(0)])(
         .send({ method: "CASH", amountRupees, paidAt: "2020-01-01T00:00:00Z" });
       expect(response.status).toBe(201);
       expect(response.body.data.invoice.status).toBe(
-        amountRupees === 900
-          ? "PAID"
-          : dueAt?.getTime() === 0
-            ? "OVERDUE"
-            : "PENDING",
+        amountRupees === 900 ? "PAID" : "PENDING",
       );
     }
   },
@@ -250,6 +247,7 @@ it.each([
         idempotencyKey: key,
         amountRupees: 100,
         method: "CASH",
+        collection: "AFTER_RETURN",
         externalReference: "old",
         paidAt: new Date("2020-01-01"),
       },
@@ -267,4 +265,42 @@ it.each([
   expect(response.status).toBe(
     override.paidAt === "2020-01-01T00:00:00Z" ? 201 : 409,
   );
+});
+
+it("accepts invoice writes without an actor id and records null actors", async () => {
+  setRouteTestActorId(undefined);
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    status: "COMPLETED",
+  });
+
+  const intake = await request(app)
+    .post("/api/v1/invoices/intake")
+    .send({
+      requestId: "77777777-7777-4777-8777-777777777777",
+      reservationId: id,
+      intake: {
+        ...billedRental,
+        paymentMethod: "CASH",
+        advancePaidRupees: 100,
+      },
+    });
+
+  expect(intake.status).toBe(201);
+  expect(
+    db.invoice.create.mock.calls[0][0].data.payments.create[0],
+  ).toMatchObject({
+    recordedById: null,
+  });
+
+  const payment = await request(app)
+    .post(`/api/v1/invoices/${id}/payments`)
+    .set("Idempotency-Key", key)
+    .send({ method: "CASH", amountRupees: 1000 });
+
+  expect(payment.status).toBe(201);
+  expect(db.invoicePayment.create.mock.calls[0][0].data).toMatchObject({
+    recordedById: null,
+    collection: "AFTER_RETURN",
+  });
 });

@@ -5,8 +5,15 @@
       "confirmed": "Reservation confirmed",
       "draft": "Reservation preview",
       "reference": "Reservation reference",
-      "verified": "Booking Complete",
+      "verified": "Reservation confirmed",
       "preview": "Review Booking",
+      "statusLabels": {
+        "CONFIRMED": "Reservation confirmed",
+        "COMPLETED": "Trip completed",
+        "CANCELLED": "Reservation cancelled",
+        "CANCELED": "Reservation cancelled",
+        "DRAFT": "Review Booking"
+      },
       "heading": "Your journey is confirmed for",
       "draftHeading": "Your planned journey for",
       "thanks": "Thank you for choosing Ren Rental",
@@ -14,7 +21,7 @@
       "draftDescription": "Review your journey details before creating the reservation.",
       "dates": "Pickup and Return",
       "vehicle": "VEHICLE",
-      "pass": "Booking Completed",
+      "pass": "Reservation confirmed",
       "pendingDate": "Date pending"
     },
     "defaultVehicleId": "renault-triber-2026",
@@ -263,6 +270,7 @@
         "brandName": "Ren Rental",
         "tagline": "PREMIUM SELF-DRIVE RENTALS",
         "documentTitle": "RESERVATION DISPATCH PASS",
+        "referencePending": "Will be assigned after successful booking",
         "fields": {
           "governmentId": "Government ID / DL",
           "emergencyContact": "Emergency Contact",
