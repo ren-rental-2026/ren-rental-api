@@ -385,7 +385,10 @@ export async function updateReservation(
 ) {
   return prisma.$transaction(
     async (tx) => {
-      const existing = await tx.reservation.findUnique({ where: { id } });
+      const existing = await tx.reservation.findUnique({
+        where: { id },
+        include: { customer: true, vehicle: true },
+      });
       if (!existing)
         throw new ApiError(
           404,
@@ -398,10 +401,23 @@ export async function updateReservation(
           "A closed reservation cannot be edited.",
           "RESERVATION_CLOSED",
         );
+      const {
+        customer: customerInput,
+        vehicleRegistrationNumber,
+        takenBy,
+        selfDrive,
+        createdBy,
+        referredBy,
+        paymentCollection,
+        paymentMethod: requestedPaymentMethod,
+        ...reservationInput
+      } = input;
       const fields = Object.fromEntries(
         Object.keys(reservationCreateSchema.shape).map((key) => [
           key,
-          existing[key as keyof typeof existing],
+          reservationInput[key as keyof typeof reservationInput] !== undefined
+            ? reservationInput[key as keyof typeof reservationInput]
+            : existing[key as keyof typeof existing],
         ]),
       );
       const merged = reservationCreateSchema.parse({
@@ -410,16 +426,119 @@ export async function updateReservation(
         extraHourRateRupees: existing.extraHourRateRupees ?? undefined,
         perKmRateRupees: existing.perKmRateRupees ?? undefined,
         packageAmountRupees: existing.packageAmountRupees ?? undefined,
-        ...input,
+        ...reservationInput,
+        paymentMethod:
+          requestedPaymentMethod === null
+            ? (existing.paymentMethod ?? "CASH")
+            : (requestedPaymentMethod ?? existing.paymentMethod ?? "CASH"),
         pickupAt: (input.pickupAt ?? existing.pickupAt).toISOString(),
         returnAt: (input.returnAt ?? existing.returnAt).toISOString(),
-        totalAmountRupees: input.totalAmountRupees,
       });
       const totalAmountRupees = reservationTotal(merged);
-      await assertVehicleAvailable(tx, merged, id);
+      const advancePaidRupees =
+        reservationInput.advancePaidRupees ?? existing.advancePaidRupees;
+      const securityDepositRupees =
+        reservationInput.securityDepositRupees ??
+        existing.securityDepositRupees;
+      const resolvedPaymentMethod =
+        requestedPaymentMethod !== undefined
+          ? requestedPaymentMethod
+          : existing.paymentMethod;
+      const resolvedPaymentCollection =
+        paymentCollection ?? existing.paymentCollection ?? "AT_PICKUP";
+      const amountCollected = advancePaidRupees + securityDepositRupees;
+      if (
+        (resolvedPaymentMethod == null && amountCollected > 0) ||
+        (resolvedPaymentCollection === "AT_BOOKING" && amountCollected === 0)
+      )
+        throw new ApiError(
+          400,
+          "Payment method and collection details do not match the amount received.",
+          "INVALID_PAYMENT_DETAILS",
+        );
+
+      let vehicle: typeof existing.vehicle | null = existing.vehicle;
+      if (vehicleRegistrationNumber) {
+        const normalizedRegistration = vehicleRegistrationNumber
+          .replace(/\s/g, "")
+          .toUpperCase();
+        const matches = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "Vehicle"
+          WHERE regexp_replace(upper("registrationNumber"), '[[:space:]]', '', 'g') = ${normalizedRegistration}
+          LIMIT 2
+        `;
+        if (matches.length > 1)
+          throw new ApiError(
+            409,
+            "More than one vehicle matches this registration number.",
+            "AMBIGUOUS_VEHICLE",
+          );
+        vehicle = matches[0]
+          ? await tx.vehicle.findUnique({ where: { id: matches[0].id } })
+          : null;
+      }
+      if (!vehicle)
+        throw new ApiError(
+          409,
+          "The selected vehicle is not active in the fleet.",
+          "VEHICLE_UNAVAILABLE",
+        );
+      await assertVehicleAvailable(
+        tx,
+        { ...merged, vehicleId: vehicle.id },
+        id,
+      );
+
+      let customerId = existing.customerId;
+      if (customerInput) {
+        const customer = await tx.customer.upsert({
+          where: { phoneNumber: customerInput.phoneNumber },
+          create: customerInput,
+          update: {
+            fullName: customerInput.fullName,
+            email: customerInput.email,
+            governmentId: customerInput.governmentId,
+            emergencyPhone: customerInput.emergencyPhone,
+          },
+        });
+        customerId = customer.id;
+      }
+
+      const updateData: Prisma.ReservationUncheckedUpdateInput = {
+        ...reservationInput,
+        totalAmountRupees,
+        ...(customerInput
+          ? { customerId, customerSnapshot: customerInput }
+          : {}),
+        ...(vehicleRegistrationNumber
+          ? {
+              vehicleId: vehicle.id,
+              vehicleName: [
+                vehicle.make,
+                vehicle.model,
+                vehicle.variant,
+                `(${vehicle.modelYear})`,
+              ]
+                .filter(Boolean)
+                .join(" ")
+                .slice(0, 160),
+              vehicleRegistrationNumber: vehicle.registrationNumber,
+            }
+          : {}),
+        ...(takenBy !== undefined ? { takenBy } : {}),
+        ...(selfDrive !== undefined ? { selfDrive } : {}),
+        ...(createdBy !== undefined ? { createdBy } : {}),
+        ...(referredBy !== undefined ? { referredBy } : {}),
+        ...(requestedPaymentMethod !== undefined
+          ? { paymentMethod: resolvedPaymentMethod }
+          : {}),
+        ...(paymentCollection !== undefined
+          ? { paymentCollection: resolvedPaymentCollection }
+          : {}),
+      };
       return tx.reservation.update({
-        where: { id },
-        data: { ...input, totalAmountRupees },
+        where: { id, status: existing.status, updatedAt: existing.updatedAt },
+        data: updateData,
         include: { customer: true, vehicle: true },
       });
     },

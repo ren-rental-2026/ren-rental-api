@@ -65,6 +65,14 @@ export const ResponsibleParty = {
 export type ResponsibleParty =
   (typeof ResponsibleParty)[keyof typeof ResponsibleParty];
 
+export const PendingMoneyStatus = {
+  PENDING: "PENDING",
+  PAID: "PAID",
+} as const;
+
+export type PendingMoneyStatus =
+  (typeof PendingMoneyStatus)[keyof typeof PendingMoneyStatus];
+
 export const FinanceTransactionType = {
   CREDIT: "CREDIT",
   DEBIT: "DEBIT",

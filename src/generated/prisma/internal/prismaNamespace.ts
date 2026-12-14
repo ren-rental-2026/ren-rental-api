@@ -441,6 +441,7 @@ export const ModelName = {
   FinanceAccount: "FinanceAccount",
   FinanceMonth: "FinanceMonth",
   FinanceTransaction: "FinanceTransaction",
+  PendingMoneyEntry: "PendingMoneyEntry",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -476,7 +477,8 @@ export type TypeMap<
       | "intakeDraft"
       | "financeAccount"
       | "financeMonth"
-      | "financeTransaction";
+      | "financeTransaction"
+      | "pendingMoneyEntry";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -1544,6 +1546,82 @@ export type TypeMap<
         };
       };
     };
+    PendingMoneyEntry: {
+      payload: Prisma.$PendingMoneyEntryPayload<ExtArgs>;
+      fields: Prisma.PendingMoneyEntryFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.PendingMoneyEntryFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.PendingMoneyEntryFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        findFirst: {
+          args: Prisma.PendingMoneyEntryFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.PendingMoneyEntryFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        findMany: {
+          args: Prisma.PendingMoneyEntryFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>[];
+        };
+        create: {
+          args: Prisma.PendingMoneyEntryCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        createMany: {
+          args: Prisma.PendingMoneyEntryCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.PendingMoneyEntryCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>[];
+        };
+        delete: {
+          args: Prisma.PendingMoneyEntryDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        update: {
+          args: Prisma.PendingMoneyEntryUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        deleteMany: {
+          args: Prisma.PendingMoneyEntryDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.PendingMoneyEntryUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.PendingMoneyEntryUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>[];
+        };
+        upsert: {
+          args: Prisma.PendingMoneyEntryUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyEntryPayload>;
+        };
+        aggregate: {
+          args: Prisma.PendingMoneyEntryAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePendingMoneyEntry>;
+        };
+        groupBy: {
+          args: Prisma.PendingMoneyEntryGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.PendingMoneyEntryGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.PendingMoneyEntryCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.PendingMoneyEntryCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -1809,6 +1887,24 @@ export const FinanceTransactionScalarFieldEnum = {
 export type FinanceTransactionScalarFieldEnum =
   (typeof FinanceTransactionScalarFieldEnum)[keyof typeof FinanceTransactionScalarFieldEnum];
 
+export const PendingMoneyEntryScalarFieldEnum = {
+  id: "id",
+  name: "name",
+  partyType: "partyType",
+  pendingSince: "pendingSince",
+  details: "details",
+  amountRupees: "amountRupees",
+  status: "status",
+  paidAt: "paidAt",
+  recordedBy: "recordedBy",
+  paidBy: "paidBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type PendingMoneyEntryScalarFieldEnum =
+  (typeof PendingMoneyEntryScalarFieldEnum)[keyof typeof PendingMoneyEntryScalarFieldEnum];
+
 export const SortOrder = {
   asc: "asc",
   desc: "desc",
@@ -2035,6 +2131,18 @@ export type ListEnumFinanceTransactionTypeFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "FinanceTransactionType[]">;
 
 /**
+ * Reference to a field of type 'PendingMoneyStatus'
+ */
+export type EnumPendingMoneyStatusFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "PendingMoneyStatus">;
+
+/**
+ * Reference to a field of type 'PendingMoneyStatus[]'
+ */
+export type ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "PendingMoneyStatus[]">;
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<
@@ -2221,6 +2329,7 @@ export type GlobalOmitConfig = {
   financeAccount?: Prisma.FinanceAccountOmit;
   financeMonth?: Prisma.FinanceMonthOmit;
   financeTransaction?: Prisma.FinanceTransactionOmit;
+  pendingMoneyEntry?: Prisma.PendingMoneyEntryOmit;
 };
 
 /* Types for Logging */

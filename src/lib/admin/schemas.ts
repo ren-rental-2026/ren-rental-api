@@ -127,8 +127,16 @@ export const reservationIntakeSchema = reservationFields
 export const reservationUpdateSchema = reservationFields
   .omit({ reference: true, customerId: true, vehicleId: true })
   .extend({
+    customer: customerSchema.optional(),
+    vehicleRegistrationNumber: z.string().trim().min(4).max(20).optional(),
+    takenBy: responsiblePartySchema.optional(),
+    selfDrive: z.boolean().optional(),
+    createdBy: founderIdSchema.optional(),
+    referredBy: referralSourceSchema.optional(),
     advancePaidRupees: moneySchema,
     securityDepositRupees: moneySchema,
+    paymentMethod: z.enum(["CASH", "UPI"]).nullable(),
+    paymentCollection: paymentCollectionSchema,
     currency: z.literal("INR"),
     dispatchChecks: reservationFields.shape.dispatchChecks.removeDefault(),
   })

@@ -384,3 +384,119 @@ it("preserves nullable day rates when editing a package reservation", async () =
   expect(response.status).toBe(200);
   expect(response.body.data.totalAmountRupees).toBe(1000);
 });
+
+it("updates customer, vehicle, attribution, and payment details together", async () => {
+  db.$queryRaw.mockResolvedValueOnce([{ id: key }]);
+  db.vehicle.findUnique.mockResolvedValue({
+    id: key,
+    active: true,
+    make: "Renault",
+    model: "Triber",
+    variant: "RXT",
+    modelYear: 2026,
+    registrationNumber: "TN 01 AA 1234",
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({
+      customer: {
+        fullName: "Updated Person",
+        phoneNumber: "9876543211",
+        email: "updated@example.com",
+        governmentId: "ID-123",
+        emergencyPhone: "9876543212",
+      },
+      vehicleRegistrationNumber: "tn 01 aa 1234",
+      takenBy: "OWNER",
+      selfDrive: true,
+      createdBy: "9432",
+      referredBy: "booked-from-web",
+      paymentMethod: "UPI",
+      paymentCollection: "AT_BOOKING",
+      advancePaidRupees: 100,
+      securityDepositRupees: 0,
+      dispatchChecks: ["advance-deposit-secured"],
+      destination: "Erode",
+    });
+
+  expect(response.status).toBe(200);
+  expect(db.customer.upsert).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: { phoneNumber: "9876543211" },
+      create: expect.objectContaining({ fullName: "Updated Person" }),
+    }),
+  );
+  expect(response.body.data).toMatchObject({
+    customerId: id,
+    customerSnapshot: { fullName: "Updated Person" },
+    vehicleId: key,
+    vehicleName: "Renault Triber RXT (2026)",
+    vehicleRegistrationNumber: "TN 01 AA 1234",
+    takenBy: "OWNER",
+    selfDrive: true,
+    createdBy: "9432",
+    referredBy: "booked-from-web",
+    paymentMethod: "UPI",
+    paymentCollection: "AT_BOOKING",
+    destination: "Erode",
+  });
+});
+
+it("allows an unpaid reservation edit to clear its payment method", async () => {
+  db.reservation.findUnique.mockResolvedValueOnce({
+    ...booking,
+    paymentMethod: null,
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ paymentMethod: null, paymentCollection: "AT_PICKUP" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.data.paymentMethod).toBeNull();
+  expect(response.body.data.paymentCollection).toBe("AT_PICKUP");
+});
+
+it("preserves an unset payment method when updating another reservation field", async () => {
+  db.reservation.findUnique.mockResolvedValueOnce({
+    ...booking,
+    paymentMethod: null,
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ destination: "Erode" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.data.destination).toBe("Erode");
+  expect(db.reservation.update.mock.calls[0]?.[0].data).not.toHaveProperty(
+    "paymentMethod",
+  );
+});
+
+it("rejects inconsistent payment details during reservation edits", async () => {
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({
+      paymentMethod: null,
+      paymentCollection: "AT_PICKUP",
+      advancePaidRupees: 100,
+    });
+
+  expect(response.status).toBe(400);
+  expect(response.body.error.code).toBe("INVALID_PAYMENT_DETAILS");
+});
+
+it("rejects ambiguous and unavailable vehicle selections when editing", async () => {
+  db.$queryRaw.mockResolvedValueOnce([{ id }, { id: key }]);
+  const ambiguous = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ vehicleRegistrationNumber: "TN 01 AA 1234" });
+  expect(ambiguous.status).toBe(409);
+  expect(ambiguous.body.error.code).toBe("AMBIGUOUS_VEHICLE");
+
+  db.$queryRaw.mockResolvedValueOnce([]);
+  const missing = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ vehicleRegistrationNumber: "TN 01 AA 9999" });
+  expect(missing.status).toBe(409);
+  expect(missing.body.error.code).toBe("VEHICLE_UNAVAILABLE");
+});

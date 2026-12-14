@@ -104,11 +104,13 @@ All paths except /health are prefixed with /api/v1.
 | POST             | /invoices/:id/payments                                                                             | Append payment; UUID Idempotency-Key required                          |
 | POST             | /invoices/:id/void                                                                                 | Void unpaid invoice with reason                                        |
 | DELETE           | /invoices/:id                                                                                      | Rejected; financial history retained                                   |
+| GET, POST        | /pending-money                                                                                     | List/filter or create standalone Pending Queue entries                 |
+| PATCH            | /pending-money/:id/paid                                                                            | Mark a standalone Pending Queue entry paid                             |
 | GET, POST        | /drafts                                                                                            | List own drafts or save incomplete intake                              |
 | GET, PUT, DELETE | /drafts/:id                                                                                        | Access only caller-owned draft                                         |
 | GET              | /dashboard/summary                                                                                 | Reservation/fleet/customer/deposit/invoice summary                     |
 
-Pagination differs by endpoint. Reservations, invoices and vehicles accept optional page/pageSize: with neither supplied, current code returns the full matching collection; when supplied, page defaults to 1 and pageSize to 20 (maximum 100). Customers/drafts require/default pagination. Search, status, sort and month filters are schema-validated; year and month must be provided together. Month ranges use India calendar boundaries.
+Pagination differs by endpoint. Reservations, invoices and vehicles accept optional page/pageSize: with neither supplied, current code returns the full matching collection; when supplied, page defaults to 1 and pageSize to 20 (maximum 100). Pending Queue defaults to page 1 with 20 rows (maximum 100). Customers/drafts require/default pagination. Search, status, sort and month filters are schema-validated; year and month must be provided together. Month ranges use India calendar boundaries.
 
 ## 6. Reservation creation and lifecycle
 
@@ -156,7 +158,7 @@ POST /invoices/intake accepts { reference, reservationId, dueAt?, intake }.
 
 The strict intake validates billTo, creator/referrer, trip/rates, odometers/included distance, fixed/custom charges, discount, GST, advance/return payments, deposit, payment method and dispatch checks. It rejects bad duration/odometer, missing selected rate, invalid amounts, discount above subtotal and payment above total.
 
-Server computes rental base, line items, subtotal, rounded GST, total, paid and balance. A Serializable transaction verifies the linked reservation is not cancelled, then stores invoice totals/status, validated intakeSnapshot, immutable customer/vehicle snapshots, line items and initial InvoicePayment rows. Status is PAID if balance is zero; otherwise OVERDUE if due date passed; otherwise PENDING. Read-time status derives overdue state from dueAt; PAID/VOID remain fixed.
+Server computes rental base, line items, subtotal, rounded GST, total, paid and balance. A Serializable transaction verifies the linked reservation is not cancelled, then stores invoice totals/status, validated intakeSnapshot, immutable customer/vehicle snapshots, line items and initial InvoicePayment rows. Invoice payment status is PAID when balance is zero and PENDING otherwise. VOID is a separate invoice lifecycle state. Due dates do not create an OVERDUE status; the current billing workflow uses only Paid and Pending payment states.
 
 ### Payment and void
 
@@ -238,7 +240,7 @@ Success generally returns { data: ... }; collections add pagination. Errors:
 | Billing History            | GET /invoices                                                                                       |
 | Public callback            | Current UI uses EmailJS/WhatsApp. API also has POST /inquiries/callback, a separate DB capture flow |
 
-API capabilities not currently called by UI include session, customer CRUD, drafts, quote endpoints, generic invoice POST, invoice detail/payment/void, dashboard summary and vehicle writes. Existence of an API route does not mean the current UI uses it. UI reservation editing is not wired to API PATCH.
+API capabilities not currently called by UI include session, customer CRUD, draft endpoints, quote endpoints, generic invoice POST, dashboard summary and vehicle writes. The UI does call reservation detail/PATCH for preview/edit, invoice intake and history, invoice payment and invoice void endpoints, reservation status/cancellation endpoints, and Finance ledger endpoints. API route availability does not imply that every route is used by the UI.
 
 The API can paginate, but current UI performs one unpaginated collection request for reservation/invoice history. Omitted page/pageSize currently returns all matching records. Revisit this as data volume grows.
 
@@ -290,5 +292,5 @@ Dev tooling: TypeScript, tsx, Wrangler, Prisma CLI, ESLint, Prettier, Vitest/V8 
 - No dedicated completedAt/cancelledAt; updatedAt is the general update timestamp.
 - No PDF storage, invoice deletion, refund, or credit-note workflow.
 - API dashboard summary exists; UI dashboard is currently a placeholder.
-- The UI uses only a subset of these endpoints.
+- The UI uses only a subset of these endpoints; see the Integration status section and [UI API contract](ui-api-contract.md) for the current boundary.
 - Keep route, Zod schema, pricing, Prisma model/migration, UI contract and tests aligned when changing behavior.
