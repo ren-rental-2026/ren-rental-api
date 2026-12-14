@@ -86,3 +86,8 @@ export type FinanceMonth = Prisma.FinanceMonthModel;
  *
  */
 export type FinanceTransaction = Prisma.FinanceTransactionModel;
+/**
+ * Model PendingMoneyEntry
+ *
+ */
+export type PendingMoneyEntry = Prisma.PendingMoneyEntryModel;

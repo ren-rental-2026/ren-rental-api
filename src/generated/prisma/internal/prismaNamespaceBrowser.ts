@@ -68,6 +68,7 @@ export const ModelName = {
   FinanceAccount: "FinanceAccount",
   FinanceMonth: "FinanceMonth",
   FinanceTransaction: "FinanceTransaction",
+  PendingMoneyEntry: "PendingMoneyEntry",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -311,6 +312,24 @@ export const FinanceTransactionScalarFieldEnum = {
 
 export type FinanceTransactionScalarFieldEnum =
   (typeof FinanceTransactionScalarFieldEnum)[keyof typeof FinanceTransactionScalarFieldEnum];
+
+export const PendingMoneyEntryScalarFieldEnum = {
+  id: "id",
+  name: "name",
+  partyType: "partyType",
+  pendingSince: "pendingSince",
+  details: "details",
+  amountRupees: "amountRupees",
+  status: "status",
+  paidAt: "paidAt",
+  recordedBy: "recordedBy",
+  paidBy: "paidBy",
+  createdAt: "createdAt",
+  updatedAt: "updatedAt",
+} as const;
+
+export type PendingMoneyEntryScalarFieldEnum =
+  (typeof PendingMoneyEntryScalarFieldEnum)[keyof typeof PendingMoneyEntryScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

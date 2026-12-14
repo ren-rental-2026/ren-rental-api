@@ -51,6 +51,11 @@ enum ResponsibleParty {
   OWNER
 }
 
+enum PendingMoneyStatus {
+  PENDING
+  PAID
+}
+
 model Customer {
   id             String        @id @default(uuid()) @db.Uuid
   fullName       String        @db.VarChar(160)
@@ -282,4 +287,24 @@ model FinanceTransaction {
   month           FinanceMonth           @relation(fields: [monthId], references: [id], onDelete: Restrict)
 
   @@index([monthId, date, id])
+}
+
+// Standalone queue of money due from customers or owners. This deliberately
+// has no relation to reservations, invoices, or finance ledger transactions.
+model PendingMoneyEntry {
+  id           String             @id @default(uuid()) @db.Uuid
+  name         String             @db.VarChar(120)
+  partyType    ResponsibleParty
+  pendingSince DateTime           @db.Date
+  details      String             @db.VarChar(240)
+  amountRupees Int
+  status       PendingMoneyStatus @default(PENDING)
+  paidAt       DateTime?          @db.Timestamptz(3)
+  recordedBy   String             @db.VarChar(200)
+  paidBy       String?            @db.VarChar(200)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([status, pendingSince])
+  @@index([partyType, status, pendingSince])
 }

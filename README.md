@@ -67,6 +67,8 @@ All paths below start with /api/v1 unless indicated otherwise.
 | GET              | /invoices/:id                                                                                      | Receipt/preview including line items, snapshots and payments                                  |
 | POST             | /invoices/:id/payments                                                                             | Append cash/UPI payment; UUID Idempotency-Key header required                                 |
 | POST             | /invoices/:id/void                                                                                 | Void unpaid invoice with a reason; paid invoices require a future refund/credit-note workflow |
+| GET, POST        | /pending-money                                                                                     | List/filter standalone queue entries or create a customer/owner due                           |
+| PATCH            | /pending-money/:id/paid                                                                            | Mark a standalone pending queue entry paid; repeat requests are safe                          |
 | GET, POST        | /drafts                                                                                            | List own drafts or save incomplete intake                                                     |
 | GET, PUT, DELETE | /drafts/:id                                                                                        | Read/replace/delete own draft only                                                            |
 | GET              | /dashboard/summary                                                                                 | Counts, unique vehicles on rent, collected payments and remaining invoice balances            |
@@ -75,7 +77,8 @@ DELETE /invoices/:id is intentionally rejected. Financial history is retained. R
 
 ## Contracts and UI mapping
 
-See [API repository guide](docs/api-repository-guide.md) for architecture, runtime, routes and operations. See [UI API contract](docs/ui-api-contract.md) for every intake group and the frontend mapping. No frontend files were changed to start calling these endpoints in this review.
+See [API repository guide](docs/api-repository-guide.md) for architecture, runtime, routes and operations. See [UI API contract](docs/ui-api-contract.md) for intake groups and the current frontend mapping. The UI uses protected endpoints for reservation detail/edit/status/cancellation, invoice intake/payment/void, history, fleet reads and Finance ledger operations. API draft endpoints exist, but the UI intake forms currently keep drafts in browser localStorage.
+The Pending Queue is a standalone API-backed feature with its own table and status lifecycle. Its records do not reference or mutate reservations, invoices, or Finance ledger transactions. Apply the `20261214130000_add_pending_money_queue` migration before using it in a deployed environment.
 
 List responses: { data: [], pagination: { page, pageSize, total, totalPages } }. Page size is capped at 100; fetch further pages if the UI needs the whole dataset for client-side sorting/filtering. Server filters are optional. Details/writes return { data: ... }. Errors return { error: { code, message, requestId, details? } }.
 

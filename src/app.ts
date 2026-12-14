@@ -12,6 +12,7 @@ import { publicContentRouter } from "./routes/public/content.js";
 import { inquiriesRouter } from "./routes/public/inquiries.js";
 import { dashboardRouter } from "./routes/admin/dashboard.js";
 import { financeRouter } from "./routes/admin/finance.js";
+import { pendingMoneyRouter } from "./routes/admin/pending-money.js";
 import { customersRouter } from "./routes/admin/customers.js";
 import { vehiclesRouter } from "./routes/admin/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
@@ -63,6 +64,7 @@ export function createApp(
   app.use("/api/v1/invoices", invoicesRouter);
   app.use("/api/v1/dashboard", dashboardRouter);
   app.use("/api/v1/finance", financeRouter);
+  app.use("/api/v1/pending-money", pendingMoneyRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

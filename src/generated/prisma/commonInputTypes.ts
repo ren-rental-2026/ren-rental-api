@@ -750,6 +750,39 @@ export type EnumFinanceTransactionTypeWithAggregatesFilter<
   _max?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
 };
 
+export type EnumPendingMoneyStatusFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.PendingMoneyStatus
+    | Prisma.EnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>
+    | $Enums.PendingMoneyStatus;
+};
+
+export type EnumPendingMoneyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.PendingMoneyStatus
+    | Prisma.EnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumPendingMoneyStatusWithAggregatesFilter<$PrismaModel>
+    | $Enums.PendingMoneyStatus;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>;
+};
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>;
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>;
@@ -1424,4 +1457,39 @@ export type NestedEnumFinanceTransactionTypeWithAggregatesFilter<
   _count?: Prisma.NestedIntFilter<$PrismaModel>;
   _min?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
   _max?: Prisma.NestedEnumFinanceTransactionTypeFilter<$PrismaModel>;
+};
+
+export type NestedEnumPendingMoneyStatusFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.PendingMoneyStatus
+    | Prisma.EnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>
+    | $Enums.PendingMoneyStatus;
+};
+
+export type NestedEnumPendingMoneyStatusWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.PendingMoneyStatus
+    | Prisma.EnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.PendingMoneyStatus[]
+    | Prisma.ListEnumPendingMoneyStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumPendingMoneyStatusWithAggregatesFilter<$PrismaModel>
+    | $Enums.PendingMoneyStatus;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumPendingMoneyStatusFilter<$PrismaModel>;
 };

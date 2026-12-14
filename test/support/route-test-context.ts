@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => {
         "create",
         "upsert",
         "update",
+        "updateMany",
         "delete",
       ].map((method) => [method, vi.fn()]),
     );
@@ -33,6 +34,7 @@ const mocks = vi.hoisted(() => {
     financeAccount: model(),
     financeMonth: model(),
     financeTransaction: model(),
+    pendingMoneyEntry: model(),
   };
 });
 vi.mock("../../src/lib/prisma.js", () => ({
@@ -105,6 +107,7 @@ beforeEach(() => {
     "financeAccount",
     "financeMonth",
     "financeTransaction",
+    "pendingMoneyEntry",
   ] as const) {
     db[name].findMany.mockResolvedValue([]);
     db[name].count.mockResolvedValue(0);
@@ -116,6 +119,7 @@ beforeEach(() => {
       ...create,
     }));
     db[name].update.mockImplementation(async ({ data }) => ({ id, ...data }));
+    db[name].updateMany.mockResolvedValue({ count: 1 });
     db[name].aggregate.mockResolvedValue({
       _sum: {
         totalRupees: null,
