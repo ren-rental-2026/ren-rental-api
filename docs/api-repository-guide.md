@@ -110,7 +110,7 @@ All paths except /health are prefixed with /api/v1.
 | GET, PUT, DELETE | /drafts/:id                                                                                        | Access only caller-owned draft                                         |
 | GET              | /dashboard/summary                                                                                 | Reservation/fleet/customer/deposit/invoice summary                     |
 
-Pagination differs by endpoint. Reservations, invoices and vehicles accept optional page/pageSize: with neither supplied, current code returns the full matching collection; when supplied, page defaults to 1 and pageSize to 20 (maximum 100). Pending Queue defaults to page 1 with 20 rows (maximum 100). Customers/drafts require/default pagination. Search, status, sort and month filters are schema-validated; year and month must be provided together. Month ranges use India calendar boundaries.
+Pagination differs by endpoint. Reservations, invoices, and vehicles return the full matching collection when page/pageSize are omitted; when supplied, they return a server-paginated collection. Pending Queue returns all matching entries and summary/count metadata; its UI paginates the returned rows locally. Customers/drafts require/default pagination. Search, status, sort and month filters are schema-validated; year and month must be provided together. Month ranges use India calendar boundaries.
 
 ## 6. Reservation creation and lifecycle
 

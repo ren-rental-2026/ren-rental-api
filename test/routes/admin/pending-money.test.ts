@@ -14,7 +14,7 @@ const record = {
   createdAt: new Date("2026-12-03T00:00:00.000Z"),
 };
 
-it("lists independently filtered queue entries with period totals and pagination", async () => {
+it("lists all independently filtered queue entries with period totals", async () => {
   db.pendingMoneyEntry.findMany.mockResolvedValue([
     record,
     {
@@ -28,7 +28,7 @@ it("lists independently filtered queue entries with period totals and pagination
     },
   ]);
   const response = await request(app).get(
-    "/api/v1/pending-money?month=2026-12&partyType=CUSTOMER&page=1&pageSize=1",
+    "/api/v1/pending-money?month=2026-12&partyType=CUSTOMER",
   );
   expect(response.status).toBe(200);
   expect(response.body).toMatchObject({
@@ -41,7 +41,6 @@ it("lists independently filtered queue entries with period totals and pagination
         amount: 1200,
       },
     ],
-    pagination: { page: 1, pageSize: 1, total: 1, pageCount: 1 },
     counts: { all: 2, customer: 1, owner: 1, pending: 1, paid: 1 },
     summary: {
       pendingAmount: 1200,
@@ -59,11 +58,10 @@ it("lists independently filtered queue entries with period totals and pagination
   ).toBe(400);
   db.pendingMoneyEntry.findMany.mockResolvedValue([]);
   const noMatches = await request(app).get(
-    "/api/v1/pending-money?status=PAID&search=missing&page=2&pageSize=5",
+    "/api/v1/pending-money?status=PAID&search=missing",
   );
   expect(noMatches.body).toMatchObject({
     data: [],
-    pagination: { page: 2, pageSize: 5, total: 0, pageCount: 1 },
     summary: { pendingAmount: 0, pendingCount: 0, paidAmount: 0, paidCount: 0 },
   });
   db.pendingMoneyEntry.findMany.mockResolvedValue([record]);

@@ -57,6 +57,8 @@ The API draft endpoints preserve incomplete UI input as { kind: reservation|bill
 
 Reservation sort maps recent → createdAt/desc, departure → pickupAt/asc, amount → totalAmountRupees/desc. The UI invoice history filters by createdAt and provides All, Paid, Pending and Voided views; Voided records are excluded from All and financial summaries. Search includes reference, customer name and phone. Month filtering uses year and month together. Pagination is client-side over the current collection response; the UI currently requests the full matching reservation/invoice collection without pagination parameters.
 
+Pending Queue also requests the full collection matching its selected month, party type, status, and search filters; the table applies pagination locally, consistent with Reservations and Billing.
+
 Homepage/founders/locations use public content GET routes. Form options, admin labels and preview labels use protected content routes. Static company details come from configuration; customer, booking and financial values come from the selected saved record. Public callback POST accepts optional name/email, mobile and travelDate. It captures the enquiry; the existing browser EmailJS/WhatsApp behavior is not automatically replaced or duplicated.
 
 ## Admin static content
