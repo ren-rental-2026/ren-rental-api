@@ -39,6 +39,74 @@ it("quotes, previews and updates reservation dates and optional rates", async ()
   expect(response.body.data.totalAmountRupees).toBe(500);
 });
 
+it("lists compact reservation rows and includes summary and pagination data", async () => {
+  const rows = [
+    {
+      ...booking,
+      reference: "20270101_20270102_1",
+      vehicleName: "Renault Triber RXT (2026)",
+      vehicleRegistrationNumber: "TN 34 MC 7845",
+      totalAmountRupees: 7500,
+      vehicleId: key,
+      pickupLocation: "Town",
+      securityDepositRupees: 5000,
+      invoices: [{ id, reference: "INV-1", status: "PENDING" }],
+    },
+    {
+      ...booking,
+      id: key,
+      reference: "RR-2",
+      status: "COMPLETED",
+      vehicleId: id,
+      pickupLocation: "",
+      securityDepositRupees: 1000,
+      invoices: [],
+    },
+  ];
+  db.reservation.findMany.mockResolvedValueOnce(rows);
+
+  const response = await request(app).get("/api/v1/reservations");
+
+  expect(response.status).toBe(200);
+  expect(response.body.data).toHaveLength(2);
+  expect(response.body.data[0]).toMatchObject({
+    displayReference: "20270101_20270102",
+    reference: "20270101_20270102_1",
+  });
+  expect(response.body.data[0]).not.toHaveProperty("vehicleId");
+  expect(response.body.data[0]).not.toHaveProperty("pickupLocation");
+  expect(response.body.data[0]).not.toHaveProperty("securityDepositRupees");
+  expect(response.body.summary).toEqual({
+    totalCount: 2,
+    vehicleCount: 1,
+    confirmedCount: 1,
+    depositsHeldInRupees: 5000,
+    pickupLocations: ["Town"],
+  });
+  expect(response.body.pagination).toEqual({
+    page: 1,
+    pageSize: 2,
+    total: 2,
+    totalPages: 1,
+  });
+
+  db.reservation.findMany.mockResolvedValueOnce([rows[0]]);
+  db.reservation.count.mockResolvedValueOnce(21);
+  const paginated = await request(app).get(
+    "/api/v1/reservations?page=2&pageSize=10&sort=pickupAt&order=asc&status=CONFIRMED&search=Person&year=2027&month=1",
+  );
+  expect(paginated.status).toBe(200);
+  expect(paginated.body.pagination).toEqual({
+    page: 2,
+    pageSize: 10,
+    total: 21,
+    totalPages: 3,
+  });
+  expect(db.reservation.findMany).toHaveBeenLastCalledWith(
+    expect.objectContaining({ skip: 10, take: 10 }),
+  );
+});
+
 it("creates reservation intake with customer, vehicle and attribution in one transaction", async () => {
   db.reservation.findUnique.mockResolvedValueOnce(null);
   db.vehicle.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({

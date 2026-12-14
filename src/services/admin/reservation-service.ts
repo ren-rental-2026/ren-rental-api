@@ -77,42 +77,26 @@ export async function listReservations(query: ReservationListQuery) {
     select: {
       id: true,
       reference: true,
-      customerId: true,
-      vehicleId: true,
       vehicleName: true,
       vehicleRegistrationNumber: true,
       status: true,
       pickupAt: true,
       returnAt: true,
-      pickupLocation: true,
-      destination: true,
-      terrain: true,
-      plannedDistanceKm: true,
-      billingScheme: true,
-      dailyRateRupees: true,
-      extraHourRateRupees: true,
-      perKmRateRupees: true,
-      packageAmountRupees: true,
       totalAmountRupees: true,
-      advancePaidRupees: true,
-      securityDepositRupees: true,
-      paymentMethod: true,
-      paymentCollection: true,
       currency: true,
-      createdAt: true,
-      updatedAt: true,
+      vehicleId: true,
+      pickupLocation: true,
+      securityDepositRupees: true,
       customer: {
-        select: { id: true, fullName: true, phoneNumber: true },
+        select: { fullName: true, phoneNumber: true },
       },
       vehicle: {
         select: {
-          id: true,
           make: true,
           model: true,
           variant: true,
           modelYear: true,
           registrationNumber: true,
-          seatCount: true,
         },
       },
       invoices: {
@@ -139,8 +123,35 @@ export async function listReservations(query: ReservationListQuery) {
     items = await prisma.reservation.findMany(findManyArgs);
     total = items.length;
   }
+  const confirmedItems = items.filter((item) => item.status === "CONFIRMED");
+  const summary = {
+    totalCount: total,
+    vehicleCount: new Set(confirmedItems.map((item) => item.vehicleId)).size,
+    confirmedCount: confirmedItems.length,
+    depositsHeldInRupees: confirmedItems.reduce(
+      (sum, item) => sum + item.securityDepositRupees,
+      0,
+    ),
+    pickupLocations: [
+      ...new Set(
+        confirmedItems.map((item) => item.pickupLocation).filter(Boolean),
+      ),
+    ],
+  };
   return {
-    data: items.map(withDisplayReference),
+    data: items.map((item) => {
+      const {
+        vehicleId: _vehicleId,
+        pickupLocation: _pickupLocation,
+        securityDepositRupees: _securityDepositRupees,
+        ...row
+      } = item;
+      void _vehicleId;
+      void _pickupLocation;
+      void _securityDepositRupees;
+      return withDisplayReference(row);
+    }),
+    summary,
     pagination: {
       page,
       pageSize: isPaginated ? pageSize : items.length,
@@ -298,10 +309,65 @@ export async function createReservation(
 export async function getReservation(id: string) {
   const item = await prisma.reservation.findUnique({
     where: { id },
-    include: {
-      customer: true,
-      vehicle: true,
-      invoices: { include: { lineItems: true, payments: true } },
+    select: {
+      id: true,
+      reference: true,
+      vehicleName: true,
+      vehicleRegistrationNumber: true,
+      intakeRequestId: true,
+      selfDrive: true,
+      dispatchChecks: true,
+      createdBy: true,
+      referredBy: true,
+      takenBy: true,
+      status: true,
+      cancellationReason: true,
+      pickupAt: true,
+      returnAt: true,
+      pickupLocation: true,
+      destination: true,
+      terrain: true,
+      plannedDistanceKm: true,
+      billingScheme: true,
+      dailyRateRupees: true,
+      extraHourRateRupees: true,
+      perKmRateRupees: true,
+      packageAmountRupees: true,
+      totalAmountRupees: true,
+      advancePaidRupees: true,
+      securityDepositRupees: true,
+      paymentMethod: true,
+      paymentCollection: true,
+      currency: true,
+      createdAt: true,
+      updatedAt: true,
+      customer: {
+        select: {
+          id: true,
+          fullName: true,
+          phoneNumber: true,
+          email: true,
+          governmentId: true,
+          emergencyPhone: true,
+        },
+      },
+      vehicle: {
+        select: {
+          id: true,
+          make: true,
+          model: true,
+          variant: true,
+          modelYear: true,
+          registrationNumber: true,
+          seatCount: true,
+        },
+      },
+      invoices: {
+        where: { status: { not: "VOID" } },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { id: true, reference: true, status: true },
+      },
     },
   });
   if (!item)
