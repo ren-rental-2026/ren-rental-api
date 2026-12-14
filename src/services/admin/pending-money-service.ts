@@ -6,8 +6,6 @@ type ListInput = {
   partyType?: "CUSTOMER" | "OWNER";
   status?: "PENDING" | "PAID";
   search?: string;
-  page: number;
-  pageSize: number;
 };
 
 function entryView(entry: {
@@ -62,15 +60,8 @@ export async function listPendingMoney(input: ListInput) {
       `${entry.name} ${entry.details}`.toLocaleLowerCase().includes(search)
     );
   });
-  const start = (input.page - 1) * input.pageSize;
   return {
-    data: filtered.slice(start, start + input.pageSize).map(entryView),
-    pagination: {
-      page: input.page,
-      pageSize: input.pageSize,
-      total: filtered.length,
-      pageCount: Math.max(1, Math.ceil(filtered.length / input.pageSize)),
-    },
+    data: filtered.map(entryView),
     counts: {
       all: entries.length,
       customer: entries.filter((entry) => entry.partyType === "CUSTOMER")

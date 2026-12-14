@@ -34,8 +34,6 @@ pendingMoneyRouter.get("/", async (req, res) => {
       partyType: z.enum(["CUSTOMER", "OWNER"]).optional(),
       status: z.enum(["PENDING", "PAID"]).optional(),
       search: z.string().trim().max(100).optional(),
-      page: z.coerce.number().int().min(1).max(1_000_000).default(1),
-      pageSize: z.coerce.number().int().min(1).max(100).default(20),
     })
     .parse(req.query);
   res.json(await listPendingMoney(query));
