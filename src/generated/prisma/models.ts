@@ -23,4 +23,5 @@ export type * from "./models/FinanceMonth.js";
 export type * from "./models/FinanceTransaction.js";
 export type * from "./models/PendingMoneyEntry.js";
 export type * from "./models/AdminThemePreference.js";
+export type * from "./models/PendingMoneyAudit.js";
 export type * from "./commonInputTypes.js";

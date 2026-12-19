@@ -45,6 +45,8 @@ export type PendingMoneyEntryMinAggregateOutputType = {
   paidAt: Date | null;
   recordedBy: string | null;
   paidBy: string | null;
+  deletedAt: Date | null;
+  deletedBy: string | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -60,6 +62,8 @@ export type PendingMoneyEntryMaxAggregateOutputType = {
   paidAt: Date | null;
   recordedBy: string | null;
   paidBy: string | null;
+  deletedAt: Date | null;
+  deletedBy: string | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -75,6 +79,8 @@ export type PendingMoneyEntryCountAggregateOutputType = {
   paidAt: number;
   recordedBy: number;
   paidBy: number;
+  deletedAt: number;
+  deletedBy: number;
   createdAt: number;
   updatedAt: number;
   _all: number;
@@ -99,6 +105,8 @@ export type PendingMoneyEntryMinAggregateInputType = {
   paidAt?: true;
   recordedBy?: true;
   paidBy?: true;
+  deletedAt?: true;
+  deletedBy?: true;
   createdAt?: true;
   updatedAt?: true;
 };
@@ -114,6 +122,8 @@ export type PendingMoneyEntryMaxAggregateInputType = {
   paidAt?: true;
   recordedBy?: true;
   paidBy?: true;
+  deletedAt?: true;
+  deletedBy?: true;
   createdAt?: true;
   updatedAt?: true;
 };
@@ -129,6 +139,8 @@ export type PendingMoneyEntryCountAggregateInputType = {
   paidAt?: true;
   recordedBy?: true;
   paidBy?: true;
+  deletedAt?: true;
+  deletedBy?: true;
   createdAt?: true;
   updatedAt?: true;
   _all?: true;
@@ -243,6 +255,8 @@ export type PendingMoneyEntryGroupByOutputType = {
   paidAt: Date | null;
   recordedBy: string;
   paidBy: string | null;
+  deletedAt: Date | null;
+  deletedBy: string | null;
   createdAt: Date;
   updatedAt: Date;
   _count: PendingMoneyEntryCountAggregateOutputType | null;
@@ -289,6 +303,9 @@ export type PendingMoneyEntryWhereInput = {
     Prisma.DateTimeNullableFilter<"PendingMoneyEntry"> | Date | string | null;
   recordedBy?: Prisma.StringFilter<"PendingMoneyEntry"> | string;
   paidBy?: Prisma.StringNullableFilter<"PendingMoneyEntry"> | string | null;
+  deletedAt?:
+    Prisma.DateTimeNullableFilter<"PendingMoneyEntry"> | Date | string | null;
+  deletedBy?: Prisma.StringNullableFilter<"PendingMoneyEntry"> | string | null;
   createdAt?: Prisma.DateTimeFilter<"PendingMoneyEntry"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"PendingMoneyEntry"> | Date | string;
 };
@@ -304,6 +321,8 @@ export type PendingMoneyEntryOrderByWithRelationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   recordedBy?: Prisma.SortOrder;
   paidBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -330,6 +349,10 @@ export type PendingMoneyEntryWhereUniqueInput = Prisma.AtLeast<
       Prisma.DateTimeNullableFilter<"PendingMoneyEntry"> | Date | string | null;
     recordedBy?: Prisma.StringFilter<"PendingMoneyEntry"> | string;
     paidBy?: Prisma.StringNullableFilter<"PendingMoneyEntry"> | string | null;
+    deletedAt?:
+      Prisma.DateTimeNullableFilter<"PendingMoneyEntry"> | Date | string | null;
+    deletedBy?:
+      Prisma.StringNullableFilter<"PendingMoneyEntry"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"PendingMoneyEntry"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"PendingMoneyEntry"> | Date | string;
   },
@@ -347,6 +370,8 @@ export type PendingMoneyEntryOrderByWithAggregationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   recordedBy?: Prisma.SortOrder;
   paidBy?: Prisma.SortOrderInput | Prisma.SortOrder;
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  deletedBy?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   _count?: Prisma.PendingMoneyEntryCountOrderByAggregateInput;
@@ -386,6 +411,15 @@ export type PendingMoneyEntryScalarWhereWithAggregatesInput = {
     | Prisma.StringNullableWithAggregatesFilter<"PendingMoneyEntry">
     | string
     | null;
+  deletedAt?:
+    | Prisma.DateTimeNullableWithAggregatesFilter<"PendingMoneyEntry">
+    | Date
+    | string
+    | null;
+  deletedBy?:
+    | Prisma.StringNullableWithAggregatesFilter<"PendingMoneyEntry">
+    | string
+    | null;
   createdAt?:
     Prisma.DateTimeWithAggregatesFilter<"PendingMoneyEntry"> | Date | string;
   updatedAt?:
@@ -403,6 +437,8 @@ export type PendingMoneyEntryCreateInput = {
   paidAt?: Date | string | null;
   recordedBy: string;
   paidBy?: string | null;
+  deletedAt?: Date | string | null;
+  deletedBy?: string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -418,6 +454,8 @@ export type PendingMoneyEntryUncheckedCreateInput = {
   paidAt?: Date | string | null;
   recordedBy: string;
   paidBy?: string | null;
+  deletedAt?: Date | string | null;
+  deletedBy?: string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -438,6 +476,9 @@ export type PendingMoneyEntryUpdateInput = {
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   recordedBy?: Prisma.StringFieldUpdateOperationsInput | string;
   paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -458,6 +499,9 @@ export type PendingMoneyEntryUncheckedUpdateInput = {
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   recordedBy?: Prisma.StringFieldUpdateOperationsInput | string;
   paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -473,6 +517,8 @@ export type PendingMoneyEntryCreateManyInput = {
   paidAt?: Date | string | null;
   recordedBy: string;
   paidBy?: string | null;
+  deletedAt?: Date | string | null;
+  deletedBy?: string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -493,6 +539,9 @@ export type PendingMoneyEntryUpdateManyMutationInput = {
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   recordedBy?: Prisma.StringFieldUpdateOperationsInput | string;
   paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -513,6 +562,9 @@ export type PendingMoneyEntryUncheckedUpdateManyInput = {
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   recordedBy?: Prisma.StringFieldUpdateOperationsInput | string;
   paidBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  deletedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -528,6 +580,8 @@ export type PendingMoneyEntryCountOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder;
   recordedBy?: Prisma.SortOrder;
   paidBy?: Prisma.SortOrder;
+  deletedAt?: Prisma.SortOrder;
+  deletedBy?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -547,6 +601,8 @@ export type PendingMoneyEntryMaxOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder;
   recordedBy?: Prisma.SortOrder;
   paidBy?: Prisma.SortOrder;
+  deletedAt?: Prisma.SortOrder;
+  deletedBy?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -562,6 +618,8 @@ export type PendingMoneyEntryMinOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder;
   recordedBy?: Prisma.SortOrder;
   paidBy?: Prisma.SortOrder;
+  deletedAt?: Prisma.SortOrder;
+  deletedBy?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
 };
@@ -589,6 +647,8 @@ export type PendingMoneyEntrySelect<
     paidAt?: boolean;
     recordedBy?: boolean;
     paidBy?: boolean;
+    deletedAt?: boolean;
+    deletedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
   },
@@ -610,6 +670,8 @@ export type PendingMoneyEntrySelectCreateManyAndReturn<
     paidAt?: boolean;
     recordedBy?: boolean;
     paidBy?: boolean;
+    deletedAt?: boolean;
+    deletedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
   },
@@ -631,6 +693,8 @@ export type PendingMoneyEntrySelectUpdateManyAndReturn<
     paidAt?: boolean;
     recordedBy?: boolean;
     paidBy?: boolean;
+    deletedAt?: boolean;
+    deletedBy?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
   },
@@ -648,6 +712,8 @@ export type PendingMoneyEntrySelectScalar = {
   paidAt?: boolean;
   recordedBy?: boolean;
   paidBy?: boolean;
+  deletedAt?: boolean;
+  deletedBy?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;
 };
@@ -666,6 +732,8 @@ export type PendingMoneyEntryOmit<
   | "paidAt"
   | "recordedBy"
   | "paidBy"
+  | "deletedAt"
+  | "deletedBy"
   | "createdAt"
   | "updatedAt",
   ExtArgs["result"]["pendingMoneyEntry"]
@@ -689,6 +757,8 @@ export type $PendingMoneyEntryPayload<
       paidAt: Date | null;
       recordedBy: string;
       paidBy: string | null;
+      deletedAt: Date | null;
+      deletedBy: string | null;
       createdAt: Date;
       updatedAt: Date;
     },
@@ -1309,6 +1379,8 @@ export interface PendingMoneyEntryFieldRefs {
   readonly paidAt: Prisma.FieldRef<"PendingMoneyEntry", "DateTime">;
   readonly recordedBy: Prisma.FieldRef<"PendingMoneyEntry", "String">;
   readonly paidBy: Prisma.FieldRef<"PendingMoneyEntry", "String">;
+  readonly deletedAt: Prisma.FieldRef<"PendingMoneyEntry", "DateTime">;
+  readonly deletedBy: Prisma.FieldRef<"PendingMoneyEntry", "String">;
   readonly createdAt: Prisma.FieldRef<"PendingMoneyEntry", "DateTime">;
   readonly updatedAt: Prisma.FieldRef<"PendingMoneyEntry", "DateTime">;
 }

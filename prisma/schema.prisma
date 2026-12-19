@@ -302,6 +302,8 @@ model PendingMoneyEntry {
   paidAt       DateTime?          @db.Timestamptz(3)
   recordedBy   String             @db.VarChar(200)
   paidBy       String?            @db.VarChar(200)
+  deletedAt    DateTime?          @db.Timestamptz(3)
+  deletedBy    String?            @db.VarChar(200)
   createdAt    DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime           @updatedAt @db.Timestamptz(3)
 
@@ -314,4 +316,16 @@ model AdminThemePreference {
   themeId   String   @db.VarChar(64)
   settings  Json     @default("{}")
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model PendingMoneyAudit {
+  id        String   @id @default(uuid()) @db.Uuid
+  entryId   String   @db.Uuid
+  actorId   String   @db.VarChar(200)
+  action    String   @db.VarChar(16)
+  before    Json
+  after     Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entryId, createdAt])
 }

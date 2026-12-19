@@ -96,3 +96,8 @@ export type PendingMoneyEntry = Prisma.PendingMoneyEntryModel;
  *
  */
 export type AdminThemePreference = Prisma.AdminThemePreferenceModel;
+/**
+ * Model PendingMoneyAudit
+ *
+ */
+export type PendingMoneyAudit = Prisma.PendingMoneyAuditModel;
