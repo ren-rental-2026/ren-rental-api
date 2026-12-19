@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "header": {
+      "title": "Pending Queue",
+      "description": "Track amounts pending from customers and owners.",
+      "createLabel": "Add Pending Entry",
+      "createIcon": "add"
+    },
+    "searchPlaceholder": "Search by name or comments...",
+    "columns": [
+      "Name",
+      "Type",
+      "Pending Since",
+      "Comments / Details",
+      "Amount",
+      "Status",
+      "Actions"
+    ],
+    "tabs": ["All", "Customers", "Owners", "Pending", "Paid"],
+    "cards": ["Total Pending", "From Customers", "From Owners", "Total Paid"]
+  }
+}

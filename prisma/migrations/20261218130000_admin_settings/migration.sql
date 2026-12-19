@@ -1,0 +1,1 @@
+ALTER TABLE "AdminThemePreference" ADD COLUMN "settings" JSONB NOT NULL DEFAULT '{}';

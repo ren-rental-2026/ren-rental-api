@@ -442,6 +442,7 @@ export const ModelName = {
   FinanceMonth: "FinanceMonth",
   FinanceTransaction: "FinanceTransaction",
   PendingMoneyEntry: "PendingMoneyEntry",
+  AdminThemePreference: "AdminThemePreference",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -478,7 +479,8 @@ export type TypeMap<
       | "financeAccount"
       | "financeMonth"
       | "financeTransaction"
-      | "pendingMoneyEntry";
+      | "pendingMoneyEntry"
+      | "adminThemePreference";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -1622,6 +1624,82 @@ export type TypeMap<
         };
       };
     };
+    AdminThemePreference: {
+      payload: Prisma.$AdminThemePreferencePayload<ExtArgs>;
+      fields: Prisma.AdminThemePreferenceFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.AdminThemePreferenceFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.AdminThemePreferenceFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        findFirst: {
+          args: Prisma.AdminThemePreferenceFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.AdminThemePreferenceFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        findMany: {
+          args: Prisma.AdminThemePreferenceFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>[];
+        };
+        create: {
+          args: Prisma.AdminThemePreferenceCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        createMany: {
+          args: Prisma.AdminThemePreferenceCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.AdminThemePreferenceCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>[];
+        };
+        delete: {
+          args: Prisma.AdminThemePreferenceDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        update: {
+          args: Prisma.AdminThemePreferenceUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        deleteMany: {
+          args: Prisma.AdminThemePreferenceDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.AdminThemePreferenceUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.AdminThemePreferenceUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>[];
+        };
+        upsert: {
+          args: Prisma.AdminThemePreferenceUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminThemePreferencePayload>;
+        };
+        aggregate: {
+          args: Prisma.AdminThemePreferenceAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminThemePreference>;
+        };
+        groupBy: {
+          args: Prisma.AdminThemePreferenceGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AdminThemePreferenceGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.AdminThemePreferenceCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.AdminThemePreferenceCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -1904,6 +1982,16 @@ export const PendingMoneyEntryScalarFieldEnum = {
 
 export type PendingMoneyEntryScalarFieldEnum =
   (typeof PendingMoneyEntryScalarFieldEnum)[keyof typeof PendingMoneyEntryScalarFieldEnum];
+
+export const AdminThemePreferenceScalarFieldEnum = {
+  actorId: "actorId",
+  themeId: "themeId",
+  settings: "settings",
+  updatedAt: "updatedAt",
+} as const;
+
+export type AdminThemePreferenceScalarFieldEnum =
+  (typeof AdminThemePreferenceScalarFieldEnum)[keyof typeof AdminThemePreferenceScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
@@ -2330,6 +2418,7 @@ export type GlobalOmitConfig = {
   financeMonth?: Prisma.FinanceMonthOmit;
   financeTransaction?: Prisma.FinanceTransactionOmit;
   pendingMoneyEntry?: Prisma.PendingMoneyEntryOmit;
+  adminThemePreference?: Prisma.AdminThemePreferenceOmit;
 };
 
 /* Types for Logging */

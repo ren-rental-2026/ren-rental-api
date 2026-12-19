@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "heading": "Fleet & Financial Telemetry",
+    "eyebrow": "Executive Command Center",
+    "actions": {
+      "new": "New Reservation",
+      "report": "Export Report"
+    },
+    "cards": [
+      {
+        "key": "invoiced",
+        "label": "Total Invoiced",
+        "icon": "payments"
+      },
+      {
+        "key": "confirmed",
+        "label": "Active & Confirmed",
+        "icon": "event_available"
+      },
+      {
+        "key": "fleet",
+        "label": "Fleet Utilization",
+        "icon": "directions_car"
+      },
+      {
+        "key": "balance",
+        "label": "Net Cashflow Balance",
+        "icon": "account_balance_wallet"
+      }
+    ],
+    "sections": {
+      "cashflow": "Revenue vs. Expenses",
+      "statuses": "Booking Status Breakdown",
+      "fleet": "Fleet Status & Allocation",
+      "pending": "Pending Dues & Receivables",
+      "quick": "Quick Actions & Dispatch",
+      "reservations": "Recent Reservations",
+      "invoices": "Recent Invoices & Settlements"
+    },
+    "labels": {
+      "completed": "Completed",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "credit": "Revenue (Credits)",
+      "debit": "Expenses (Debits)",
+      "net": "Net cash flow",
+      "customers": "From Customers",
+      "owners": "From Owners",
+      "onRent": "On Rent",
+      "total": "Total",
+      "vehicles": "My Vehicles",
+      "allReservations": "View All",
+      "allInvoices": "Billing History",
+      "queue": "Open Pending Queue",
+      "ledger": "Open Finance Ledger",
+      "bill": "Generate Bill",
+      "paid": "Paid in Full",
+      "pending": "Pending Dues",
+      "reference": "Reference",
+      "client": "Client",
+      "status": "Status",
+      "amount": "Amount",
+      "date": "Date",
+      "empty": "No records available.",
+      "error": "Dashboard data could not be loaded.",
+      "retry": "Try again",
+      "period": "Loading dashboard",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "weekly": "Weekly",
+      "year": "Year",
+      "selectYear": "Select year",
+      "history": "Financial performance",
+      "distribution": "All-time reservation distribution",
+      "renter": "Current Renter",
+      "return": "Return Date",
+      "manage": "Manage Vehicle",
+      "console": "Console",
+      "booking": "Booking",
+      "invoicing": "Invoicing",
+      "allocation": "Allocation",
+      "viewFleet": "View Fleet",
+      "register": "Register Payment",
+      "invoiceCount": "Invoices issued",
+      "invoiceScope": "Excluding void",
+      "reservationCount": "Total reservations",
+      "confirmedCount": "Confirmed",
+      "fleetCount": "Vehicles on rent",
+      "fleetTotal": "Total vehicles",
+      "balanceSource": "Finance ledger"
+    }
+  }
+}

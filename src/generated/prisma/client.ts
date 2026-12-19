@@ -118,3 +118,8 @@ export type FinanceTransaction = Prisma.FinanceTransactionModel;
  *
  */
 export type PendingMoneyEntry = Prisma.PendingMoneyEntryModel;
+/**
+ * Model AdminThemePreference
+ *
+ */
+export type AdminThemePreference = Prisma.AdminThemePreferenceModel;

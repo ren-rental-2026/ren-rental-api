@@ -1,0 +1,50 @@
+{
+  "business": {
+    "company": "Ren Rental",
+    "tagline": "Premium Self-Drive Rentals",
+    "phone": "+91 9498059432",
+    "email": "",
+    "hub": "Komarapalayam, TN - 638183",
+    "gstin": ""
+  },
+  "billing": {
+    "currency": "INR (₹)",
+    "gst": "",
+    "invoicePrefix": "",
+    "reservationPrefix": "",
+    "deposit": "",
+    "fuel": ""
+  },
+  "security": {
+    "timeout": "",
+    "mfa": null
+  },
+  "notifications": {
+    "enquiry": false,
+    "booking": false,
+    "returns": false,
+    "payments": false
+  },
+  "system": {
+    "date": "DD MMM YYYY",
+    "timezone": "Asia/Kolkata",
+    "rows": ""
+  },
+  "themes": {
+    "selected": "gold",
+    "compact": false,
+    "border": "Crisp"
+  },
+  "display": {
+    "showSidebarToggle": true,
+    "graphPeriod": "monthly"
+  },
+  "reservations": {
+    "scheme": "day",
+    "deposit": ""
+  },
+  "payments": {
+    "method": "",
+    "collection": "AFTER_RETURN"
+  }
+}
