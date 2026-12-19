@@ -35,22 +35,22 @@
       },
       {
         "id": "all-reservations",
-        "path": "/admin/all-reservations",
-        "page": "all-reservations",
+        "path": "/admin/reservations",
+        "page": "reservations",
         "icon": "calendar_month",
-        "label": "Reservations",
-        "section": "fleetOperations",
-        "sectionLabel": "Fleet Operations",
+        "label": "Reservation History",
+        "section": "reservations",
+        "sectionLabel": "Reservations",
         "sortOrder": 1
       },
       {
         "id": "reservations",
-        "path": "/admin/reservations",
-        "page": "reservations",
+        "path": "/admin/reservations/new",
+        "page": "reservation-intake",
         "icon": "add_circle",
         "label": "New Reservation",
-        "section": "fleetOperations",
-        "sectionLabel": "Fleet Operations",
+        "section": "reservations",
+        "sectionLabel": "Reservations",
         "sortOrder": 2
       },
       {
@@ -68,40 +68,50 @@
         "path": "/admin/finance",
         "page": "finance",
         "icon": "account_balance",
-        "label": "Finance",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
-        "sortOrder": 3.5
+        "label": "Finance Ledger",
+        "section": "finance",
+        "sectionLabel": "Finance",
+        "sortOrder": 6
+      },
+      {
+        "id": "finance-pending",
+        "path": "/admin/finance/pending",
+        "page": "finance-pending",
+        "icon": "pending_actions",
+        "label": "Pending Queue",
+        "section": "finance",
+        "sectionLabel": "Finance",
+        "sortOrder": 7
       },
       {
         "id": "billing-history",
-        "path": "/admin/billing-history",
+        "path": "/admin/invoices",
         "page": "billing-history",
         "icon": "receipt_long",
         "label": "Billing History",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
+        "section": "billing",
+        "sectionLabel": "Billing",
         "sortOrder": 4
       },
       {
         "id": "billing",
-        "path": "/admin/billing",
-        "page": "billing",
+        "path": "/admin/invoices/new",
+        "page": "bill-intake",
         "icon": "request_quote",
         "label": "Generate Bill",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
+        "section": "billing",
+        "sectionLabel": "Billing",
         "sortOrder": 5
       },
       {
         "id": "settings",
-        "path": "/admin/setting",
+        "path": "/admin/settings",
         "page": "settings",
         "icon": "tune",
         "label": "Settings",
         "section": "systemConfig",
         "sectionLabel": "Settings",
-        "sortOrder": 6
+        "sortOrder": 8
       }
     ],
     "pages": {
@@ -109,17 +119,55 @@
         "title": "Admin Dashboard",
         "description": "Review reservation activity, fleet availability, and day-to-day rental operations.",
         "headerStatus": "Operations Overview",
-        "headerIcon": "space_dashboard"
+        "headerIcon": "space_dashboard",
+        "breadcrumbTrail": "dashboard"
       },
       "reservations": {
-        "title": "Reservations",
-        "description": "Create and manage vehicle reservations."
+        "title": "Reservation History",
+        "description": "Track reservations, review trip details, and manage booking statuses.",
+        "breadcrumbTrail": "reservationHistory"
       },
       "settings": {
         "title": "Settings",
         "description": "Review administrative settings and workspace preferences.",
         "headerStatus": "System Settings",
-        "headerIcon": "tune"
+        "headerIcon": "tune",
+        "breadcrumbTrail": "settings"
+      },
+      "vehicles": {
+        "title": "My Vehicles",
+        "description": "Browse the active fleet and see which vehicles are on rent.",
+        "breadcrumbTrail": "vehicles"
+      },
+      "billing-history": {
+        "title": "Billing History",
+        "description": "Review invoices, payment statuses, and outstanding balances.",
+        "breadcrumbTrail": "billingHistory"
+      },
+      "finance": {
+        "title": "Finance",
+        "description": "Review account balances, track income and expenses, and manage the monthly ledger.",
+        "breadcrumbTrail": "finance"
+      },
+      "finance-pending": {
+        "title": "Pending Queue",
+        "description": "Track amounts pending from customers and owners.",
+        "breadcrumbTrail": "financePending"
+      },
+      "reservation-intake": {
+        "title": "Create Reservation",
+        "description": "Enter guest, itinerary, terrain, vehicle, and payment details for this reservation.",
+        "breadcrumbTrail": "newReservation"
+      },
+      "editReservation": {
+        "title": "Edit Reservation",
+        "description": "Enter guest, itinerary, terrain, vehicle, and payment details for this reservation.",
+        "breadcrumbTrail": "editReservation"
+      },
+      "bill-intake": {
+        "title": "Generate Final Bill",
+        "description": "Enter rental, charge, and payment details to prepare the final invoice.",
+        "breadcrumbTrail": "billing"
       }
     },
     "navigation": {
@@ -132,17 +180,30 @@
         "billingArea": "Billing",
         "financialArea": "Financial",
         "finance": "Finance",
-        "editReservation": "Edit Reservation"
+        "editReservation": "Edit Reservation",
+        "dashboard": "Dashboard",
+        "reservations": "New Reservation",
+        "billing": "Generate Bill",
+        "reservationHistory": "Reservation History",
+        "billingHistory": "Billing History",
+        "vehicles": "My Vehicles",
+        "settings": "Settings"
       },
       "breadcrumbTrails": {
-        "newReservation": ["dashboard", "reservationArea", "reservations"],
-        "editReservation": ["dashboard", "reservationArea", "editReservation"],
-        "billing": ["dashboard", "rentals", "billing"],
-        "reservationHistory": ["admin", "reservationArea", "all-reservations"],
+        "newReservation": ["admin", "reservationArea", "reservations"],
+        "editReservation": ["admin", "reservationArea", "editReservation"],
+        "billing": ["admin", "billingArea", "billing"],
+        "reservationHistory": [
+          "admin",
+          "reservationArea",
+          "reservationHistory"
+        ],
         "billingHistory": ["admin", "billingArea", "billing-history"],
         "finance": ["admin", "financialArea", "finance"],
         "vehicles": ["admin", "fleetArea", "vehicles"],
-        "settings": ["dashboard", "settings"]
+        "settings": ["dashboard", "settings"],
+        "dashboard": ["admin", "dashboard"],
+        "financePending": ["admin", "financialArea", "pendingQueue"]
       },
       "menu": {
         "open": "Open navigation",
@@ -168,28 +229,70 @@
         "createdByPlaceholder": "Select founder",
         "referredByPlaceholder": "Select referral source",
         "createdByOptions": [
-          { "value": "4648", "label": "Ajith S · 4648" },
-          { "value": "6826", "label": "Boopathy K · 6826" },
-          { "value": "6002", "label": "Dhinakaran R · 6002" },
-          { "value": "1901", "label": "Gopikannan G · 1901" },
-          { "value": "8981", "label": "Pavish · 8981" },
-          { "value": "9432", "label": "Sathis Kumar Chandran · 9432" }
+          {
+            "value": "4648",
+            "label": "Ajith S · 4648"
+          },
+          {
+            "value": "6826",
+            "label": "Boopathy K · 6826"
+          },
+          {
+            "value": "6002",
+            "label": "Dhinakaran R · 6002"
+          },
+          {
+            "value": "1901",
+            "label": "Gopikannan G · 1901"
+          },
+          {
+            "value": "8981",
+            "label": "Pavish · 8981"
+          },
+          {
+            "value": "9432",
+            "label": "Sathis Kumar Chandran · 9432"
+          }
         ],
         "referredByOptions": [
-          { "value": "4648", "label": "Ajith S · 4648" },
-          { "value": "6826", "label": "Boopathy K · 6826" },
-          { "value": "6002", "label": "Dhinakaran R · 6002" },
-          { "value": "1901", "label": "Gopikannan G · 1901" },
-          { "value": "8981", "label": "Pavish · 8981" },
+          {
+            "value": "4648",
+            "label": "Ajith S · 4648"
+          },
+          {
+            "value": "6826",
+            "label": "Boopathy K · 6826"
+          },
+          {
+            "value": "6002",
+            "label": "Dhinakaran R · 6002"
+          },
+          {
+            "value": "1901",
+            "label": "Gopikannan G · 1901"
+          },
+          {
+            "value": "8981",
+            "label": "Pavish · 8981"
+          },
           {
             "value": "9432",
             "label": "Sathis Kumar Chandran · 9432"
           },
-          { "value": "booked-from-web", "label": "Booked from web" }
+          {
+            "value": "booked-from-web",
+            "label": "Booked from web"
+          }
         ],
         "responsiblePartyOptions": [
-          { "value": "CUSTOMER", "label": "Customer" },
-          { "value": "OWNER", "label": "Owner" }
+          {
+            "value": "CUSTOMER",
+            "label": "Customer"
+          },
+          {
+            "value": "OWNER",
+            "label": "Owner"
+          }
         ]
       },
       "formControls": {

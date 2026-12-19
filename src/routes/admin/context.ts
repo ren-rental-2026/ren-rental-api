@@ -31,14 +31,21 @@ adminContextRouter.get("/", async (_req, res) => {
     themes.themes.find((item) => item.id === preference?.themeId) ??
     themes.themes.find((item) => item.id === themes.defaultThemeId)!;
   const saved = preference?.settings as Partial<typeof defaults> | undefined;
-  const { brandName, systemStatus, navigationItems, navigation, shared } =
-    shell.content;
+  const {
+    brandName,
+    systemStatus,
+    navigationItems,
+    navigation,
+    shared,
+    pages,
+  } = shell.content;
   const content = {
     brandName,
     systemStatus,
     navigationItems,
     navigation,
     shared,
+    pages,
   };
   res.setHeader("Cache-Control", "no-store");
   res.json({

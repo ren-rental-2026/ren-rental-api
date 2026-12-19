@@ -56,3 +56,27 @@ it("preserves unexpected database failures", async () => {
   const response = await request(app).get("/api/v1/admin/context");
   expect(response.status).toBe(500);
 });
+
+it("returns every admin page header and a resolvable breadcrumb trail", async () => {
+  db.adminThemePreference.findUnique.mockResolvedValue(null);
+  const response = await request(app).get("/api/v1/admin/context");
+  const { pages, navigation } = response.body.content;
+  for (const key of [
+    "dashboard",
+    "reservations",
+    "vehicles",
+    "billing-history",
+    "finance",
+    "finance-pending",
+    "settings",
+    "reservation-intake",
+    "editReservation",
+    "bill-intake",
+  ]) {
+    expect(pages[key].title).toBeTruthy();
+    expect(pages[key].description).toBeTruthy();
+    expect(
+      navigation.breadcrumbTrails[pages[key].breadcrumbTrail].length,
+    ).toBeGreaterThan(0);
+  }
+});
