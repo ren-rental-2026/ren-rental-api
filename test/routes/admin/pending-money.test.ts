@@ -195,6 +195,11 @@ it("edits and soft deletes pending entries with audit records", async () => {
       after: expect.any(Object),
     }),
   });
+  const ownerEdit = await request(app)
+    .patch(url)
+    .send({ ...input, partyType: "CUSTOMER" });
+  expect(ownerEdit.status).toBe(200);
+  expect(ownerEdit.body.data.partyType).toBe("Customer");
   expect((await request(app).delete(url)).status).toBe(200);
   expect(db.pendingMoneyEntry.updateMany).toHaveBeenLastCalledWith({
     where: expect.objectContaining({ id, status: "PENDING", deletedAt: null }),
