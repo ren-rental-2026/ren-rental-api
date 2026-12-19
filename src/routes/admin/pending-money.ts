@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import {
+  changePendingMoney,
   createPendingMoneyEntry,
   listPendingMoney,
   markPendingMoneyPaid,
@@ -51,4 +52,18 @@ pendingMoneyRouter.patch("/:id/paid", async (req, res) => {
   res.json({
     data: await markPendingMoneyPaid(id, String(res.locals.actorId)),
   });
+});
+
+pendingMoneyRouter.patch("/:id", async (req, res) => {
+  const id = z.uuid().parse(req.params.id);
+  const input = createSchema.parse(req.body);
+  res.json({
+    data: await changePendingMoney(id, String(res.locals.actorId), input),
+  });
+});
+
+pendingMoneyRouter.delete("/:id", async (req, res) => {
+  const id = z.uuid().parse(req.params.id);
+  await changePendingMoney(id, String(res.locals.actorId));
+  res.json({ data: { id } });
 });

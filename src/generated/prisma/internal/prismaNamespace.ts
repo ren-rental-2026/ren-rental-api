@@ -443,6 +443,7 @@ export const ModelName = {
   FinanceTransaction: "FinanceTransaction",
   PendingMoneyEntry: "PendingMoneyEntry",
   AdminThemePreference: "AdminThemePreference",
+  PendingMoneyAudit: "PendingMoneyAudit",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -480,7 +481,8 @@ export type TypeMap<
       | "financeMonth"
       | "financeTransaction"
       | "pendingMoneyEntry"
-      | "adminThemePreference";
+      | "adminThemePreference"
+      | "pendingMoneyAudit";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -1700,6 +1702,82 @@ export type TypeMap<
         };
       };
     };
+    PendingMoneyAudit: {
+      payload: Prisma.$PendingMoneyAuditPayload<ExtArgs>;
+      fields: Prisma.PendingMoneyAuditFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.PendingMoneyAuditFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.PendingMoneyAuditFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        findFirst: {
+          args: Prisma.PendingMoneyAuditFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.PendingMoneyAuditFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        findMany: {
+          args: Prisma.PendingMoneyAuditFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>[];
+        };
+        create: {
+          args: Prisma.PendingMoneyAuditCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        createMany: {
+          args: Prisma.PendingMoneyAuditCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.PendingMoneyAuditCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>[];
+        };
+        delete: {
+          args: Prisma.PendingMoneyAuditDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        update: {
+          args: Prisma.PendingMoneyAuditUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        deleteMany: {
+          args: Prisma.PendingMoneyAuditDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.PendingMoneyAuditUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.PendingMoneyAuditUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>[];
+        };
+        upsert: {
+          args: Prisma.PendingMoneyAuditUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PendingMoneyAuditPayload>;
+        };
+        aggregate: {
+          args: Prisma.PendingMoneyAuditAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePendingMoneyAudit>;
+        };
+        groupBy: {
+          args: Prisma.PendingMoneyAuditGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.PendingMoneyAuditGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.PendingMoneyAuditCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.PendingMoneyAuditCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -1976,6 +2054,8 @@ export const PendingMoneyEntryScalarFieldEnum = {
   paidAt: "paidAt",
   recordedBy: "recordedBy",
   paidBy: "paidBy",
+  deletedAt: "deletedAt",
+  deletedBy: "deletedBy",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
 } as const;
@@ -1992,6 +2072,19 @@ export const AdminThemePreferenceScalarFieldEnum = {
 
 export type AdminThemePreferenceScalarFieldEnum =
   (typeof AdminThemePreferenceScalarFieldEnum)[keyof typeof AdminThemePreferenceScalarFieldEnum];
+
+export const PendingMoneyAuditScalarFieldEnum = {
+  id: "id",
+  entryId: "entryId",
+  actorId: "actorId",
+  action: "action",
+  before: "before",
+  after: "after",
+  createdAt: "createdAt",
+} as const;
+
+export type PendingMoneyAuditScalarFieldEnum =
+  (typeof PendingMoneyAuditScalarFieldEnum)[keyof typeof PendingMoneyAuditScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
@@ -2419,6 +2512,7 @@ export type GlobalOmitConfig = {
   financeTransaction?: Prisma.FinanceTransactionOmit;
   pendingMoneyEntry?: Prisma.PendingMoneyEntryOmit;
   adminThemePreference?: Prisma.AdminThemePreferenceOmit;
+  pendingMoneyAudit?: Prisma.PendingMoneyAuditOmit;
 };
 
 /* Types for Logging */

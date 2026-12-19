@@ -36,6 +36,7 @@ const mocks = vi.hoisted(() => {
     financeMonth: model(),
     financeTransaction: model(),
     pendingMoneyEntry: model(),
+    pendingMoneyAudit: model(),
     adminThemePreference: model(),
   };
 });

@@ -70,6 +70,7 @@ export const ModelName = {
   FinanceTransaction: "FinanceTransaction",
   PendingMoneyEntry: "PendingMoneyEntry",
   AdminThemePreference: "AdminThemePreference",
+  PendingMoneyAudit: "PendingMoneyAudit",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -325,6 +326,8 @@ export const PendingMoneyEntryScalarFieldEnum = {
   paidAt: "paidAt",
   recordedBy: "recordedBy",
   paidBy: "paidBy",
+  deletedAt: "deletedAt",
+  deletedBy: "deletedBy",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
 } as const;
@@ -341,6 +344,19 @@ export const AdminThemePreferenceScalarFieldEnum = {
 
 export type AdminThemePreferenceScalarFieldEnum =
   (typeof AdminThemePreferenceScalarFieldEnum)[keyof typeof AdminThemePreferenceScalarFieldEnum];
+
+export const PendingMoneyAuditScalarFieldEnum = {
+  id: "id",
+  entryId: "entryId",
+  actorId: "actorId",
+  action: "action",
+  before: "before",
+  after: "after",
+  createdAt: "createdAt",
+} as const;
+
+export type PendingMoneyAuditScalarFieldEnum =
+  (typeof PendingMoneyAuditScalarFieldEnum)[keyof typeof PendingMoneyAuditScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

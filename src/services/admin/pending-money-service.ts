@@ -40,7 +40,10 @@ export async function listPendingMoney(input: ListInput) {
         };
       })()
     : undefined;
-  const baseWhere = dateFilter ? { pendingSince: dateFilter } : {};
+  const baseWhere = {
+    deletedAt: null,
+    ...(dateFilter ? { pendingSince: dateFilter } : {}),
+  };
   const entries = await prisma.pendingMoneyEntry.findMany({
     where: baseWhere,
     orderBy: [{ pendingSince: "desc" }, { createdAt: "desc" }, { id: "desc" }],
@@ -113,10 +116,12 @@ export async function createPendingMoneyEntry(
 
 export async function markPendingMoneyPaid(id: string, actorId: string) {
   const changed = await prisma.pendingMoneyEntry.updateMany({
-    where: { id, status: "PENDING" },
+    where: { id, status: "PENDING", deletedAt: null },
     data: { status: "PAID", paidAt: new Date(), paidBy: actorId },
   });
-  const entry = await prisma.pendingMoneyEntry.findUnique({ where: { id } });
+  const entry = await prisma.pendingMoneyEntry.findFirst({
+    where: { id, deletedAt: null },
+  });
   if (!entry)
     throw new ApiError(
       404,
@@ -131,4 +136,80 @@ export async function markPendingMoneyPaid(id: string, actorId: string) {
       "PENDING_ENTRY_CONFLICT",
     );
   return entryView(entry);
+}
+
+type PendingInput = {
+  name: string;
+  partyType: "CUSTOMER" | "OWNER";
+  pendingSince: string;
+  details: string;
+  amountRupees: number;
+};
+
+export async function changePendingMoney(
+  id: string,
+  actorId: string,
+  input?: PendingInput,
+) {
+  return prisma.$transaction(
+    async (tx) => {
+      const previous = await tx.pendingMoneyEntry.findFirst({
+        where: { id, deletedAt: null },
+      });
+      if (!previous)
+        throw new ApiError(
+          404,
+          "Pending entry was not found.",
+          "PENDING_ENTRY_NOT_FOUND",
+        );
+      if (previous.status !== "PENDING")
+        throw new ApiError(
+          409,
+          "Paid entries cannot be changed.",
+          "PENDING_ENTRY_CONFLICT",
+        );
+      const changed = await tx.pendingMoneyEntry.updateMany({
+        where: {
+          id,
+          status: "PENDING",
+          deletedAt: null,
+          updatedAt: previous.updatedAt,
+        },
+        data: input
+          ? {
+              ...input,
+              pendingSince: new Date(input.pendingSince + "T00:00:00.000Z"),
+            }
+          : { deletedAt: new Date(), deletedBy: actorId },
+      });
+      if (changed.count !== 1)
+        throw new ApiError(
+          409,
+          "Entry changed. Refresh and try again.",
+          "PENDING_ENTRY_CONFLICT",
+        );
+      const before = entryView(previous);
+      const after = input
+        ? {
+            ...before,
+            name: input.name,
+            partyType: input.partyType === "CUSTOMER" ? "Customer" : "Owner",
+            pendingSince: input.pendingSince,
+            details: input.details,
+            amount: input.amountRupees,
+          }
+        : null;
+      await tx.pendingMoneyAudit.create({
+        data: {
+          entryId: id,
+          actorId,
+          action: input ? "EDIT" : "DELETE",
+          before,
+          ...(after ? { after } : {}),
+        },
+      });
+      return after;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }

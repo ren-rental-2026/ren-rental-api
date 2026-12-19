@@ -51,7 +51,9 @@ it("lists all independently filtered queue entries with period totals", async ()
     },
   });
   expect(db.pendingMoneyEntry.findMany).toHaveBeenCalledWith(
-    expect.objectContaining({ where: { pendingSince: expect.any(Object) } }),
+    expect.objectContaining({
+      where: { deletedAt: null, pendingSince: expect.any(Object) },
+    }),
   );
   expect(
     (await request(app).get("/api/v1/pending-money?month=2026-99")).status,
@@ -133,7 +135,7 @@ it("creates independent queue entries with normalized fields and validates input
 
 it("marks records paid idempotently and returns not found for missing IDs", async () => {
   db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 1 });
-  db.pendingMoneyEntry.findUnique.mockResolvedValue({
+  db.pendingMoneyEntry.findFirst.mockResolvedValue({
     ...record,
     status: "PAID",
     paidAt: new Date(),
@@ -144,20 +146,20 @@ it("marks records paid idempotently and returns not found for missing IDs", asyn
   expect(paid.status).toBe(200);
   expect(paid.body.data.status).toBe("Paid");
   expect(db.pendingMoneyEntry.updateMany).toHaveBeenCalledWith({
-    where: { id, status: "PENDING" },
+    where: { id, status: "PENDING", deletedAt: null },
     data: expect.objectContaining({
       status: "PAID",
       paidBy: "staff",
       paidAt: expect.any(Date),
     }),
   });
-  db.pendingMoneyEntry.findUnique.mockResolvedValue(null);
+  db.pendingMoneyEntry.findFirst.mockResolvedValue(null);
   expect(
     (await request(app).patch(`/api/v1/pending-money/${id}/paid`).send({}))
       .status,
   ).toBe(404);
   db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 0 });
-  db.pendingMoneyEntry.findUnique.mockResolvedValue(record);
+  db.pendingMoneyEntry.findFirst.mockResolvedValue(record);
   expect(
     (await request(app).patch(`/api/v1/pending-money/${id}/paid`).send({}))
       .status,
@@ -166,4 +168,65 @@ it("marks records paid idempotently and returns not found for missing IDs", asyn
     (await request(app).patch("/api/v1/pending-money/not-a-uuid/paid").send({}))
       .status,
   ).toBe(400);
+});
+
+const input = {
+  name: "Updated",
+  partyType: "OWNER",
+  pendingSince: "2026-12-04",
+  details: "Correction",
+  amountRupees: 1500,
+};
+const url = "/api/v1/pending-money/" + id;
+it("edits and soft deletes pending entries with audit records", async () => {
+  db.pendingMoneyEntry.findFirst.mockResolvedValue({
+    ...record,
+    updatedAt: record.createdAt,
+  });
+  db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 1 });
+  const edit = await request(app).patch(url).send(input);
+  expect(edit.status).toBe(200);
+  expect(edit.body.data).toMatchObject({ name: "Updated", amount: 1500 });
+  expect(db.pendingMoneyAudit.create).toHaveBeenCalledWith({
+    data: expect.objectContaining({
+      actorId: "staff",
+      action: "EDIT",
+      before: expect.any(Object),
+      after: expect.any(Object),
+    }),
+  });
+  expect((await request(app).delete(url)).status).toBe(200);
+  expect(db.pendingMoneyEntry.updateMany).toHaveBeenLastCalledWith({
+    where: expect.objectContaining({ id, status: "PENDING", deletedAt: null }),
+    data: { deletedAt: expect.any(Date), deletedBy: "staff" },
+  });
+  expect(db.pendingMoneyAudit.create).toHaveBeenLastCalledWith({
+    data: expect.objectContaining({ action: "DELETE", actorId: "staff" }),
+  });
+});
+it("rejects invalid, missing, paid and concurrently changed entries", async () => {
+  expect(
+    (await request(app).delete("/api/v1/pending-money/invalid")).status,
+  ).toBe(400);
+  expect(
+    (
+      await request(app)
+        .patch(url)
+        .send({ ...input, amountRupees: 0 })
+    ).status,
+  ).toBe(400);
+  db.pendingMoneyEntry.findFirst.mockResolvedValue(null);
+  expect((await request(app).delete(url)).status).toBe(404);
+  db.pendingMoneyEntry.findFirst.mockResolvedValue({
+    ...record,
+    status: "PAID",
+  });
+  expect((await request(app).patch(url).send(input)).status).toBe(409);
+  db.pendingMoneyEntry.findFirst.mockResolvedValue({
+    ...record,
+    updatedAt: record.createdAt,
+  });
+  db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 0 });
+  expect((await request(app).delete(url)).status).toBe(409);
+  expect(db.pendingMoneyAudit.create).not.toHaveBeenCalled();
 });

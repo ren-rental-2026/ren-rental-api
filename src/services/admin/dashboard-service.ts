@@ -144,11 +144,11 @@ export async function getDashboardOverview(now: Date) {
         _sum: { amountPaisa: true },
       }),
       prisma.pendingMoneyEntry.aggregate({
-        where: { status: "PENDING", partyType: "CUSTOMER" },
+        where: { status: "PENDING", deletedAt: null, partyType: "CUSTOMER" },
         _sum: { amountRupees: true },
       }),
       prisma.pendingMoneyEntry.aggregate({
-        where: { status: "PENDING", partyType: "OWNER" },
+        where: { status: "PENDING", deletedAt: null, partyType: "OWNER" },
         _sum: { amountRupees: true },
       }),
     ],
