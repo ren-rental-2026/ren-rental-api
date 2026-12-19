@@ -88,8 +88,16 @@ describe("dashboard finance", () => {
     ]);
     db.financeAccount.findUnique.mockResolvedValue({
       minimumBalancePaisa: 0,
-      months: [month],
+      months: [{ ...month, id: "month-id" }],
     });
+    db.financeTransaction.groupBy.mockResolvedValue([
+      {
+        monthId: "month-id",
+        date: month.transactions[0].date,
+        type: "CREDIT",
+        _sum: { amountPaisa: 5000 },
+      },
+    ]);
     db.pendingMoneyEntry.aggregate
       .mockResolvedValueOnce({ _sum: { amountRupees: 70 } })
       .mockResolvedValueOnce({ _sum: { amountRupees: 30 } });
@@ -101,6 +109,11 @@ describe("dashboard finance", () => {
     );
     expect(response.body.data.overview.pending.summary.pendingAmount).toBe(100);
     expect(response.body.data.overview.invoices[0].invoiceId).toBe("I1");
+    expect(db.invoice.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 5 }),
+    );
+    expect(response.body.data.overview.history[0].credit).toBe(50);
+    expect(response.body.data.overview.transactions[0].amountRupees).toBe(50);
   });
   it("handles empty dashboard and missing snapshot names", async () => {
     const row = {
@@ -120,4 +133,22 @@ describe("dashboard finance", () => {
     ).toBe("Fallback");
     expect(response.body.data.overview.pending.summary.pendingAmount).toBe(0);
   });
+});
+
+it("treats null grouped ledger totals as zero", async () => {
+  db.financeAccount.findUnique.mockResolvedValue({
+    minimumBalancePaisa: 0,
+    months: [{ ...month, id: "month-id" }],
+  });
+  db.financeTransaction.groupBy.mockResolvedValue([
+    {
+      monthId: "month-id",
+      date: month.transactions[0].date,
+      type: "CREDIT",
+      _sum: { amountPaisa: null },
+    },
+  ]);
+  const response = await request(app).get("/api/v1/admin/dashboard/summary");
+  expect(response.status).toBe(200);
+  expect(response.body.data.overview.history[0].credit).toBe(0);
 });

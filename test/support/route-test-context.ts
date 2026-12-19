@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
         "findMany",
         "count",
         "aggregate",
+        "groupBy",
         "create",
         "upsert",
         "update",
@@ -111,6 +112,7 @@ beforeEach(() => {
     "pendingMoneyEntry",
   ] as const) {
     db[name].findMany.mockResolvedValue([]);
+    db[name].groupBy.mockResolvedValue([]);
     db[name].count.mockResolvedValue(0);
     db[name].findUnique.mockResolvedValue(null);
     db[name].findFirst.mockResolvedValue(null);

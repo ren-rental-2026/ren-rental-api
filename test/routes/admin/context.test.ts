@@ -37,3 +37,22 @@ it("returns saved reservation and payment defaults in context", async () => {
   expect(response.body.data.payments.method).toBe("upi");
   expect(response.body.data.display.graphPeriod).toBe("quarterly");
 });
+
+it.each(["P2021", "P2022"])(
+  "uses defaults when preference schema is unavailable (%s)",
+  async (code) => {
+    db.adminThemePreference.findUnique.mockRejectedValue({ code });
+    const response = await request(app).get("/api/v1/admin/context");
+    expect(response.status).toBe(200);
+    expect(response.body.data.theme.id).toBe("gold");
+    expect(response.body.data.display.graphPeriod).toBe("monthly");
+  },
+);
+
+it("preserves unexpected database failures", async () => {
+  db.adminThemePreference.findUnique.mockRejectedValue(
+    new Error("Database unavailable"),
+  );
+  const response = await request(app).get("/api/v1/admin/context");
+  expect(response.status).toBe(500);
+});

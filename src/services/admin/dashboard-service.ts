@@ -70,6 +70,7 @@ export async function getDashboardOverview(now: Date) {
     activeReservations,
     invoiceRows,
     account,
+    transactionTotals,
     customers,
     owners,
   ] = await prisma.$transaction(
@@ -112,6 +113,7 @@ export async function getDashboardOverview(now: Date) {
         },
       }),
       prisma.invoice.findMany({
+        take: 5,
         orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
         select: {
           reference: true,
@@ -126,16 +128,20 @@ export async function getDashboardOverview(now: Date) {
           minimumBalancePaisa: true,
           months: {
             select: {
+              id: true,
               month: true,
               openingBalancePaisa: true,
               closingBalancePaisa: true,
               isClosed: true,
-              transactions: {
-                select: { date: true, type: true, amountPaisa: true },
-              },
             },
           },
         },
+      }),
+      prisma.financeTransaction.groupBy({
+        by: ["monthId", "date", "type"],
+        orderBy: { date: "asc" },
+        where: { month: { accountId: "primary" } },
+        _sum: { amountPaisa: true },
       }),
       prisma.pendingMoneyEntry.aggregate({
         where: { status: "PENDING", partyType: "CUSTOMER" },
@@ -157,7 +163,23 @@ export async function getDashboardOverview(now: Date) {
     typeof snapshot.fullName === "string"
       ? snapshot.fullName
       : fallback;
-  const finance = dashboardFinance(account);
+  const finance = dashboardFinance(
+    account
+      ? {
+          ...account,
+          months: account.months.map((month) => ({
+            ...month,
+            transactions: transactionTotals
+              .filter((total) => total.monthId === month.id)
+              .map((total) => ({
+                date: total.date,
+                type: total.type,
+                amountPaisa: total._sum?.amountPaisa ?? 0,
+              })),
+          })),
+        }
+      : null,
+  );
   return {
     vehicleCount,
     rentedCount: new Set(
