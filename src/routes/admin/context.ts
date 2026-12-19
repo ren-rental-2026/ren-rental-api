@@ -1,0 +1,50 @@
+import { Router } from "express";
+import { prisma } from "../../lib/prisma.js";
+import shell from "../../content/admin-content/admin-content.json" with { type: "json" };
+import themes from "../../content/admin-content/themes.json" with { type: "json" };
+import defaults from "../../content/admin-content/settings-defaults.json" with { type: "json" };
+
+export const adminContextRouter = Router();
+adminContextRouter.get("/", async (_req, res) => {
+  const preference = await prisma.adminThemePreference.findUnique({
+    where: { actorId: String(res.locals.actorId) },
+  });
+  const theme =
+    themes.themes.find((item) => item.id === preference?.themeId) ??
+    themes.themes.find((item) => item.id === themes.defaultThemeId)!;
+  const saved = preference?.settings as Partial<typeof defaults> | undefined;
+  const { brandName, systemStatus, navigationItems, navigation, shared } =
+    shell.content;
+  const content = {
+    brandName,
+    systemStatus,
+    navigationItems,
+    navigation,
+    shared,
+  };
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    content,
+    data: {
+      theme,
+      defaultThemeId: themes.defaultThemeId,
+      reservations:
+        saved && "reservations" in saved
+          ? saved.reservations
+          : defaults.reservations,
+      payments:
+        saved && "payments" in saved ? saved.payments : defaults.payments,
+      display: {
+        showSidebarToggle:
+          typeof saved?.display?.showSidebarToggle === "boolean"
+            ? saved.display.showSidebarToggle
+            : defaults.display.showSidebarToggle,
+        graphPeriod: ["weekly", "monthly", "quarterly"].includes(
+          saved?.display?.graphPeriod ?? "",
+        )
+          ? saved!.display!.graphPeriod
+          : defaults.display.graphPeriod,
+      },
+    },
+  });
+});

@@ -123,7 +123,7 @@ describe("Cloudflare access", () => {
     "vehicles",
     "reservations",
     "invoices",
-    "dashboard/summary",
+    "admin/dashboard/summary",
     "drafts",
     "session",
     "content/admin",

@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "tabs": [
+      {
+        "id": "business",
+        "label": "Business Profile",
+        "icon": "store",
+        "title": "Business & Brand Profile",
+        "description": "Core identity and contact details for invoices and public portals.",
+        "badge": "Primary",
+        "fields": [
+          {
+            "key": "company",
+            "label": "Company name"
+          },
+          {
+            "key": "tagline",
+            "label": "Tagline"
+          },
+          {
+            "key": "phone",
+            "label": "Customer contact phone"
+          },
+          {
+            "key": "email",
+            "label": "Customer contact email"
+          },
+          {
+            "key": "hub",
+            "label": "Primary hub location"
+          },
+          {
+            "key": "gstin",
+            "label": "GSTIN / Tax registration"
+          }
+        ]
+      },
+      {
+        "id": "billing",
+        "label": "Billing & Invoices",
+        "icon": "receipt_long",
+        "title": "Billing & Invoice Defaults",
+        "description": "Default values for new bills and reservations.",
+        "fields": [
+          {
+            "key": "gst",
+            "label": "Default GST rate",
+            "type": "select",
+            "options": ["0%", "5%", "12%", "18%", "28%"]
+          },
+          {
+            "key": "invoicePrefix",
+            "label": "Invoice prefix"
+          },
+          {
+            "key": "reservationPrefix",
+            "label": "Reservation prefix"
+          }
+        ]
+      },
+      {
+        "id": "reservations",
+        "label": "Reservation Defaults",
+        "icon": "event_note",
+        "title": "Reservation Defaults",
+        "description": "Defaults for new reservations.",
+        "fields": [
+          {
+            "key": "scheme",
+            "label": "Default billing scheme",
+            "type": "select",
+            "options": ["day", "km", "package"],
+            "optionLabels": {
+              "day": "Daily",
+              "km": "Per kilometre",
+              "package": "Package"
+            }
+          },
+          {
+            "key": "deposit",
+            "label": "Default security deposit (₹)"
+          }
+        ]
+      },
+      {
+        "id": "payments",
+        "label": "Payment Defaults",
+        "icon": "payments",
+        "title": "Payment Defaults",
+        "description": "Preselected values when recording payments.",
+        "fields": [
+          {
+            "key": "method",
+            "label": "Default payment method",
+            "type": "select",
+            "options": ["", "cash", "upi"],
+            "optionLabels": {
+              "": "No default",
+              "cash": "Cash",
+              "upi": "UPI"
+            }
+          },
+          {
+            "key": "collection",
+            "label": "Default payment collection",
+            "type": "select",
+            "options": ["AT_RETURN", "AFTER_RETURN"],
+            "optionLabels": {
+              "AT_RETURN": "At return",
+              "AFTER_RETURN": "After return"
+            }
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "label": "Security & Access",
+        "icon": "shield",
+        "title": "Security & Access Control",
+        "description": "Manage your admin session.",
+        "fields": [],
+        "actions": {
+          "logout": "Log out"
+        }
+      },
+      {
+        "id": "notifications",
+        "label": "Notifications",
+        "icon": "notifications",
+        "title": "Notifications & Alerts",
+        "description": "Notification preferences for rental operations.",
+        "fields": [
+          {
+            "key": "enquiry",
+            "label": "Enquiry alerts",
+            "type": "switch",
+            "description": "New public enquiries."
+          },
+          {
+            "key": "booking",
+            "label": "Booking confirmations",
+            "type": "switch",
+            "description": "Reservation confirmation messages."
+          },
+          {
+            "key": "returns",
+            "label": "Return reminders",
+            "type": "switch",
+            "description": "Upcoming vehicle return reminders."
+          },
+          {
+            "key": "payments",
+            "label": "Pending payment alerts",
+            "type": "switch",
+            "description": "Unsettled payment reminders."
+          }
+        ]
+      },
+      {
+        "id": "themes",
+        "label": "Themes",
+        "icon": "palette",
+        "title": "Theme & Appearance",
+        "description": "Workspace appearance and interface preferences.",
+        "badge": "Appearance",
+        "fields": [
+          {
+            "key": "compact",
+            "label": "Compact sidebar",
+            "type": "switch",
+            "description": "Reduce navigation padding."
+          },
+          {
+            "key": "border",
+            "label": "Card border style",
+            "type": "select",
+            "options": ["Crisp", "Soft rounded"]
+          }
+        ],
+        "actions": {
+          "save": "Save Changes",
+          "reset": "Reset Theme",
+          "saved": "Settings saved.",
+          "failed": "Could not save settings. Please try again.",
+          "current": "Selected",
+          "apply": "Apply",
+          "loading": "Loading themes…",
+          "loadFailed": "Themes could not be loaded.",
+          "cancel": "Cancel"
+        }
+      },
+      {
+        "id": "display",
+        "label": "Display",
+        "icon": "display_settings",
+        "title": "Display",
+        "description": "Control the sidebar collapse button in the admin navigation.",
+        "fields": [
+          {
+            "key": "showSidebarToggle",
+            "label": "Show sidebar toggle",
+            "type": "switch",
+            "description": "Show the button used to collapse the sidebar."
+          },
+          {
+            "key": "graphPeriod",
+            "label": "Dashboard graph period",
+            "type": "select",
+            "options": ["weekly", "monthly", "quarterly"],
+            "optionLabels": {
+              "weekly": "Weekly",
+              "monthly": "Monthly",
+              "quarterly": "Quarterly"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

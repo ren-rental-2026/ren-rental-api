@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => {
     financeMonth: model(),
     financeTransaction: model(),
     pendingMoneyEntry: model(),
+    adminThemePreference: model(),
   };
 });
 vi.mock("../../src/lib/prisma.js", () => ({

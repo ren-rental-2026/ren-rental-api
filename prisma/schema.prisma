@@ -308,3 +308,10 @@ model PendingMoneyEntry {
   @@index([status, pendingSince])
   @@index([partyType, status, pendingSince])
 }
+
+model AdminThemePreference {
+  actorId   String   @id @db.VarChar(200)
+  themeId   String   @db.VarChar(64)
+  settings  Json     @default("{}")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}

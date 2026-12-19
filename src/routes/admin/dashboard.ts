@@ -5,6 +5,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma.js";
 import { invoiceStatusWhere } from "../../lib/admin/invoice-status.js";
+import { getDashboardOverview } from "../../services/admin/dashboard-service.js";
 export const dashboardRouter = Router();
 dashboardRouter.get("/summary", async (_req, res) => {
   const now = new Date();
@@ -64,8 +65,10 @@ dashboardRouter.get("/summary", async (_req, res) => {
     ],
     { isolationLevel: "RepeatableRead" },
   );
+  const overview = await getDashboardOverview(now);
   res.json({
     data: {
+      overview,
       reservations: { total, confirmed, completed, cancelled },
       vehiclesOnRent: vehicles.length,
       depositsHeldRupees: deposits._sum.securityDepositRupees ?? 0,

@@ -1,3 +1,6 @@
+import { adminFormsRouter } from "./routes/admin/forms.js";
+import { pageContent } from "./routes/admin/page-content.js";
+import { adminContextRouter } from "./routes/admin/context.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -13,6 +16,7 @@ import { inquiriesRouter } from "./routes/public/inquiries.js";
 import { dashboardRouter } from "./routes/admin/dashboard.js";
 import { financeRouter } from "./routes/admin/finance.js";
 import { pendingMoneyRouter } from "./routes/admin/pending-money.js";
+import { settingsRouter } from "./routes/admin/settings.js";
 import { customersRouter } from "./routes/admin/customers.js";
 import { vehiclesRouter } from "./routes/admin/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
@@ -59,12 +63,23 @@ export function createApp(
   );
   app.use("/api/v1/drafts", draftsRouter);
   app.use("/api/v1/customers", customersRouter);
-  app.use("/api/v1/vehicles", vehiclesRouter);
-  app.use("/api/v1/reservations", reservationsRouter);
-  app.use("/api/v1/invoices", invoicesRouter);
-  app.use("/api/v1/dashboard", dashboardRouter);
-  app.use("/api/v1/finance", financeRouter);
-  app.use("/api/v1/pending-money", pendingMoneyRouter);
+  app.use("/api/v1/vehicles", pageContent("vehicles"), vehiclesRouter);
+  app.use(
+    "/api/v1/reservations",
+    pageContent("reservations"),
+    reservationsRouter,
+  );
+  app.use("/api/v1/invoices", pageContent("invoices"), invoicesRouter);
+  app.use("/api/v1/admin/forms", adminFormsRouter);
+  app.use("/api/v1/admin/context", adminContextRouter);
+  app.use("/api/v1/admin/dashboard", pageContent("dashboard"), dashboardRouter);
+  app.use("/api/v1/finance", pageContent("finance"), financeRouter);
+  app.use(
+    "/api/v1/pending-money",
+    pageContent("pending-money"),
+    pendingMoneyRouter,
+  );
+  app.use("/api/v1/settings", settingsRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

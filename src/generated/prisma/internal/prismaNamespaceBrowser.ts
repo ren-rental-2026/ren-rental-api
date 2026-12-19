@@ -69,6 +69,7 @@ export const ModelName = {
   FinanceMonth: "FinanceMonth",
   FinanceTransaction: "FinanceTransaction",
   PendingMoneyEntry: "PendingMoneyEntry",
+  AdminThemePreference: "AdminThemePreference",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -330,6 +331,16 @@ export const PendingMoneyEntryScalarFieldEnum = {
 
 export type PendingMoneyEntryScalarFieldEnum =
   (typeof PendingMoneyEntryScalarFieldEnum)[keyof typeof PendingMoneyEntryScalarFieldEnum];
+
+export const AdminThemePreferenceScalarFieldEnum = {
+  actorId: "actorId",
+  themeId: "themeId",
+  settings: "settings",
+  updatedAt: "updatedAt",
+} as const;
+
+export type AdminThemePreferenceScalarFieldEnum =
+  (typeof AdminThemePreferenceScalarFieldEnum)[keyof typeof AdminThemePreferenceScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
