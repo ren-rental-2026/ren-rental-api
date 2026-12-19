@@ -22,7 +22,7 @@ it("returns session identity and protected content", async () => {
   const admin = await request(app).get("/api/v1/content/admin");
   expect(admin.body.data.content).toMatchObject({
     navigation: {
-      breadcrumbTrails: { billing: ["dashboard", "rentals", "billing"] },
+      breadcrumbTrails: { billing: ["admin", "billingArea", "billing"] },
     },
     shared: { formControls: { datePicker: { placeholder: "Select date" } } },
     screens: {
