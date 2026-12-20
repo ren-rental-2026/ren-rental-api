@@ -5,17 +5,19 @@
     "vehicles": [
       {
         "vehicleId": "renault-triber-2026",
-        "name": "Renault Triber - 2026 (7 Seater)",
+        "name": "Renault Triber Techno (2026)",
         "make": "Renault",
         "model": "Triber",
         "modelYear": 2026,
         "registrationNumber": "TN34MC7845",
         "seatCount": 7,
-        "engine": "1.0L Turbo Dual VVT",
-        "transmission": "Manual",
-        "airConditioning": "Dual Blower AC",
-        "power": "84 HP",
-        "imageUrl": "/images/renault-triber.png"
+        "engine": "1.0 L (999 cc), 3-cylinder naturally aspirated",
+        "transmission": "5-speed manual",
+        "power": "72 PS",
+        "imageUrl": "/images/renault-triber.png",
+        "variant": "Techno",
+        "fuelType": "Petrol",
+        "torque": "96 Nm"
       }
     ],
     "systemStatus": {

@@ -12,9 +12,18 @@
       "placeholder": "Search by vehicle name, registration, or model year"
     },
     "filters": [
-      { "value": "ALL", "label": "All" },
-      { "value": "AVAILABLE", "label": "Available" },
-      { "value": "ON_RENT", "label": "On Rent" }
+      {
+        "value": "ALL",
+        "label": "All"
+      },
+      {
+        "value": "AVAILABLE",
+        "label": "Available"
+      },
+      {
+        "value": "ON_RENT",
+        "label": "On Rent"
+      }
     ],
     "statusLabels": {
       "AVAILABLE": "Available",
@@ -32,9 +41,18 @@
       "rateUnavailable": "Rate unavailable",
       "viewDetails": "View Details",
       "fields": [
-        { "key": "seatCount", "label": "Seating" },
-        { "key": "modelYear", "label": "Model Year" },
-        { "key": "variant", "label": "Trim" }
+        {
+          "key": "seatCount",
+          "label": "Seating"
+        },
+        {
+          "key": "modelYear",
+          "label": "Model Year"
+        },
+        {
+          "key": "variant",
+          "label": "Trim"
+        }
       ]
     },
     "details": {
@@ -46,32 +64,82 @@
         "inactive": "Inactive"
       },
       "overviewFields": [
-        { "key": "registrationNumber", "label": "Registration" },
-        { "key": "availabilityLabel", "label": "Availability" },
-        { "key": "fleetStatusLabel", "label": "Fleet Status" }
+        {
+          "key": "registrationNumber",
+          "label": "Registration"
+        },
+        {
+          "key": "availabilityLabel",
+          "label": "Availability"
+        },
+        {
+          "key": "fleetStatusLabel",
+          "label": "Fleet Status"
+        }
       ],
       "sections": [
         {
           "id": "specifications",
           "heading": "Vehicle Specifications",
           "fields": [
-            { "key": "make", "label": "Make" },
-            { "key": "model", "label": "Model" },
-            { "key": "variant", "label": "Trim" },
-            { "key": "modelYear", "label": "Model Year" },
-            { "key": "seatCount", "label": "Seating" },
-            { "key": "engine", "label": "Engine" },
-            { "key": "transmission", "label": "Transmission" },
-            { "key": "fuelType", "label": "Fuel Type" }
+            {
+              "key": "make",
+              "label": "Make"
+            },
+            {
+              "key": "model",
+              "label": "Model"
+            },
+            {
+              "key": "variant",
+              "label": "Trim"
+            },
+            {
+              "key": "modelYear",
+              "label": "Model Year"
+            },
+            {
+              "key": "seatCount",
+              "label": "Seating"
+            },
+            {
+              "key": "engine",
+              "label": "Engine"
+            },
+            {
+              "key": "transmission",
+              "label": "Transmission"
+            },
+            {
+              "key": "fuelType",
+              "label": "Fuel Type"
+            },
+            {
+              "key": "power",
+              "label": "Power"
+            },
+            {
+              "key": "torque",
+              "label": "Torque"
+            }
           ]
         },
         {
           "id": "fleetRecord",
           "heading": "Fleet Record",
           "fields": [
-            { "key": "id", "label": "Vehicle ID" },
-            { "key": "createdAt", "label": "Added On" },
-            { "key": "updatedAt", "label": "Last Updated" }
+            {
+              "key": "id",
+              "label": "Vehicle ID"
+            },
+            {
+              "key": "createdAt",
+              "label": "Added On"
+            },
+            {
+              "key": "updatedAt",
+              "label": "Last Updated"
+            }
           ]
         }
       ]
