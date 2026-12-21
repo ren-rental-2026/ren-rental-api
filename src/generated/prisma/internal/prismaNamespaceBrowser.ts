@@ -110,6 +110,7 @@ export const VehicleScalarFieldEnum = {
   variant: "variant",
   modelYear: "modelYear",
   registrationNumber: "registrationNumber",
+  imageUrl: "imageUrl",
   seatCount: "seatCount",
   engine: "engine",
   transmission: "transmission",

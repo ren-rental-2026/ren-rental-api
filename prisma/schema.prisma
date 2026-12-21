@@ -75,6 +75,7 @@ model Vehicle {
   variant            String?       @db.VarChar(80)
   modelYear          Int
   registrationNumber String        @unique @db.VarChar(20)
+  imageUrl           String?       @db.VarChar(2048)
   seatCount          Int
   engine             String?       @db.VarChar(120)
   transmission       String?       @db.VarChar(80)

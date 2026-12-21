@@ -20,6 +20,7 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     coverage: {
       provider: "v8",
+      reportOnFailure: true,
       enabled: true,
       include: ["src/**/*.ts", "scripts/**/*.js", "*.config.{js,ts}"],
       exclude: ["src/generated/**"],

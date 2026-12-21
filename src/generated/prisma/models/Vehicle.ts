@@ -45,6 +45,7 @@ export type VehicleMinAggregateOutputType = {
   variant: string | null;
   modelYear: number | null;
   registrationNumber: string | null;
+  imageUrl: string | null;
   seatCount: number | null;
   engine: string | null;
   transmission: string | null;
@@ -64,6 +65,7 @@ export type VehicleMaxAggregateOutputType = {
   variant: string | null;
   modelYear: number | null;
   registrationNumber: string | null;
+  imageUrl: string | null;
   seatCount: number | null;
   engine: string | null;
   transmission: string | null;
@@ -83,6 +85,7 @@ export type VehicleCountAggregateOutputType = {
   variant: number;
   modelYear: number;
   registrationNumber: number;
+  imageUrl: number;
   seatCount: number;
   engine: number;
   transmission: number;
@@ -115,6 +118,7 @@ export type VehicleMinAggregateInputType = {
   variant?: true;
   modelYear?: true;
   registrationNumber?: true;
+  imageUrl?: true;
   seatCount?: true;
   engine?: true;
   transmission?: true;
@@ -134,6 +138,7 @@ export type VehicleMaxAggregateInputType = {
   variant?: true;
   modelYear?: true;
   registrationNumber?: true;
+  imageUrl?: true;
   seatCount?: true;
   engine?: true;
   transmission?: true;
@@ -153,6 +158,7 @@ export type VehicleCountAggregateInputType = {
   variant?: true;
   modelYear?: true;
   registrationNumber?: true;
+  imageUrl?: true;
   seatCount?: true;
   engine?: true;
   transmission?: true;
@@ -266,6 +272,7 @@ export type VehicleGroupByOutputType = {
   variant: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl: string | null;
   seatCount: number;
   engine: string | null;
   transmission: string | null;
@@ -306,6 +313,7 @@ export type VehicleWhereInput = {
   variant?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
   modelYear?: Prisma.IntFilter<"Vehicle"> | number;
   registrationNumber?: Prisma.StringFilter<"Vehicle"> | string;
+  imageUrl?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
   seatCount?: Prisma.IntFilter<"Vehicle"> | number;
   engine?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
   transmission?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
@@ -326,6 +334,7 @@ export type VehicleOrderByWithRelationInput = {
   variant?: Prisma.SortOrderInput | Prisma.SortOrder;
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
   engine?: Prisma.SortOrderInput | Prisma.SortOrder;
   transmission?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -350,6 +359,7 @@ export type VehicleWhereUniqueInput = Prisma.AtLeast<
     model?: Prisma.StringFilter<"Vehicle"> | string;
     variant?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
     modelYear?: Prisma.IntFilter<"Vehicle"> | number;
+    imageUrl?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
     seatCount?: Prisma.IntFilter<"Vehicle"> | number;
     engine?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
     transmission?: Prisma.StringNullableFilter<"Vehicle"> | string | null;
@@ -372,6 +382,7 @@ export type VehicleOrderByWithAggregationInput = {
   variant?: Prisma.SortOrderInput | Prisma.SortOrder;
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
   engine?: Prisma.SortOrderInput | Prisma.SortOrder;
   transmission?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -404,6 +415,8 @@ export type VehicleScalarWhereWithAggregatesInput = {
     Prisma.StringNullableWithAggregatesFilter<"Vehicle"> | string | null;
   modelYear?: Prisma.IntWithAggregatesFilter<"Vehicle"> | number;
   registrationNumber?: Prisma.StringWithAggregatesFilter<"Vehicle"> | string;
+  imageUrl?:
+    Prisma.StringNullableWithAggregatesFilter<"Vehicle"> | string | null;
   seatCount?: Prisma.IntWithAggregatesFilter<"Vehicle"> | number;
   engine?: Prisma.StringNullableWithAggregatesFilter<"Vehicle"> | string | null;
   transmission?:
@@ -425,6 +438,7 @@ export type VehicleCreateInput = {
   variant?: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl?: string | null;
   seatCount: number;
   engine?: string | null;
   transmission?: string | null;
@@ -445,6 +459,7 @@ export type VehicleUncheckedCreateInput = {
   variant?: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl?: string | null;
   seatCount: number;
   engine?: string | null;
   transmission?: string | null;
@@ -465,6 +480,7 @@ export type VehicleUpdateInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -486,6 +502,7 @@ export type VehicleUncheckedUpdateInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -507,6 +524,7 @@ export type VehicleCreateManyInput = {
   variant?: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl?: string | null;
   seatCount: number;
   engine?: string | null;
   transmission?: string | null;
@@ -526,6 +544,7 @@ export type VehicleUpdateManyMutationInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -546,6 +565,7 @@ export type VehicleUncheckedUpdateManyInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -566,6 +586,7 @@ export type VehicleCountOrderByAggregateInput = {
   variant?: Prisma.SortOrder;
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
+  imageUrl?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
   engine?: Prisma.SortOrder;
   transmission?: Prisma.SortOrder;
@@ -591,6 +612,7 @@ export type VehicleMaxOrderByAggregateInput = {
   variant?: Prisma.SortOrder;
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
+  imageUrl?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
   engine?: Prisma.SortOrder;
   transmission?: Prisma.SortOrder;
@@ -610,6 +632,7 @@ export type VehicleMinOrderByAggregateInput = {
   variant?: Prisma.SortOrder;
   modelYear?: Prisma.SortOrder;
   registrationNumber?: Prisma.SortOrder;
+  imageUrl?: Prisma.SortOrder;
   seatCount?: Prisma.SortOrder;
   engine?: Prisma.SortOrder;
   transmission?: Prisma.SortOrder;
@@ -678,6 +701,7 @@ export type VehicleCreateWithoutReservationsInput = {
   variant?: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl?: string | null;
   seatCount: number;
   engine?: string | null;
   transmission?: string | null;
@@ -697,6 +721,7 @@ export type VehicleUncheckedCreateWithoutReservationsInput = {
   variant?: string | null;
   modelYear: number;
   registrationNumber: string;
+  imageUrl?: string | null;
   seatCount: number;
   engine?: string | null;
   transmission?: string | null;
@@ -744,6 +769,7 @@ export type VehicleUpdateWithoutReservationsInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -764,6 +790,7 @@ export type VehicleUncheckedUpdateWithoutReservationsInput = {
   variant?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   modelYear?: Prisma.IntFieldUpdateOperationsInput | number;
   registrationNumber?: Prisma.StringFieldUpdateOperationsInput | string;
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   seatCount?: Prisma.IntFieldUpdateOperationsInput | number;
   engine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   transmission?:
@@ -826,6 +853,7 @@ export type VehicleSelect<
     variant?: boolean;
     modelYear?: boolean;
     registrationNumber?: boolean;
+    imageUrl?: boolean;
     seatCount?: boolean;
     engine?: boolean;
     transmission?: boolean;
@@ -853,6 +881,7 @@ export type VehicleSelectCreateManyAndReturn<
     variant?: boolean;
     modelYear?: boolean;
     registrationNumber?: boolean;
+    imageUrl?: boolean;
     seatCount?: boolean;
     engine?: boolean;
     transmission?: boolean;
@@ -878,6 +907,7 @@ export type VehicleSelectUpdateManyAndReturn<
     variant?: boolean;
     modelYear?: boolean;
     registrationNumber?: boolean;
+    imageUrl?: boolean;
     seatCount?: boolean;
     engine?: boolean;
     transmission?: boolean;
@@ -899,6 +929,7 @@ export type VehicleSelectScalar = {
   variant?: boolean;
   modelYear?: boolean;
   registrationNumber?: boolean;
+  imageUrl?: boolean;
   seatCount?: boolean;
   engine?: boolean;
   transmission?: boolean;
@@ -921,6 +952,7 @@ export type VehicleOmit<
   | "variant"
   | "modelYear"
   | "registrationNumber"
+  | "imageUrl"
   | "seatCount"
   | "engine"
   | "transmission"
@@ -965,6 +997,7 @@ export type $VehiclePayload<
       variant: string | null;
       modelYear: number;
       registrationNumber: string;
+      imageUrl: string | null;
       seatCount: number;
       engine: string | null;
       transmission: string | null;
@@ -1578,6 +1611,7 @@ export interface VehicleFieldRefs {
   readonly variant: Prisma.FieldRef<"Vehicle", "String">;
   readonly modelYear: Prisma.FieldRef<"Vehicle", "Int">;
   readonly registrationNumber: Prisma.FieldRef<"Vehicle", "String">;
+  readonly imageUrl: Prisma.FieldRef<"Vehicle", "String">;
   readonly seatCount: Prisma.FieldRef<"Vehicle", "Int">;
   readonly engine: Prisma.FieldRef<"Vehicle", "String">;
   readonly transmission: Prisma.FieldRef<"Vehicle", "String">;

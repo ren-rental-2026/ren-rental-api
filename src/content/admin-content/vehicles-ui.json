@@ -142,7 +142,13 @@
             }
           ]
         }
-      ]
+      ],
+      "editLabel": "Edit Vehicle",
+      "deleteLabel": "Delete Vehicle",
+      "cancelLabel": "Cancel",
+      "deletingLabel": "Deleting…",
+      "deleteConfirmation": "Remove this vehicle from the active fleet? Existing reservation history will be retained.",
+      "deleteError": "Could not delete vehicle."
     },
     "messages": {
       "loading": "Loading vehicles…",

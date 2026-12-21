@@ -136,6 +136,11 @@
         "headerIcon": "tune",
         "breadcrumbTrail": "settings"
       },
+      "vehicle-intake": {
+        "title": "Add New Vehicle",
+        "description": "Enter vehicle details to add a car to your fleet.",
+        "breadcrumbTrail": "newVehicle"
+      },
       "vehicles": {
         "title": "My Vehicles",
         "description": "Browse the active fleet and see which vehicles are on rent.",
@@ -170,6 +175,11 @@
         "title": "Generate Final Bill",
         "description": "Enter rental, charge, and payment details to prepare the final invoice.",
         "breadcrumbTrail": "billing"
+      },
+      "vehicle-edit": {
+        "title": "Edit Vehicle",
+        "description": "Update the vehicle details in your fleet.",
+        "breadcrumbTrail": "editVehicle"
       }
     },
     "navigation": {
@@ -188,8 +198,10 @@
         "billing": "Generate Bill",
         "reservationHistory": "Reservation History",
         "billingHistory": "Billing History",
+        "newVehicle": "Add New Vehicle",
         "vehicles": "My Vehicles",
-        "settings": "Settings"
+        "settings": "Settings",
+        "editVehicle": "Edit Vehicle"
       },
       "breadcrumbTrails": {
         "newReservation": ["admin", "reservationArea", "reservations"],
@@ -202,10 +214,12 @@
         ],
         "billingHistory": ["admin", "billingArea", "billing-history"],
         "finance": ["admin", "financialArea", "finance"],
+        "newVehicle": ["admin", "fleetArea", "vehicles", "newVehicle"],
         "vehicles": ["admin", "fleetArea", "vehicles"],
         "settings": ["dashboard", "settings"],
         "dashboard": ["admin", "dashboard"],
-        "financePending": ["admin", "financialArea", "pendingQueue"]
+        "financePending": ["admin", "financialArea", "pendingQueue"],
+        "editVehicle": ["admin", "fleetArea", "vehicles", "editVehicle"]
       },
       "menu": {
         "open": "Open navigation",

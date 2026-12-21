@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { Router } from "express";
+import { z } from "zod";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { optionalPageQuerySchema } from "../../lib/admin/schemas.js";
@@ -73,4 +74,106 @@ vehiclesRouter.get("/", async (req, res) => {
       totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
   });
+});
+
+const optionalSpec = (max: number) =>
+  z.string().trim().max(max).nullable().optional();
+const vehicleCreateSchema = z.strictObject({
+  make: z.string().trim().min(1).max(80),
+  model: z.string().trim().min(1).max(80),
+  variant: optionalSpec(80),
+  modelYear: z
+    .number()
+    .int()
+    .min(1900)
+    .max(new Date().getFullYear() + 1),
+  registrationNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .transform((value) => value.replace(/\s/g, ""))
+    .pipe(z.string().min(4).max(20)),
+  seatCount: z.number().int().min(1).max(100),
+  engine: optionalSpec(120),
+  transmission: z.enum(["Manual", "Automatic", "AMT", "CVT", "DCT"]),
+  fuelType: z.enum(["Petrol", "Diesel", "CNG", "Electric", "Hybrid"]),
+  imageUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(2048)
+    .nullable()
+    .optional(),
+  power: optionalSpec(40),
+  torque: optionalSpec(40),
+  dailyRateRupees: z.number().int().min(1).max(2_000_000_000),
+});
+
+vehiclesRouter.post("/", async (req, res) => {
+  const data = vehicleCreateSchema.parse(req.body);
+  const vehicle = await prisma.vehicle.create({ data });
+  res.status(201).json({ data: { ...vehicle, availability: "AVAILABLE" } });
+});
+
+const vehicleIdSchema = z.uuid();
+
+vehiclesRouter.get("/:id", async (req, res) => {
+  const id = vehicleIdSchema.parse(req.params.id);
+  const vehicle = await prisma.vehicle.findUnique({
+    where: { id },
+    include: fleetVehicleInclude(new Date()),
+  });
+  if (!vehicle)
+    return res.status(404).json({ error: { message: "Vehicle not found." } });
+  res.json({ data: fleetVehicleView(vehicle) });
+});
+
+vehiclesRouter.patch("/:id", async (req, res) => {
+  const id = vehicleIdSchema.parse(req.params.id);
+  const data = vehicleCreateSchema
+    .partial()
+    .refine(
+      (value) => Object.keys(value).length > 0,
+      "Provide at least one change.",
+    )
+    .parse(req.body);
+  const existing = await prisma.vehicle.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!existing)
+    return res.status(404).json({ error: { message: "Vehicle not found." } });
+  const vehicle = await prisma.vehicle.update({
+    where: { id },
+    data,
+    include: fleetVehicleInclude(new Date()),
+  });
+  res.json({ data: fleetVehicleView(vehicle) });
+});
+
+vehiclesRouter.delete("/:id", async (req, res) => {
+  const id = vehicleIdSchema.parse(req.params.id);
+  const result = await prisma.vehicle.updateMany({
+    where: {
+      id,
+      active: true,
+      reservations: {
+        none: { status: "CONFIRMED", returnAt: { gt: new Date() } },
+      },
+    },
+    data: { active: false },
+  });
+  if (!result.count) {
+    const vehicle = await prisma.vehicle.findUnique({
+      where: { id },
+      select: { active: true },
+    });
+    if (!vehicle)
+      return res.status(404).json({ error: { message: "Vehicle not found." } });
+    if (vehicle.active)
+      return res.status(409).json({
+        error: {
+          message: "This vehicle has an upcoming or active reservation.",
+        },
+      });
+  }
+  res.status(204).end();
 });

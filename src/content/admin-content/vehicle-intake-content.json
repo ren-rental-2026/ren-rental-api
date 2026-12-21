@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "tabs": [
+      {
+        "id": "information",
+        "title": "Vehicle Information",
+        "description": "Enter the vehicle identity and registration details.",
+        "icon": "directions_car",
+        "fields": [
+          {
+            "key": "make",
+            "label": "Make",
+            "type": "text",
+            "required": true,
+            "maxLength": 80
+          },
+          {
+            "key": "model",
+            "label": "Model",
+            "type": "text",
+            "required": true,
+            "maxLength": 80
+          },
+          {
+            "key": "variant",
+            "label": "Variant",
+            "type": "text",
+            "maxLength": 80
+          },
+          {
+            "key": "modelYear",
+            "label": "Model year",
+            "type": "number",
+            "required": true,
+            "min": 1900,
+            "max": 2027
+          },
+          {
+            "key": "registrationNumber",
+            "label": "Registration number",
+            "type": "text",
+            "required": true,
+            "maxLength": 20
+          },
+          {
+            "key": "seatCount",
+            "label": "Seating capacity",
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 100
+          }
+        ]
+      },
+      {
+        "id": "specifications",
+        "title": "Specifications",
+        "description": "Record the engine and drivetrain details.",
+        "icon": "settings",
+        "fields": [
+          {
+            "key": "engine",
+            "label": "Engine",
+            "type": "text",
+            "maxLength": 120
+          },
+          {
+            "key": "transmission",
+            "label": "Transmission",
+            "type": "select",
+            "required": true,
+            "options": ["Manual", "Automatic", "AMT", "CVT", "DCT"]
+          },
+          {
+            "key": "fuelType",
+            "label": "Fuel type",
+            "type": "select",
+            "required": true,
+            "options": ["Petrol", "Diesel", "CNG", "Electric", "Hybrid"]
+          },
+          {
+            "key": "power",
+            "label": "Power",
+            "type": "text",
+            "maxLength": 40
+          },
+          {
+            "key": "torque",
+            "label": "Torque",
+            "type": "text",
+            "maxLength": 40
+          }
+        ]
+      },
+      {
+        "id": "pricing",
+        "title": "Rental Pricing",
+        "description": "Set the daily rental rate in Indian rupees.",
+        "icon": "payments",
+        "fields": [
+          {
+            "key": "dailyRateRupees",
+            "label": "Daily rate (₹)",
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 2000000000
+          }
+        ]
+      },
+      {
+        "id": "photo",
+        "title": "Vehicle Photo",
+        "description": "Add an optional image URL and preview the vehicle photo.",
+        "icon": "photo_camera",
+        "fields": [
+          {
+            "key": "imageUrl",
+            "label": "Photo URL",
+            "type": "url",
+            "maxLength": 2048
+          }
+        ]
+      }
+    ],
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save Vehicle",
+      "saving": "Saving…",
+      "update": "Save Changes"
+    },
+    "messages": {
+      "loading": "Loading vehicle form…",
+      "error": "Could not load vehicle form.",
+      "saveError": "Could not save vehicle.",
+      "invalid": "Complete the required fields.",
+      "preview": "Vehicle photo preview"
+    },
+    "placeholders": {
+      "select": "Select an option"
+    }
+  }
+}

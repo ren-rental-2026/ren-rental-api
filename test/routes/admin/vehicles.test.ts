@@ -101,10 +101,15 @@ it("paginates the vehicle collection only when pagination is requested", async (
   );
 });
 
-it("keeps vehicle records read-only", async () => {
-  const response = await request(app)
+it("validates vehicle updates and handles missing vehicles", async () => {
+  const invalid = await request(app)
+    .patch("/api/v1/vehicles/" + id)
+    .send({});
+  expect(invalid.status).toBe(400);
+  db.vehicle.findUnique.mockResolvedValue(null);
+  const missing = await request(app)
     .patch("/api/v1/vehicles/" + id)
     .send({ seatCount: 7 });
-  expect(response.status).toBe(404);
+  expect(missing.status).toBe(404);
   expect(db.vehicle.update).not.toHaveBeenCalled();
 });
