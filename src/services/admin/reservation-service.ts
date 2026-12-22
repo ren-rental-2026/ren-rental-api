@@ -13,6 +13,10 @@ import {
 } from "../../lib/admin/schemas.js";
 import { indiaMonthRange } from "../../lib/dates.js";
 import { prisma } from "../../lib/prisma.js";
+import {
+  assertNewIdempotentRequest,
+  idempotentTransaction,
+} from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
 
 export type ReservationListQuery = {
@@ -202,13 +206,17 @@ export async function createReservationIntake(
     ...reservationInput
   } = input;
   const totalAmountRupees = reservationTotal(input);
-  return prisma.$transaction(
-    async (tx) => {
+  return idempotentTransaction(
+    "reservation",
+    requestId,
+    { customer: customerInput, vehicleRegistrationNumber, ...reservationInput },
+    async (tx, replay) => {
       const existing = await tx.reservation.findUnique({
         where: { intakeRequestId: requestId },
         include: { customer: true, vehicle: true },
       });
-      if (existing) return existing;
+      if (existing) return { result: existing, created: false };
+      assertNewIdempotentRequest(replay);
 
       let vehicle = await tx.vehicle.findUnique({
         where: { registrationNumber: vehicleRegistrationNumber },
@@ -261,7 +269,7 @@ export async function createReservationIntake(
         tx,
         reservationInput.pickupAt,
       );
-      return tx.reservation.create({
+      const result = await tx.reservation.create({
         data: {
           ...reservationInput,
           reference,
@@ -284,8 +292,8 @@ export async function createReservationIntake(
         },
         include: { customer: true, vehicle: true },
       });
+      return { result, created: true };
     },
-    { isolationLevel: "Serializable" },
   );
 }
 

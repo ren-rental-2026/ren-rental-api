@@ -15,6 +15,10 @@ import { calculateBilling } from "../../lib/admin/pricing.js";
 import { invoiceCreateSchema } from "../../lib/admin/schemas.js";
 import { indiaMonthRange } from "../../lib/dates.js";
 import { prisma } from "../../lib/prisma.js";
+import {
+  assertNewIdempotentRequest,
+  idempotentTransaction,
+} from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
 
 export type InvoiceListQuery = {
@@ -259,13 +263,21 @@ async function getCompletedReservationForInvoice(
 
 export async function createInvoiceIntake(envelope: InvoiceIntake) {
   const totals = calculateBilling(envelope.intake);
-  return prisma.$transaction(
-    async (tx) => {
+  return idempotentTransaction(
+    "invoice",
+    envelope.requestId,
+    {
+      reservationId: envelope.reservationId,
+      dueAt: envelope.dueAt,
+      intake: totals.input,
+    },
+    async (tx, replay) => {
       const existing = await tx.invoice.findUnique({
         where: { intakeRequestId: envelope.requestId },
         include: { lineItems: true, payments: true },
       });
-      if (existing) return existing;
+      if (existing) return { result: existing, created: false };
+      assertNewIdempotentRequest(replay);
       const reservation = await getCompletedReservationForInvoice(
         tx,
         envelope.reservationId,
@@ -300,7 +312,7 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
           recordedById: envelope.recordedById,
         });
       }
-      return tx.invoice.create({
+      const result = await tx.invoice.create({
         data: {
           reference,
           intakeRequestId: envelope.requestId,
@@ -330,8 +342,8 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
         },
         include: { lineItems: true, payments: true },
       });
+      return { result, created: true };
     },
-    { isolationLevel: "Serializable" },
   );
 }
 
@@ -404,8 +416,17 @@ export async function recordInvoicePayment(
   input: InvoicePaymentInput,
   idempotencyKey: string,
 ) {
-  return prisma.$transaction(
-    async (tx) => {
+  return idempotentTransaction(
+    `invoice-payment:${id.toLowerCase()}`,
+    idempotencyKey,
+    {
+      method: input.method,
+      collection: input.collection,
+      amountRupees: input.amountRupees,
+      paidAt: input.paidAt,
+      externalReference: input.externalReference,
+    },
+    async (tx, replay) => {
       const invoice = await tx.invoice.findUnique({
         where: { id },
         include: {
@@ -432,8 +453,9 @@ export async function recordInvoicePayment(
             "Idempotency key was already used with different payment data.",
             "IDEMPOTENCY_CONFLICT",
           );
-        return { payment: duplicate, invoice };
+        return { result: { payment: duplicate, invoice }, created: false };
       }
+      assertNewIdempotentRequest(replay);
       if (invoice.status === "VOID")
         throw new ApiError(
           409,
@@ -477,9 +499,8 @@ export async function recordInvoicePayment(
               : "PENDING",
         },
       });
-      return { payment, invoice: updatedInvoice };
+      return { result: { payment, invoice: updatedInvoice }, created: true };
     },
-    { isolationLevel: "Serializable" },
   );
 }
 

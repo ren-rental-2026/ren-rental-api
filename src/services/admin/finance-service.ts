@@ -4,6 +4,10 @@
  */
 import { allocatePaymentReference } from "../../lib/admin/business-references.js";
 import { prisma } from "../../lib/prisma.js";
+import {
+  assertNewIdempotentRequest,
+  idempotentTransaction,
+} from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
 
 const ACCOUNT_ID = "primary";
@@ -193,12 +197,17 @@ export async function createFinanceTransaction(
   actorId: string,
 ) {
   assertDateInMonth(input.date, input.month);
-  const transaction = await prisma.$transaction(
-    async (tx) => {
+  const { requestId, ...requestData } = input;
+  const transaction = await idempotentTransaction(
+    "finance-transaction",
+    requestId,
+    requestData,
+    async (tx, replay) => {
       const existing = await tx.financeTransaction.findUnique({
         where: { intakeRequestId: input.requestId },
       });
-      if (existing) return existing;
+      if (existing) return { result: existing, created: false };
+      assertNewIdempotentRequest(replay);
       const month = await tx.financeMonth.findUnique({
         where: {
           accountId_month: { accountId: ACCOUNT_ID, month: input.month },
@@ -215,7 +224,7 @@ export async function createFinanceTransaction(
           "FINANCE_MONTH_NOT_ACTIVE",
         );
       const transactionDate = new Date(input.date + "T00:00:00.000Z");
-      return tx.financeTransaction.create({
+      const result = await tx.financeTransaction.create({
         data: {
           reference: await allocatePaymentReference(
             tx,
@@ -233,8 +242,8 @@ export async function createFinanceTransaction(
           updatedBy: actorId,
         },
       });
+      return { result, created: true };
     },
-    { isolationLevel: "Serializable" },
   );
   return transactionView(transaction);
 }
