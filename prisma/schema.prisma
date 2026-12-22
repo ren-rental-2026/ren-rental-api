@@ -75,7 +75,13 @@ model Vehicle {
   variant            String?       @db.VarChar(80)
   modelYear          Int
   registrationNumber String        @unique @db.VarChar(20)
+  imageUrl           String?       @db.VarChar(2048)
   seatCount          Int
+  engine             String?       @db.VarChar(120)
+  transmission       String?       @db.VarChar(80)
+  fuelType           String?       @db.VarChar(40)
+  power              String?       @db.VarChar(40)
+  torque             String?       @db.VarChar(40)
   dailyRateRupees    Int
   active             Boolean       @default(true)
   createdAt          DateTime      @default(now()) @db.Timestamptz(3)

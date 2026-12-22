@@ -5,17 +5,19 @@
     "vehicles": [
       {
         "vehicleId": "renault-triber-2026",
-        "name": "Renault Triber - 2026 (7 Seater)",
+        "name": "Renault Triber Techno (2026)",
         "make": "Renault",
         "model": "Triber",
         "modelYear": 2026,
         "registrationNumber": "TN34MC7845",
         "seatCount": 7,
-        "engine": "1.0L Turbo Dual VVT",
-        "transmission": "Manual",
-        "airConditioning": "Dual Blower AC",
-        "power": "84 HP",
-        "imageUrl": "/images/renault-triber.png"
+        "engine": "1.0 L (999 cc), 3-cylinder naturally aspirated",
+        "transmission": "5-speed manual",
+        "power": "72 PS",
+        "imageUrl": "/images/renault-triber.png",
+        "variant": "Techno",
+        "fuelType": "Petrol",
+        "torque": "96 Nm"
       }
     ],
     "systemStatus": {
@@ -134,6 +136,11 @@
         "headerIcon": "tune",
         "breadcrumbTrail": "settings"
       },
+      "vehicle-intake": {
+        "title": "Add New Vehicle",
+        "description": "Enter vehicle details to add a car to your fleet.",
+        "breadcrumbTrail": "newVehicle"
+      },
       "vehicles": {
         "title": "My Vehicles",
         "description": "Browse the active fleet and see which vehicles are on rent.",
@@ -168,6 +175,11 @@
         "title": "Generate Final Bill",
         "description": "Enter rental, charge, and payment details to prepare the final invoice.",
         "breadcrumbTrail": "billing"
+      },
+      "vehicle-edit": {
+        "title": "Edit Vehicle",
+        "description": "Update the vehicle details in your fleet.",
+        "breadcrumbTrail": "editVehicle"
       }
     },
     "navigation": {
@@ -186,8 +198,10 @@
         "billing": "Generate Bill",
         "reservationHistory": "Reservation History",
         "billingHistory": "Billing History",
+        "newVehicle": "Add New Vehicle",
         "vehicles": "My Vehicles",
-        "settings": "Settings"
+        "settings": "Settings",
+        "editVehicle": "Edit Vehicle"
       },
       "breadcrumbTrails": {
         "newReservation": ["admin", "reservationArea", "reservations"],
@@ -200,10 +214,12 @@
         ],
         "billingHistory": ["admin", "billingArea", "billing-history"],
         "finance": ["admin", "financialArea", "finance"],
+        "newVehicle": ["admin", "fleetArea", "vehicles", "newVehicle"],
         "vehicles": ["admin", "fleetArea", "vehicles"],
         "settings": ["dashboard", "settings"],
         "dashboard": ["admin", "dashboard"],
-        "financePending": ["admin", "financialArea", "pendingQueue"]
+        "financePending": ["admin", "financialArea", "pendingQueue"],
+        "editVehicle": ["admin", "fleetArea", "vehicles", "editVehicle"]
       },
       "menu": {
         "open": "Open navigation",
