@@ -5,6 +5,10 @@
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../../lib/prisma.js";
+import {
+  idempotentTransaction,
+  assertNewIdempotentRequest,
+} from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
 import {
   customerSchema,
@@ -50,16 +54,40 @@ customersRouter.get("/", async (req, res) => {
 });
 customersRouter.post("/", async (req, res) => {
   const input = customerSchema.parse(req.body);
-  const existing = await prisma.customer.findUnique({
-    where: { phoneNumber: input.phoneNumber },
-  });
-  if (existing)
-    throw new ApiError(
-      409,
-      "A customer with this phone number already exists.",
-      "CUSTOMER_ALREADY_EXISTS",
-    );
-  res.status(201).json({ data: await prisma.customer.create({ data: input }) });
+  const create = async (
+    tx: import("../../generated/prisma/client.js").Prisma.TransactionClient,
+    replay: boolean,
+    resultId: string | null,
+  ) => {
+    if (replay) {
+      const result = resultId
+        ? await tx.customer.findUnique({ where: { id: resultId } })
+        : null;
+      assertNewIdempotentRequest(!result);
+      return { result: result!, created: false };
+    }
+    const existing = await tx.customer.findUnique({
+      where: { phoneNumber: input.phoneNumber },
+    });
+    if (existing)
+      throw new ApiError(
+        409,
+        "A customer with this phone number already exists.",
+        "CUSTOMER_ALREADY_EXISTS",
+      );
+    const result = await tx.customer.create({ data: input });
+    return { result, created: true, resultId: result.id };
+  };
+  const key = req.get("Idempotency-Key");
+  const data = key
+    ? await idempotentTransaction(
+        "customer-create",
+        z.uuid().parse(key),
+        input,
+        create,
+      )
+    : (await create(prisma, false, null)).result;
+  res.status(201).json({ data });
 });
 
 customersRouter.get("/:id", async (req, res) => {

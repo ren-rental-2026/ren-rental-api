@@ -335,3 +335,13 @@ model PendingMoneyAudit {
 
   @@index([entryId, createdAt])
 }
+
+model IdempotencyRecord {
+  scope       String   @db.VarChar(80)
+  key         String   @db.Uuid
+  fingerprint String?  @db.Char(64)
+  resultId    String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([scope, key])
+}

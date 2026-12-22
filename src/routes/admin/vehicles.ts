@@ -1,3 +1,7 @@
+import {
+  idempotentTransaction,
+  assertNewIdempotentRequest,
+} from "../../lib/admin/idempotency.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -109,7 +113,25 @@ const vehicleCreateSchema = z.strictObject({
 
 vehiclesRouter.post("/", async (req, res) => {
   const data = vehicleCreateSchema.parse(req.body);
-  const vehicle = await prisma.vehicle.create({ data });
+  const key = req.get("Idempotency-Key");
+  const vehicle = key
+    ? await idempotentTransaction(
+        "vehicle-create",
+        z.uuid().parse(key),
+        data,
+        async (tx, replay, resultId) => {
+          if (replay) {
+            const result = resultId
+              ? await tx.vehicle.findUnique({ where: { id: resultId } })
+              : null;
+            assertNewIdempotentRequest(!result || !result.active);
+            return { result: result!, created: false };
+          }
+          const result = await tx.vehicle.create({ data });
+          return { result, created: true, resultId: result.id };
+        },
+      )
+    : await prisma.vehicle.create({ data });
   res.status(201).json({ data: { ...vehicle, availability: "AVAILABLE" } });
 });
 

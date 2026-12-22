@@ -42,8 +42,13 @@ pendingMoneyRouter.get("/", async (req, res) => {
 
 pendingMoneyRouter.post("/", async (req, res) => {
   const input = createSchema.parse(req.body);
+  const key = req.get("Idempotency-Key");
   res.status(201).json({
-    data: await createPendingMoneyEntry(input, String(res.locals.actorId)),
+    data: await createPendingMoneyEntry(
+      input,
+      String(res.locals.actorId),
+      key ? z.uuid().parse(key) : undefined,
+    ),
   });
 });
 

@@ -128,3 +128,8 @@ export type AdminThemePreference = Prisma.AdminThemePreferenceModel;
  *
  */
 export type PendingMoneyAudit = Prisma.PendingMoneyAuditModel;
+/**
+ * Model IdempotencyRecord
+ *
+ */
+export type IdempotencyRecord = Prisma.IdempotencyRecordModel;

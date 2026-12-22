@@ -8,6 +8,7 @@ import type { RequestHandler } from "express";
 const db = vi.hoisted(() => ({
   $transaction: vi.fn(),
   $queryRaw: vi.fn(),
+  idempotencyRecord: { findUnique: vi.fn(), create: vi.fn() },
   reservation: {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
@@ -66,6 +67,7 @@ beforeEach(() => {
   db.$transaction.mockImplementation(async (work) =>
     typeof work === "function" ? work(db) : Promise.all(work),
   );
+  db.idempotencyRecord.findUnique.mockResolvedValue(null);
   db.$queryRaw.mockResolvedValue([{ lastNumber: 1 }]);
   db.reservation.findUnique.mockResolvedValue({
     ...reservation,

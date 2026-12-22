@@ -71,6 +71,7 @@ export const ModelName = {
   PendingMoneyEntry: "PendingMoneyEntry",
   AdminThemePreference: "AdminThemePreference",
   PendingMoneyAudit: "PendingMoneyAudit",
+  IdempotencyRecord: "IdempotencyRecord",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -363,6 +364,17 @@ export const PendingMoneyAuditScalarFieldEnum = {
 
 export type PendingMoneyAuditScalarFieldEnum =
   (typeof PendingMoneyAuditScalarFieldEnum)[keyof typeof PendingMoneyAuditScalarFieldEnum];
+
+export const IdempotencyRecordScalarFieldEnum = {
+  scope: "scope",
+  key: "key",
+  fingerprint: "fingerprint",
+  resultId: "resultId",
+  createdAt: "createdAt",
+} as const;
+
+export type IdempotencyRecordScalarFieldEnum =
+  (typeof IdempotencyRecordScalarFieldEnum)[keyof typeof IdempotencyRecordScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

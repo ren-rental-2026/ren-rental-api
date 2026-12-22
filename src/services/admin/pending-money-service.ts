@@ -1,3 +1,7 @@
+import {
+  idempotentTransaction,
+  assertNewIdempotentRequest,
+} from "../../lib/admin/idempotency.js";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../middleware/errors.js";
 
@@ -102,15 +106,38 @@ export async function createPendingMoneyEntry(
     amountRupees: number;
   },
   actorId: string,
+  requestId?: string,
 ) {
-  const entry = await prisma.pendingMoneyEntry.create({
-    data: {
-      ...input,
-      pendingSince: new Date(`${input.pendingSince}T00:00:00.000Z`),
-      status: "PENDING",
-      recordedBy: actorId,
-    },
-  });
+  const create = async (
+    tx: import("../../generated/prisma/client.js").Prisma.TransactionClient,
+    replay: boolean,
+    resultId: string | null,
+  ) => {
+    if (replay) {
+      const result = resultId
+        ? await tx.pendingMoneyEntry.findUnique({ where: { id: resultId } })
+        : null;
+      assertNewIdempotentRequest(!result || Boolean(result.deletedAt));
+      return { result: result!, created: false };
+    }
+    const result = await tx.pendingMoneyEntry.create({
+      data: {
+        ...input,
+        pendingSince: new Date(input.pendingSince + "T00:00:00.000Z"),
+        status: "PENDING",
+        recordedBy: actorId,
+      },
+    });
+    return { result, created: true, resultId: result.id };
+  };
+  const entry = requestId
+    ? await idempotentTransaction(
+        "pending-money-create",
+        requestId,
+        input,
+        create,
+      )
+    : (await create(prisma, false, null)).result;
   return entryView(entry);
 }
 

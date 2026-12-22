@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => {
     actorId: "staff" as string | undefined,
     $transaction: vi.fn(),
     $queryRaw: vi.fn(),
+    idempotencyRecord: model(),
     reservation: model(),
     invoice: model(),
     customer: model(),
@@ -100,6 +101,7 @@ beforeEach(() => {
   );
   db.$queryRaw.mockResolvedValue([{ lastNumber: 1 }]);
   for (const name of [
+    "idempotencyRecord",
     "reservation",
     "invoice",
     "customer",
