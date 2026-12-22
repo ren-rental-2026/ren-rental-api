@@ -24,7 +24,7 @@ The API has a Workers entry point at `src/worker.ts`; the existing Node/Express 
 
 The Neon database is provisioned and Hyperdrive is configured, but no Prisma migrations have been created or applied yet. Review the Prisma schema, create and apply the initial migration to the pre-production database, and only then deploy database-backed reservation, billing, and admin workflows. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
 
-For this existing Workers Builds connection, configure the deploy command in Settings > Builds to run `npx wrangler deploy` only when `WORKERS_CI_BRANCH` is `main`. For other branches run `npm run build && npm test`. This validates pull requests without publishing them. To enable isolated branch deployments, configure Worker Previews and their own bindings and secrets first. The legacy build connection can retain its original deploy command until the one-time Preview migration is completed.
+For Workers Builds, configure production deployments with `npx wrangler deploy` and the tracked feature branch Preview command with `npx wrangler preview`. Existing branch previews can have their own build settings in the Cloudflare dashboard. Preview environments require separate bindings and secrets. Configure a staging Hyperdrive binding before using database-backed preview routes.
 
 Cloudflare CLI authentication is required before deploy (`npx wrangler login`). Use `npm run cf:types` after changing Worker bindings to refresh generated environment types.
 
