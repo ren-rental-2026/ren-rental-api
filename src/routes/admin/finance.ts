@@ -4,6 +4,7 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText } from "../../lib/input-validation.js";
 import {
   completeFinanceMonth,
   createFinanceTransaction,
@@ -31,8 +32,8 @@ const amountRupeesSchema = z
 const transactionFields = {
   date: dateSchema,
   type: z.enum(["Credit", "Debit"]),
-  category: z.string().trim().min(1).max(60),
-  description: z.string().trim().min(1).max(120),
+  category: plainText().trim().min(1).max(60),
+  description: plainText().trim().min(1).max(120),
   amountRupees: amountRupeesSchema,
 };
 const createTransactionSchema = z.strictObject({
@@ -48,7 +49,9 @@ const updateTransactionSchema = z
 export const financeRouter = Router();
 
 financeRouter.get("/", async (req, res) => {
-  const query = z.object({ month: monthKeySchema.optional() }).parse(req.query);
+  const query = z
+    .strictObject({ month: monthKeySchema.optional() })
+    .parse(req.query);
   res.json({ data: await getFinanceLedger(query.month) });
 });
 
@@ -79,6 +82,7 @@ financeRouter.delete("/transactions/:id", async (req, res) => {
 });
 
 financeRouter.post("/months/:month/complete", async (req, res) => {
+  z.strictObject({}).optional().parse(req.body);
   const monthKey = monthKeySchema.parse(req.params.month);
   const result = await completeFinanceMonth(
     monthKey,

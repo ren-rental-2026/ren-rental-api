@@ -1,3 +1,4 @@
+import { callbackRateLimit } from "./callback-rate-limit.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -34,6 +35,8 @@ export default {
       configureDatabase(env.HYPERDRIVE.connectionString);
       databaseConfigured = true;
     }
+    const blocked = await callbackRateLimit(args[0], env.CALLBACK_RATE_LIMITER);
+    if (blocked) return blocked;
     const response = await handler.fetch(...args);
     await flushDatabaseDisconnects();
     return response;

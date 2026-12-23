@@ -38,7 +38,7 @@ export const adminContentRouter = Router();
 
 adminContentRouter.get("/:key", (req, res, next) => {
   const key = String(req.params.key);
-  if (!(key in files)) return next();
+  if (!Object.hasOwn(files, key)) return next();
 
   res.setHeader("Cache-Control", "no-store");
   return res.json({ data: files[key as keyof typeof files] });

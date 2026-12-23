@@ -4,6 +4,7 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText } from "../../lib/input-validation.js";
 import { prisma } from "../../lib/prisma.js";
 import {
   idempotentTransaction,
@@ -20,7 +21,7 @@ export const customersRouter = Router();
 customersRouter.get("/", async (req, res) => {
   const query = pageQuerySchema
     .omit({ sort: true, order: true })
-    .extend({ search: z.string().trim().max(100).optional() })
+    .extend({ search: plainText().trim().max(100).optional() })
     .parse(req.query);
   const where = query.search
     ? {

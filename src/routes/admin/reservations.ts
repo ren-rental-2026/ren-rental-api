@@ -4,6 +4,7 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText, queryInteger } from "../../lib/input-validation.js";
 import {
   idSchema,
   optionalPageQuerySchema,
@@ -33,9 +34,9 @@ reservationsRouter.get("/", async (req, res) => {
       sort: z.enum(["createdAt", "pickupAt", "totalAmountRupees"]).optional(),
       order: z.enum(["asc", "desc"]).optional(),
       status: z.enum(["CONFIRMED", "COMPLETED", "CANCELLED"]).optional(),
-      search: z.string().trim().max(100).optional(),
-      year: z.coerce.number().int().min(2000).max(2200).optional(),
-      month: z.coerce.number().int().min(1).max(12).optional(),
+      search: plainText().trim().max(100).optional(),
+      year: queryInteger(2000, 2200).optional(),
+      month: queryInteger(1, 12).optional(),
     })
     .refine((value) => (value.year == null) === (value.month == null), {
       message: "Provide both year and month, or neither.",
@@ -81,7 +82,7 @@ reservationsRouter.patch("/:id/status", async (req, res) => {
 reservationsRouter.patch("/:id/cancellation", async (req, res) => {
   const id = idSchema.parse(req.params.id);
   const { reason } = z
-    .strictObject({ reason: z.string().trim().min(1).max(300) })
+    .strictObject({ reason: plainText().trim().min(1).max(300) })
     .parse(req.body);
   res.json({ data: await cancelReservation(id, reason) });
 });

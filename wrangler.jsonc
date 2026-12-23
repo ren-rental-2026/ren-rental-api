@@ -12,14 +12,21 @@
     "vars": {
       "CORS_ORIGIN": "https://ren-rental.pages.dev,http://localhost:5173",
       "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
-      "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4"
-    }
+      "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4",
+    },
   },
   "vars": {
-    "CORS_ORIGIN": "https://ren-rental.pages.dev,http://localhost:5173",
+    "CORS_ORIGIN": "https://ren-rental.pages.dev",
     "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
     "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4",
   },
+  "ratelimits": [
+    {
+      "name": "CALLBACK_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

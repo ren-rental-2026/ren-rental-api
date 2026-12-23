@@ -98,3 +98,15 @@ it.each([
       expect(mocks.createApp).toHaveBeenCalledWith([]);
   },
 );
+
+it("blocks callback requests at the edge before forwarding", async () => {
+  const worker = await import("../src/worker.js");
+  const response = await worker.default.fetch(
+    new Request("https://example.com/api/v1/inquiries/callback", {
+      method: "POST",
+    }),
+    {},
+    {},
+  );
+  expect(response.status).toBe(503);
+});

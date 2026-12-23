@@ -4,6 +4,7 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText } from "../../lib/input-validation.js";
 import { prisma } from "../../lib/prisma.js";
 import { idSchema, pageQuerySchema } from "../../lib/admin/schemas.js";
 import { ApiError } from "../../middleware/errors.js";
@@ -62,7 +63,7 @@ const formSchema = (fields: string[]) =>
         key,
         z
           .union([
-            z.string().max(500),
+            plainText().max(500),
             z.number().finite().min(0).max(2_000_000_000),
           ])
           .optional(),
@@ -96,10 +97,10 @@ export const draftSchema = z.discriminatedUnion("kind", [
     customCharges: z
       .array(
         z.strictObject({
-          id: z.union([z.string().max(100), z.number().finite()]),
-          label: z.string().max(200),
+          id: z.union([plainText().max(100), z.number().finite()]),
+          label: plainText().max(200),
           amount: z.union([
-            z.string().max(20),
+            plainText().max(20),
             z.number().min(0).max(2_000_000_000),
           ]),
         }),

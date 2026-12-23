@@ -24,7 +24,7 @@ export const publicContentRouter = Router();
 
 publicContentRouter.get("/:key", (req, res, next) => {
   const key = String(req.params.key);
-  if (!(key in files)) {
+  if (!Object.hasOwn(files, key)) {
     if (protectedContentKeys.has(key)) return next();
     return next(
       new ApiError(404, "Content was not found.", "CONTENT_NOT_FOUND"),

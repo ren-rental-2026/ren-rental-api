@@ -4,11 +4,12 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText } from "../../lib/input-validation.js";
 import { prisma } from "../../lib/prisma.js";
 
 export const inquiriesRouter = Router();
 const callbackSchema = z.strictObject({
-  name: z.string().trim().max(80).optional().default(""),
+  name: plainText().trim().max(80).optional().default(""),
   email: z.string().trim().email().max(254).optional().or(z.literal("")),
   mobile: z.string().regex(/^[6-9]\d{9}$/),
   travelDate: z.iso

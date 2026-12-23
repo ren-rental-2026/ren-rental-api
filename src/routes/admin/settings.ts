@@ -1,5 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
+import {
+  plainText,
+  optionalContactPhone,
+  optionalEmail,
+  depositText,
+  prefixText,
+  gstinText,
+} from "../../lib/input-validation.js";
 import { prisma } from "../../lib/prisma.js";
 import settings from "../../content/admin-content/settings-content.json" with { type: "json" };
 import catalog from "../../content/admin-content/themes.json" with { type: "json" };
@@ -10,26 +18,26 @@ const themeSchema = z.strictObject({
   themeId: z.string().refine((id) => themeIds.has(id), "Unknown theme"),
 });
 const section = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape);
-const text = z.string().trim().max(200);
-const valuesSchema = z.strictObject({
+const text = plainText().trim().max(200);
+export const valuesSchema = z.strictObject({
   business: section({
     company: text,
     tagline: text,
-    phone: text,
-    email: text,
+    phone: optionalContactPhone,
+    email: optionalEmail,
     hub: text,
-    gstin: text,
+    gstin: gstinText,
   }),
   billing: section({
     currency: z.literal("INR (₹)"),
     gst: z.enum(["", "0%", "5%", "12%", "18%", "28%"]),
-    invoicePrefix: text,
-    reservationPrefix: text,
-    deposit: text,
+    invoicePrefix: prefixText,
+    reservationPrefix: prefixText,
+    deposit: depositText,
     fuel: z.enum(["", "Full-to-Full Tank", "Same-to-Same"]),
   }),
   security: section({
-    timeout: z.string().max(30),
+    timeout: plainText().max(30),
     mfa: z.boolean().nullable(),
   }),
   notifications: section({
@@ -50,7 +58,7 @@ const valuesSchema = z.strictObject({
   }),
   reservations: section({
     scheme: z.enum(["day", "km", "package"]),
-    deposit: text,
+    deposit: depositText,
   }).default({ scheme: "day", deposit: "" }),
   payments: section({
     method: z.enum(["", "cash", "upi"]),
