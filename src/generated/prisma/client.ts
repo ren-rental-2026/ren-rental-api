@@ -133,3 +133,8 @@ export type PendingMoneyAudit = Prisma.PendingMoneyAuditModel;
  *
  */
 export type IdempotencyRecord = Prisma.IdempotencyRecordModel;
+/**
+ * Model AdminActivity
+ *
+ */
+export type AdminActivity = Prisma.AdminActivityModel;

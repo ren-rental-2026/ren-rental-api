@@ -1,6 +1,8 @@
 import { adminFormsRouter } from "./routes/admin/forms.js";
 import { pageContent } from "./routes/admin/page-content.js";
 import { adminContextRouter } from "./routes/admin/context.js";
+import { activityRouter } from "./routes/admin/activity.js";
+import { adminActivityRecorder } from "./middleware/admin-activity.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -57,6 +59,8 @@ export function createApp(
     inquiriesRouter,
   );
   app.use("/api/v1", requireAccess);
+  app.use("/api/v1", adminActivityRecorder);
+  app.use("/api/v1/admin/activity", activityRouter);
   app.use("/api/v1/content", adminContentRouter);
   app.get("/api/v1/session", (_req, res) =>
     res.json({ data: { subject: res.locals.actorId, role: "staff" } }),

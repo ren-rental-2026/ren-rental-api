@@ -72,6 +72,7 @@ export const ModelName = {
   AdminThemePreference: "AdminThemePreference",
   PendingMoneyAudit: "PendingMoneyAudit",
   IdempotencyRecord: "IdempotencyRecord",
+  AdminActivity: "AdminActivity",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -375,6 +376,22 @@ export const IdempotencyRecordScalarFieldEnum = {
 
 export type IdempotencyRecordScalarFieldEnum =
   (typeof IdempotencyRecordScalarFieldEnum)[keyof typeof IdempotencyRecordScalarFieldEnum];
+
+export const AdminActivityScalarFieldEnum = {
+  id: "id",
+  eventKey: "eventKey",
+  actorId: "actorId",
+  module: "module",
+  action: "action",
+  entityId: "entityId",
+  reference: "reference",
+  financial: "financial",
+  details: "details",
+  createdAt: "createdAt",
+} as const;
+
+export type AdminActivityScalarFieldEnum =
+  (typeof AdminActivityScalarFieldEnum)[keyof typeof AdminActivityScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

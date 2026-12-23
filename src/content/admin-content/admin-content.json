@@ -26,6 +26,16 @@
     },
     "navigationItems": [
       {
+        "id": "activity-history",
+        "path": "/admin/activity",
+        "page": "activity-history",
+        "icon": "history",
+        "label": "Activity History",
+        "section": "activity",
+        "sectionLabel": "Activity",
+        "sortOrder": 9
+      },
+      {
         "id": "dashboard",
         "path": "/admin/dashboard",
         "page": "dashboard",
@@ -117,6 +127,57 @@
       }
     ],
     "pages": {
+      "activity-history": {
+        "title": "Activity History",
+        "description": "Review administrative actions and financial changes.",
+        "breadcrumbTrail": "activityHistory",
+        "tabs": [
+          {
+            "id": "all",
+            "label": "All Activity",
+            "icon": "history"
+          },
+          {
+            "id": "financial",
+            "label": "Financial Activity",
+            "icon": "account_balance_wallet"
+          }
+        ],
+        "modules": [
+          {
+            "id": "reservations",
+            "label": "Reservations"
+          },
+          {
+            "id": "billing",
+            "label": "Billing"
+          },
+          {
+            "id": "vehicles",
+            "label": "Vehicles"
+          },
+          {
+            "id": "finance",
+            "label": "Finance"
+          },
+          {
+            "id": "settings",
+            "label": "Settings"
+          },
+          {
+            "id": "customers",
+            "label": "Customers"
+          }
+        ],
+        "columns": [
+          "Date & Time",
+          "Activity",
+          "Module",
+          "Reference",
+          "By",
+          "Details"
+        ]
+      },
       "dashboard": {
         "title": "Admin Dashboard",
         "description": "Review reservation activity, fleet availability, and day-to-day rental operations.",
@@ -204,6 +265,7 @@
         "editVehicle": "Edit Vehicle"
       },
       "breadcrumbTrails": {
+        "activityHistory": ["admin", "activity-history"],
         "newReservation": ["admin", "reservationArea", "reservations"],
         "editReservation": ["admin", "reservationArea", "editReservation"],
         "billing": ["admin", "billingArea", "billing"],

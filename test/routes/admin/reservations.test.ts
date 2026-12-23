@@ -500,3 +500,44 @@ it("rejects ambiguous and unavailable vehicle selections when editing", async ()
   expect(missing.status).toBe(409);
   expect(missing.body.error.code).toBe("VEHICLE_UNAVAILABLE");
 });
+
+it("validates a cleared payment method against a previously saved method", async () => {
+  db.reservation.findUnique.mockResolvedValueOnce({
+    ...booking,
+    paymentMethod: "CASH",
+    paymentCollection: "AT_PICKUP",
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ paymentMethod: null, paymentCollection: "AT_PICKUP" });
+  expect(response.status).toBe(200);
+  expect(response.body.data.paymentMethod).toBeNull();
+});
+
+it("keeps an unset payment method when the stored reservation has none", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    paymentMethod: null,
+    paymentCollection: "AT_PICKUP",
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ destination: "Erode" });
+  expect(response.status).toBe(200);
+  expect(db.reservation.update.mock.calls[0]?.[0].data).not.toHaveProperty(
+    "paymentMethod",
+  );
+});
+
+it("accepts clearing an already unset payment method", async () => {
+  db.reservation.findUnique.mockResolvedValue({
+    ...booking,
+    paymentMethod: null,
+    paymentCollection: "AT_PICKUP",
+  });
+  const response = await request(app)
+    .patch("/api/v1/reservations/" + id)
+    .send({ paymentMethod: null });
+  expect(response.status).toBe(200);
+  expect(response.body.data.paymentMethod).toBeNull();
+});
