@@ -345,3 +345,18 @@ model IdempotencyRecord {
 
   @@id([scope, key])
 }
+model AdminActivity {
+  id String @id @default(uuid()) @db.Uuid
+  eventKey String @unique @db.VarChar(240)
+  actorId String @db.VarChar(200)
+  module String @db.VarChar(32)
+  action String @db.VarChar(48)
+  entityId String @db.VarChar(100)
+  reference String? @db.VarChar(80)
+  financial Boolean
+  details Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([createdAt, id])
+  @@index([financial, createdAt, id])
+  @@index([module, createdAt, id])
+}

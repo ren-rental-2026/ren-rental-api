@@ -445,6 +445,7 @@ export const ModelName = {
   AdminThemePreference: "AdminThemePreference",
   PendingMoneyAudit: "PendingMoneyAudit",
   IdempotencyRecord: "IdempotencyRecord",
+  AdminActivity: "AdminActivity",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -484,7 +485,8 @@ export type TypeMap<
       | "pendingMoneyEntry"
       | "adminThemePreference"
       | "pendingMoneyAudit"
-      | "idempotencyRecord";
+      | "idempotencyRecord"
+      | "adminActivity";
     txIsolationLevel: TransactionIsolationLevel;
   };
   model: {
@@ -1856,6 +1858,82 @@ export type TypeMap<
         };
       };
     };
+    AdminActivity: {
+      payload: Prisma.$AdminActivityPayload<ExtArgs>;
+      fields: Prisma.AdminActivityFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.AdminActivityFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.AdminActivityFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        findFirst: {
+          args: Prisma.AdminActivityFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.AdminActivityFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        findMany: {
+          args: Prisma.AdminActivityFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>[];
+        };
+        create: {
+          args: Prisma.AdminActivityCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        createMany: {
+          args: Prisma.AdminActivityCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.AdminActivityCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>[];
+        };
+        delete: {
+          args: Prisma.AdminActivityDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        update: {
+          args: Prisma.AdminActivityUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        deleteMany: {
+          args: Prisma.AdminActivityDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.AdminActivityUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.AdminActivityUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>[];
+        };
+        upsert: {
+          args: Prisma.AdminActivityUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminActivityPayload>;
+        };
+        aggregate: {
+          args: Prisma.AdminActivityAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminActivity>;
+        };
+        groupBy: {
+          args: Prisma.AdminActivityGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AdminActivityGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.AdminActivityCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.AdminActivityCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
   };
 } & {
   other: {
@@ -2180,6 +2258,22 @@ export const IdempotencyRecordScalarFieldEnum = {
 
 export type IdempotencyRecordScalarFieldEnum =
   (typeof IdempotencyRecordScalarFieldEnum)[keyof typeof IdempotencyRecordScalarFieldEnum];
+
+export const AdminActivityScalarFieldEnum = {
+  id: "id",
+  eventKey: "eventKey",
+  actorId: "actorId",
+  module: "module",
+  action: "action",
+  entityId: "entityId",
+  reference: "reference",
+  financial: "financial",
+  details: "details",
+  createdAt: "createdAt",
+} as const;
+
+export type AdminActivityScalarFieldEnum =
+  (typeof AdminActivityScalarFieldEnum)[keyof typeof AdminActivityScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",
@@ -2609,6 +2703,7 @@ export type GlobalOmitConfig = {
   adminThemePreference?: Prisma.AdminThemePreferenceOmit;
   pendingMoneyAudit?: Prisma.PendingMoneyAuditOmit;
   idempotencyRecord?: Prisma.IdempotencyRecordOmit;
+  adminActivity?: Prisma.AdminActivityOmit;
 };
 
 /* Types for Logging */
