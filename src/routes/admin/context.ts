@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { valuesSchema } from "./settings.js";
 import { prisma } from "../../lib/prisma.js";
 import shell from "../../content/admin-content/admin-content.json" with { type: "json" };
 import themes from "../../content/admin-content/themes.json" with { type: "json" };
@@ -31,6 +32,10 @@ adminContextRouter.get("/", async (_req, res) => {
     themes.themes.find((item) => item.id === preference?.themeId) ??
     themes.themes.find((item) => item.id === themes.defaultThemeId)!;
   const saved = preference?.settings as Partial<typeof defaults> | undefined;
+  const reservations = valuesSchema.shape.reservations.safeParse(
+    saved?.reservations,
+  );
+  const payments = valuesSchema.shape.payments.safeParse(saved?.payments);
   const {
     brandName,
     systemStatus,
@@ -53,12 +58,10 @@ adminContextRouter.get("/", async (_req, res) => {
     data: {
       theme,
       defaultThemeId: themes.defaultThemeId,
-      reservations:
-        saved && "reservations" in saved
-          ? saved.reservations
-          : defaults.reservations,
-      payments:
-        saved && "payments" in saved ? saved.payments : defaults.payments,
+      reservations: reservations.success
+        ? reservations.data
+        : defaults.reservations,
+      payments: payments.success ? payments.data : defaults.payments,
       display: {
         showSidebarToggle:
           typeof saved?.display?.showSidebarToggle === "boolean"

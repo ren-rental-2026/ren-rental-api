@@ -3,28 +3,33 @@
  * GitHub: sathiskumar-c
  */
 import { z } from "zod";
+import {
+  plainText,
+  queryInteger,
+  registrationText,
+} from "../input-validation.js";
 export const idSchema = z.string().uuid();
 export const moneySchema = z.number().int().min(0).max(2_000_000_000);
 export const timestampSchema = z.iso
   .datetime({ offset: true })
   .transform((value) => new Date(value));
-export const pageQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+export const pageQuerySchema = z.strictObject({
+  page: queryInteger(1, 1_000_000).default(1),
+  pageSize: queryInteger(1, 100).default(20),
   sort: z
     .enum(["createdAt", "pickupAt", "issuedAt", "totalAmountRupees"])
     .optional(),
   order: z.enum(["asc", "desc"]).default("desc"),
 });
-export const optionalPageQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(1_000_000).optional(),
-  pageSize: z.coerce.number().int().min(1).max(100).optional(),
+export const optionalPageQuerySchema = z.strictObject({
+  page: queryInteger(1, 1_000_000).optional(),
+  pageSize: queryInteger(1, 100).optional(),
 });
 export const customerSchema = z.strictObject({
-  fullName: z.string().trim().min(2).max(160),
+  fullName: plainText().trim().min(2).max(160),
   phoneNumber: z.string().regex(/^[6-9]\d{9}$/),
   email: z.email().max(254).nullable().optional(),
-  governmentId: z.string().trim().max(80).nullable().optional(),
+  governmentId: plainText().trim().max(80).nullable().optional(),
   emergencyPhone: z
     .string()
     .regex(/^[6-9]\d{9}$/)
@@ -55,11 +60,11 @@ export const rentalFields = z.strictObject({
   packageAmountRupees: moneySchema.nullable().optional(),
 });
 export const reservationFields = rentalFields.extend({
-  reference: z.string().trim().min(1).max(40),
+  reference: plainText().trim().min(1).max(40),
   customerId: idSchema,
   vehicleId: idSchema,
-  pickupLocation: z.string().trim().min(1).max(200),
-  destination: z.string().trim().min(1).max(200),
+  pickupLocation: plainText().trim().min(1).max(200),
+  destination: plainText().trim().min(1).max(200),
   terrain: z.enum(["highway", "hills", "rural", "urban"]),
   plannedDistanceKm: z.number().int().min(0).max(1_000_000),
   totalAmountRupees: moneySchema.optional(),
@@ -93,7 +98,7 @@ export const reservationIntakeSchema = reservationFields
   })
   .extend({
     customer: customerSchema,
-    vehicleRegistrationNumber: z.string().trim().min(4).max(20),
+    vehicleRegistrationNumber: registrationText(),
     requestId: z.uuid(),
     takenBy: responsiblePartySchema,
     selfDrive: z.boolean().optional(),
@@ -128,7 +133,7 @@ export const reservationUpdateSchema = reservationFields
   .omit({ reference: true, customerId: true, vehicleId: true })
   .extend({
     customer: customerSchema.optional(),
-    vehicleRegistrationNumber: z.string().trim().min(4).max(20).optional(),
+    vehicleRegistrationNumber: registrationText().optional(),
     takenBy: responsiblePartySchema.optional(),
     selfDrive: z.boolean().optional(),
     createdBy: founderIdSchema.optional(),
@@ -162,7 +167,7 @@ export const billingIntakeSchema = rentalFields
     customCharges: z
       .array(
         z.strictObject({
-          description: z.string().trim().min(1).max(200),
+          description: plainText().trim().min(1).max(200),
           amountRupees: moneySchema,
         }),
       )
@@ -213,7 +218,7 @@ export const invoiceCreateSchema = z
     lineItems: z
       .array(
         z.strictObject({
-          description: z.string().trim().min(1).max(200),
+          description: plainText().trim().min(1).max(200),
           quantity: z.number().int().min(1).max(1_000_000),
           unitAmountRupees: moneySchema,
         }),

@@ -8,6 +8,7 @@ import {
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText } from "../../lib/input-validation.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { optionalPageQuerySchema } from "../../lib/admin/schemas.js";
@@ -81,22 +82,27 @@ vehiclesRouter.get("/", async (req, res) => {
 });
 
 const optionalSpec = (max: number) =>
-  z.string().trim().max(max).nullable().optional();
+  plainText().trim().max(max).nullable().optional();
 const vehicleCreateSchema = z.strictObject({
-  make: z.string().trim().min(1).max(80),
-  model: z.string().trim().min(1).max(80),
+  make: plainText().trim().min(1).max(80),
+  model: plainText().trim().min(1).max(80),
   variant: optionalSpec(80),
   modelYear: z
     .number()
     .int()
     .min(1900)
     .max(new Date().getFullYear() + 1),
-  registrationNumber: z
-    .string()
+  registrationNumber: plainText()
     .trim()
     .toUpperCase()
     .transform((value) => value.replace(/\s/g, ""))
-    .pipe(z.string().min(4).max(20)),
+    .pipe(
+      z
+        .string()
+        .regex(/^[A-Z0-9-]+$/)
+        .min(4)
+        .max(20),
+    ),
   seatCount: z.number().int().min(1).max(100),
   engine: optionalSpec(120),
   transmission: z.enum(["Manual", "Automatic", "AMT", "CVT", "DCT"]),
@@ -104,6 +110,13 @@ const vehicleCreateSchema = z.strictObject({
   imageUrl: z
     .url({ protocol: /^https?$/ })
     .max(2048)
+    .refine(
+      (value) =>
+        URL.canParse(value) &&
+        !new URL(value).username &&
+        !new URL(value).password,
+      "Image URL must not contain credentials.",
+    )
     .nullable()
     .optional(),
   power: optionalSpec(40),

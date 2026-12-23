@@ -4,6 +4,7 @@
  */
 import { Router } from "express";
 import { z } from "zod";
+import { plainText, queryInteger } from "../../lib/input-validation.js";
 import {
   idSchema,
   moneySchema,
@@ -32,9 +33,9 @@ invoicesRouter.get("/", async (req, res) => {
       order: z.enum(["asc", "desc"]).optional(),
       status: z.enum(["PENDING", "PAID", "VOID"]).optional(),
       reservationId: idSchema.optional(),
-      search: z.string().trim().max(100).optional(),
-      year: z.coerce.number().int().min(2000).max(2200).optional(),
-      month: z.coerce.number().int().min(1).max(12).optional(),
+      search: plainText().trim().max(100).optional(),
+      year: queryInteger(2000, 2200).optional(),
+      month: queryInteger(1, 12).optional(),
     })
     .refine((value) => (value.year == null) === (value.month == null), {
       message: "Provide both year and month, or neither.",
@@ -87,7 +88,7 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
           "Payment date cannot be in the future.",
         )
         .optional(),
-      externalReference: z.string().trim().max(100).optional(),
+      externalReference: plainText().trim().max(100).optional(),
     })
     .parse(req.body);
   const idempotencyKey = z.string().uuid().parse(req.get("Idempotency-Key"));
@@ -110,7 +111,7 @@ invoicesRouter.delete("/:id", async () => {
 invoicesRouter.post("/:id/void", async (req, res) => {
   const id = idSchema.parse(req.params.id);
   const { reason } = z
-    .strictObject({ reason: z.string().trim().min(1).max(300) })
+    .strictObject({ reason: plainText().trim().min(1).max(300) })
     .parse(req.body);
   res.json({ data: await voidInvoice(id, reason) });
 });

@@ -25,9 +25,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
         code: "VALIDATION_ERROR",
         message: "Request data is invalid.",
         requestId,
-        details: error.issues.map(({ path, message }) => ({
+        details: error.issues.map(({ path, message, code }) => ({
           field: path.join("."),
-          message,
+          message:
+            code === "unrecognized_keys"
+              ? "Unexpected request property."
+              : message,
         })),
       },
     });
@@ -71,33 +74,29 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
       "Request encoding is not supported.",
     ],
   };
-  const mapped = known[error?.code] ?? known[error?.type];
+  const mapped = Object.hasOwn(known, error?.code)
+    ? known[error.code]
+    : Object.hasOwn(known, error?.type)
+      ? known[error.type]
+      : undefined;
   const [status, code, message] =
     error instanceof ApiError
       ? [error.statusCode, error.code, error.message]
-      : (mapped ?? [
+      : (mapped ??
+        (error instanceof URIError
+          ? ([400, "INVALID_URL", "Request URL is invalid."] as const)
+          : undefined) ?? [
           500,
           "INTERNAL_SERVER_ERROR",
           "An unexpected server error occurred.",
         ]);
   if (status === 500) {
-    const detail =
-      error instanceof Error
-        ? error.message
-        : typeof error === "string"
-          ? error
-          : "Unknown thrown value";
-    const safeDetail = detail.replace(
-      /(postgres(?:ql)?:\/\/[^:\s/@]+:)[^@\s/]+@/gi,
-      "$1[REDACTED]@",
-    );
     console.error(
       JSON.stringify({
         event: "api_error",
         requestId,
         code: "INTERNAL_SERVER_ERROR",
-        errorName: error instanceof Error ? error.name : typeof error,
-        detail: safeDetail,
+        errorName: error instanceof Error ? "Error" : typeof error,
       }),
     );
   }

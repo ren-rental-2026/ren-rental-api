@@ -8,6 +8,7 @@ declare module "cloudflare:workers" {
     CF_ACCESS_TEAM_DOMAIN?: string;
     CF_ACCESS_AUDIENCE?: string;
     ADMIN_EMAILS?: string;
+    CALLBACK_RATE_LIMITER?: import("./cloudflare-types.js").RateLimitBinding;
     HYPERDRIVE?: { connectionString: string };
   };
 }

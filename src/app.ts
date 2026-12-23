@@ -45,7 +45,7 @@ export function createApp(
     }),
   );
   app.use("/api", createRequestLimiter());
-  app.use(express.json({ limit: "64kb", strict: true }));
+  app.use(express.json({ limit: "64kb", strict: true, inflate: false }));
   app.get("/health", (_request, response) =>
     response.status(200).json({ status: "ok" }),
   );

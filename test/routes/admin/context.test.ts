@@ -80,3 +80,19 @@ it("returns every admin page header and a resolvable breadcrumb trail", async ()
     ).toBeGreaterThan(0);
   }
 });
+
+it("falls back for malicious saved defaults", async () => {
+  db.adminThemePreference.findUnique.mockResolvedValue({
+    themeId: "gold",
+    settings: {
+      reservations: { scheme: "day", deposit: "<script>" },
+      payments: { method: "invalid", collection: "AT_RETURN" },
+    },
+  });
+  const result = await request(app).get("/api/v1/admin/context");
+  expect(result.body.data.reservations).toEqual({ scheme: "day", deposit: "" });
+  expect(result.body.data.payments).toEqual({
+    method: "",
+    collection: "AFTER_RETURN",
+  });
+});

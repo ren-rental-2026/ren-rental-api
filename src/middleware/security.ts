@@ -79,7 +79,7 @@ export const requestContext: RequestHandler = (req, res, next) => {
           requestId,
           actorId: res.locals.actorId ?? null,
           method: req.method,
-          path: req.path,
+          route: req.route?.path ?? "unmatched",
           status: res.statusCode,
         }),
       );
