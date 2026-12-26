@@ -20,8 +20,18 @@ export type CustomerInquiryModel =
 
 export type AggregateCustomerInquiry = {
   _count: CustomerInquiryCountAggregateOutputType | null;
+  _avg: CustomerInquiryAvgAggregateOutputType | null;
+  _sum: CustomerInquirySumAggregateOutputType | null;
   _min: CustomerInquiryMinAggregateOutputType | null;
   _max: CustomerInquiryMaxAggregateOutputType | null;
+};
+
+export type CustomerInquiryAvgAggregateOutputType = {
+  emailDeliveryAttempts: number | null;
+};
+
+export type CustomerInquirySumAggregateOutputType = {
+  emailDeliveryAttempts: number | null;
 };
 
 export type CustomerInquiryMinAggregateOutputType = {
@@ -32,6 +42,11 @@ export type CustomerInquiryMinAggregateOutputType = {
   preferredTravelAt: Date | null;
   source: string | null;
   status: string | null;
+  emailDeliveryStatus: string | null;
+  emailDeliveryAttempts: number | null;
+  emailDeliveryAttemptedAt: Date | null;
+  emailDeliveryRetryAt: Date | null;
+  emailSentAt: Date | null;
   createdAt: Date | null;
 };
 
@@ -43,6 +58,11 @@ export type CustomerInquiryMaxAggregateOutputType = {
   preferredTravelAt: Date | null;
   source: string | null;
   status: string | null;
+  emailDeliveryStatus: string | null;
+  emailDeliveryAttempts: number | null;
+  emailDeliveryAttemptedAt: Date | null;
+  emailDeliveryRetryAt: Date | null;
+  emailSentAt: Date | null;
   createdAt: Date | null;
 };
 
@@ -54,8 +74,21 @@ export type CustomerInquiryCountAggregateOutputType = {
   preferredTravelAt: number;
   source: number;
   status: number;
+  emailDeliveryStatus: number;
+  emailDeliveryAttempts: number;
+  emailDeliveryAttemptedAt: number;
+  emailDeliveryRetryAt: number;
+  emailSentAt: number;
   createdAt: number;
   _all: number;
+};
+
+export type CustomerInquiryAvgAggregateInputType = {
+  emailDeliveryAttempts?: true;
+};
+
+export type CustomerInquirySumAggregateInputType = {
+  emailDeliveryAttempts?: true;
 };
 
 export type CustomerInquiryMinAggregateInputType = {
@@ -66,6 +99,11 @@ export type CustomerInquiryMinAggregateInputType = {
   preferredTravelAt?: true;
   source?: true;
   status?: true;
+  emailDeliveryStatus?: true;
+  emailDeliveryAttempts?: true;
+  emailDeliveryAttemptedAt?: true;
+  emailDeliveryRetryAt?: true;
+  emailSentAt?: true;
   createdAt?: true;
 };
 
@@ -77,6 +115,11 @@ export type CustomerInquiryMaxAggregateInputType = {
   preferredTravelAt?: true;
   source?: true;
   status?: true;
+  emailDeliveryStatus?: true;
+  emailDeliveryAttempts?: true;
+  emailDeliveryAttemptedAt?: true;
+  emailDeliveryRetryAt?: true;
+  emailSentAt?: true;
   createdAt?: true;
 };
 
@@ -88,6 +131,11 @@ export type CustomerInquiryCountAggregateInputType = {
   preferredTravelAt?: true;
   source?: true;
   status?: true;
+  emailDeliveryStatus?: true;
+  emailDeliveryAttempts?: true;
+  emailDeliveryAttemptedAt?: true;
+  emailDeliveryRetryAt?: true;
+  emailSentAt?: true;
   createdAt?: true;
   _all?: true;
 };
@@ -135,6 +183,18 @@ export type CustomerInquiryAggregateArgs<
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    *
+   * Select which fields to average
+   **/
+  _avg?: CustomerInquiryAvgAggregateInputType;
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
+   * Select which fields to sum
+   **/
+  _sum?: CustomerInquirySumAggregateInputType;
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
    * Select which fields to find the minimum value
    **/
   _min?: CustomerInquiryMinAggregateInputType;
@@ -171,6 +231,8 @@ export type CustomerInquiryGroupByArgs<
   take?: number;
   skip?: number;
   _count?: CustomerInquiryCountAggregateInputType | true;
+  _avg?: CustomerInquiryAvgAggregateInputType;
+  _sum?: CustomerInquirySumAggregateInputType;
   _min?: CustomerInquiryMinAggregateInputType;
   _max?: CustomerInquiryMaxAggregateInputType;
 };
@@ -183,8 +245,15 @@ export type CustomerInquiryGroupByOutputType = {
   preferredTravelAt: Date;
   source: string;
   status: string;
+  emailDeliveryStatus: string;
+  emailDeliveryAttempts: number;
+  emailDeliveryAttemptedAt: Date | null;
+  emailDeliveryRetryAt: Date | null;
+  emailSentAt: Date | null;
   createdAt: Date;
   _count: CustomerInquiryCountAggregateOutputType | null;
+  _avg: CustomerInquiryAvgAggregateOutputType | null;
+  _sum: CustomerInquirySumAggregateOutputType | null;
   _min: CustomerInquiryMinAggregateOutputType | null;
   _max: CustomerInquiryMaxAggregateOutputType | null;
 };
@@ -216,6 +285,14 @@ export type CustomerInquiryWhereInput = {
   preferredTravelAt?: Prisma.DateTimeFilter<"CustomerInquiry"> | Date | string;
   source?: Prisma.StringFilter<"CustomerInquiry"> | string;
   status?: Prisma.StringFilter<"CustomerInquiry"> | string;
+  emailDeliveryStatus?: Prisma.StringFilter<"CustomerInquiry"> | string;
+  emailDeliveryAttempts?: Prisma.IntFilter<"CustomerInquiry"> | number;
+  emailDeliveryAttemptedAt?:
+    Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
+  emailDeliveryRetryAt?:
+    Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
+  emailSentAt?:
+    Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
   createdAt?: Prisma.DateTimeFilter<"CustomerInquiry"> | Date | string;
 };
 
@@ -227,6 +304,11 @@ export type CustomerInquiryOrderByWithRelationInput = {
   preferredTravelAt?: Prisma.SortOrder;
   source?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
+  emailDeliveryStatus?: Prisma.SortOrder;
+  emailDeliveryAttempts?: Prisma.SortOrder;
+  emailDeliveryAttemptedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  emailDeliveryRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  emailSentAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
 };
 
@@ -243,6 +325,14 @@ export type CustomerInquiryWhereUniqueInput = Prisma.AtLeast<
       Prisma.DateTimeFilter<"CustomerInquiry"> | Date | string;
     source?: Prisma.StringFilter<"CustomerInquiry"> | string;
     status?: Prisma.StringFilter<"CustomerInquiry"> | string;
+    emailDeliveryStatus?: Prisma.StringFilter<"CustomerInquiry"> | string;
+    emailDeliveryAttempts?: Prisma.IntFilter<"CustomerInquiry"> | number;
+    emailDeliveryAttemptedAt?:
+      Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
+    emailDeliveryRetryAt?:
+      Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
+    emailSentAt?:
+      Prisma.DateTimeNullableFilter<"CustomerInquiry"> | Date | string | null;
     createdAt?: Prisma.DateTimeFilter<"CustomerInquiry"> | Date | string;
   },
   "id"
@@ -256,10 +346,17 @@ export type CustomerInquiryOrderByWithAggregationInput = {
   preferredTravelAt?: Prisma.SortOrder;
   source?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
+  emailDeliveryStatus?: Prisma.SortOrder;
+  emailDeliveryAttempts?: Prisma.SortOrder;
+  emailDeliveryAttemptedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  emailDeliveryRetryAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  emailSentAt?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   _count?: Prisma.CustomerInquiryCountOrderByAggregateInput;
+  _avg?: Prisma.CustomerInquiryAvgOrderByAggregateInput;
   _max?: Prisma.CustomerInquiryMaxOrderByAggregateInput;
   _min?: Prisma.CustomerInquiryMinOrderByAggregateInput;
+  _sum?: Prisma.CustomerInquirySumOrderByAggregateInput;
 };
 
 export type CustomerInquiryScalarWhereWithAggregatesInput = {
@@ -284,6 +381,25 @@ export type CustomerInquiryScalarWhereWithAggregatesInput = {
     Prisma.DateTimeWithAggregatesFilter<"CustomerInquiry"> | Date | string;
   source?: Prisma.StringWithAggregatesFilter<"CustomerInquiry"> | string;
   status?: Prisma.StringWithAggregatesFilter<"CustomerInquiry"> | string;
+  emailDeliveryStatus?:
+    Prisma.StringWithAggregatesFilter<"CustomerInquiry"> | string;
+  emailDeliveryAttempts?:
+    Prisma.IntWithAggregatesFilter<"CustomerInquiry"> | number;
+  emailDeliveryAttemptedAt?:
+    | Prisma.DateTimeNullableWithAggregatesFilter<"CustomerInquiry">
+    | Date
+    | string
+    | null;
+  emailDeliveryRetryAt?:
+    | Prisma.DateTimeNullableWithAggregatesFilter<"CustomerInquiry">
+    | Date
+    | string
+    | null;
+  emailSentAt?:
+    | Prisma.DateTimeNullableWithAggregatesFilter<"CustomerInquiry">
+    | Date
+    | string
+    | null;
   createdAt?:
     Prisma.DateTimeWithAggregatesFilter<"CustomerInquiry"> | Date | string;
 };
@@ -296,6 +412,11 @@ export type CustomerInquiryCreateInput = {
   preferredTravelAt: Date | string;
   source?: string;
   status?: string;
+  emailDeliveryStatus?: string;
+  emailDeliveryAttempts?: number;
+  emailDeliveryAttemptedAt?: Date | string | null;
+  emailDeliveryRetryAt?: Date | string | null;
+  emailSentAt?: Date | string | null;
   createdAt?: Date | string;
 };
 
@@ -307,6 +428,11 @@ export type CustomerInquiryUncheckedCreateInput = {
   preferredTravelAt: Date | string;
   source?: string;
   status?: string;
+  emailDeliveryStatus?: string;
+  emailDeliveryAttempts?: number;
+  emailDeliveryAttemptedAt?: Date | string | null;
+  emailDeliveryRetryAt?: Date | string | null;
+  emailSentAt?: Date | string | null;
   createdAt?: Date | string;
 };
 
@@ -318,6 +444,14 @@ export type CustomerInquiryUpdateInput = {
   preferredTravelAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   source?: Prisma.StringFieldUpdateOperationsInput | string;
   status?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryStatus?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryAttempts?: Prisma.IntFieldUpdateOperationsInput | number;
+  emailDeliveryAttemptedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailDeliveryRetryAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailSentAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -329,6 +463,14 @@ export type CustomerInquiryUncheckedUpdateInput = {
   preferredTravelAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   source?: Prisma.StringFieldUpdateOperationsInput | string;
   status?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryStatus?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryAttempts?: Prisma.IntFieldUpdateOperationsInput | number;
+  emailDeliveryAttemptedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailDeliveryRetryAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailSentAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -340,6 +482,11 @@ export type CustomerInquiryCreateManyInput = {
   preferredTravelAt: Date | string;
   source?: string;
   status?: string;
+  emailDeliveryStatus?: string;
+  emailDeliveryAttempts?: number;
+  emailDeliveryAttemptedAt?: Date | string | null;
+  emailDeliveryRetryAt?: Date | string | null;
+  emailSentAt?: Date | string | null;
   createdAt?: Date | string;
 };
 
@@ -351,6 +498,14 @@ export type CustomerInquiryUpdateManyMutationInput = {
   preferredTravelAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   source?: Prisma.StringFieldUpdateOperationsInput | string;
   status?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryStatus?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryAttempts?: Prisma.IntFieldUpdateOperationsInput | number;
+  emailDeliveryAttemptedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailDeliveryRetryAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailSentAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -362,6 +517,14 @@ export type CustomerInquiryUncheckedUpdateManyInput = {
   preferredTravelAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   source?: Prisma.StringFieldUpdateOperationsInput | string;
   status?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryStatus?: Prisma.StringFieldUpdateOperationsInput | string;
+  emailDeliveryAttempts?: Prisma.IntFieldUpdateOperationsInput | number;
+  emailDeliveryAttemptedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailDeliveryRetryAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  emailSentAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -373,7 +536,16 @@ export type CustomerInquiryCountOrderByAggregateInput = {
   preferredTravelAt?: Prisma.SortOrder;
   source?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
+  emailDeliveryStatus?: Prisma.SortOrder;
+  emailDeliveryAttempts?: Prisma.SortOrder;
+  emailDeliveryAttemptedAt?: Prisma.SortOrder;
+  emailDeliveryRetryAt?: Prisma.SortOrder;
+  emailSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
+};
+
+export type CustomerInquiryAvgOrderByAggregateInput = {
+  emailDeliveryAttempts?: Prisma.SortOrder;
 };
 
 export type CustomerInquiryMaxOrderByAggregateInput = {
@@ -384,6 +556,11 @@ export type CustomerInquiryMaxOrderByAggregateInput = {
   preferredTravelAt?: Prisma.SortOrder;
   source?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
+  emailDeliveryStatus?: Prisma.SortOrder;
+  emailDeliveryAttempts?: Prisma.SortOrder;
+  emailDeliveryAttemptedAt?: Prisma.SortOrder;
+  emailDeliveryRetryAt?: Prisma.SortOrder;
+  emailSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
 };
 
@@ -395,7 +572,16 @@ export type CustomerInquiryMinOrderByAggregateInput = {
   preferredTravelAt?: Prisma.SortOrder;
   source?: Prisma.SortOrder;
   status?: Prisma.SortOrder;
+  emailDeliveryStatus?: Prisma.SortOrder;
+  emailDeliveryAttempts?: Prisma.SortOrder;
+  emailDeliveryAttemptedAt?: Prisma.SortOrder;
+  emailDeliveryRetryAt?: Prisma.SortOrder;
+  emailSentAt?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
+};
+
+export type CustomerInquirySumOrderByAggregateInput = {
+  emailDeliveryAttempts?: Prisma.SortOrder;
 };
 
 export type CustomerInquirySelect<
@@ -410,6 +596,11 @@ export type CustomerInquirySelect<
     preferredTravelAt?: boolean;
     source?: boolean;
     status?: boolean;
+    emailDeliveryStatus?: boolean;
+    emailDeliveryAttempts?: boolean;
+    emailDeliveryAttemptedAt?: boolean;
+    emailDeliveryRetryAt?: boolean;
+    emailSentAt?: boolean;
     createdAt?: boolean;
   },
   ExtArgs["result"]["customerInquiry"]
@@ -427,6 +618,11 @@ export type CustomerInquirySelectCreateManyAndReturn<
     preferredTravelAt?: boolean;
     source?: boolean;
     status?: boolean;
+    emailDeliveryStatus?: boolean;
+    emailDeliveryAttempts?: boolean;
+    emailDeliveryAttemptedAt?: boolean;
+    emailDeliveryRetryAt?: boolean;
+    emailSentAt?: boolean;
     createdAt?: boolean;
   },
   ExtArgs["result"]["customerInquiry"]
@@ -444,6 +640,11 @@ export type CustomerInquirySelectUpdateManyAndReturn<
     preferredTravelAt?: boolean;
     source?: boolean;
     status?: boolean;
+    emailDeliveryStatus?: boolean;
+    emailDeliveryAttempts?: boolean;
+    emailDeliveryAttemptedAt?: boolean;
+    emailDeliveryRetryAt?: boolean;
+    emailSentAt?: boolean;
     createdAt?: boolean;
   },
   ExtArgs["result"]["customerInquiry"]
@@ -457,6 +658,11 @@ export type CustomerInquirySelectScalar = {
   preferredTravelAt?: boolean;
   source?: boolean;
   status?: boolean;
+  emailDeliveryStatus?: boolean;
+  emailDeliveryAttempts?: boolean;
+  emailDeliveryAttemptedAt?: boolean;
+  emailDeliveryRetryAt?: boolean;
+  emailSentAt?: boolean;
   createdAt?: boolean;
 };
 
@@ -471,6 +677,11 @@ export type CustomerInquiryOmit<
   | "preferredTravelAt"
   | "source"
   | "status"
+  | "emailDeliveryStatus"
+  | "emailDeliveryAttempts"
+  | "emailDeliveryAttemptedAt"
+  | "emailDeliveryRetryAt"
+  | "emailSentAt"
   | "createdAt",
   ExtArgs["result"]["customerInquiry"]
 >;
@@ -490,6 +701,11 @@ export type $CustomerInquiryPayload<
       preferredTravelAt: Date;
       source: string;
       status: string;
+      emailDeliveryStatus: string;
+      emailDeliveryAttempts: number;
+      emailDeliveryAttemptedAt: Date | null;
+      emailDeliveryRetryAt: Date | null;
+      emailSentAt: Date | null;
       createdAt: Date;
     },
     ExtArgs["result"]["customerInquiry"]
@@ -1096,6 +1312,14 @@ export interface CustomerInquiryFieldRefs {
   readonly preferredTravelAt: Prisma.FieldRef<"CustomerInquiry", "DateTime">;
   readonly source: Prisma.FieldRef<"CustomerInquiry", "String">;
   readonly status: Prisma.FieldRef<"CustomerInquiry", "String">;
+  readonly emailDeliveryStatus: Prisma.FieldRef<"CustomerInquiry", "String">;
+  readonly emailDeliveryAttempts: Prisma.FieldRef<"CustomerInquiry", "Int">;
+  readonly emailDeliveryAttemptedAt: Prisma.FieldRef<
+    "CustomerInquiry",
+    "DateTime"
+  >;
+  readonly emailDeliveryRetryAt: Prisma.FieldRef<"CustomerInquiry", "DateTime">;
+  readonly emailSentAt: Prisma.FieldRef<"CustomerInquiry", "DateTime">;
   readonly createdAt: Prisma.FieldRef<"CustomerInquiry", "DateTime">;
 }
 

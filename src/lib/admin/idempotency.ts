@@ -49,6 +49,7 @@ export async function idempotentTransaction<T>(
     replay: boolean,
     resultId: string | null,
   ) => Promise<{ result: T; created: boolean; resultId?: string }>,
+  actorId?: string,
 ): Promise<T> {
   const fingerprint = requestFingerprint(payload);
   for (let attempt = 0; ; attempt++) {
@@ -58,6 +59,12 @@ export async function idempotentTransaction<T>(
           const previous = await tx.idempotencyRecord.findUnique({
             where: { scope_key: { scope, key } },
           });
+          if (previous?.actorId && previous.actorId !== actorId)
+            throw new ApiError(
+              409,
+              "This request ID is already associated with another operation.",
+              "IDEMPOTENCY_CONFLICT",
+            );
           if (previous?.fingerprint && previous.fingerprint !== fingerprint)
             throw new ApiError(
               409,
@@ -71,7 +78,7 @@ export async function idempotentTransaction<T>(
           );
           if (created)
             await tx.idempotencyRecord.create({
-              data: { scope, key, fingerprint, resultId },
+              data: { scope, key, fingerprint, resultId, actorId },
             });
           return result;
         },

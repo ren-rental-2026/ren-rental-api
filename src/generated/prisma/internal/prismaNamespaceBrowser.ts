@@ -257,6 +257,11 @@ export const CustomerInquiryScalarFieldEnum = {
   preferredTravelAt: "preferredTravelAt",
   source: "source",
   status: "status",
+  emailDeliveryStatus: "emailDeliveryStatus",
+  emailDeliveryAttempts: "emailDeliveryAttempts",
+  emailDeliveryAttemptedAt: "emailDeliveryAttemptedAt",
+  emailDeliveryRetryAt: "emailDeliveryRetryAt",
+  emailSentAt: "emailSentAt",
   createdAt: "createdAt",
 } as const;
 
@@ -367,6 +372,7 @@ export type PendingMoneyAuditScalarFieldEnum =
   (typeof PendingMoneyAuditScalarFieldEnum)[keyof typeof PendingMoneyAuditScalarFieldEnum];
 
 export const IdempotencyRecordScalarFieldEnum = {
+  actorId: "actorId",
   scope: "scope",
   key: "key",
   fingerprint: "fingerprint",

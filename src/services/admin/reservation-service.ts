@@ -18,6 +18,7 @@ import {
   idempotentTransaction,
 } from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
+import { recordFinancialActivity } from "./financial-activity.js";
 
 export type ReservationListQuery = {
   page?: number;
@@ -28,6 +29,8 @@ export type ReservationListQuery = {
   search?: string;
   year?: number;
   month?: number;
+  history?: boolean;
+  unbilled?: boolean;
 };
 
 export function withDisplayReference<T extends { reference: string }>(
@@ -50,14 +53,49 @@ export async function listReservations(query: ReservationListQuery) {
   const isPaginated = query.page !== undefined || query.pageSize !== undefined;
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
-  const monthRange = indiaMonthRange(query.year, query.month);
+  const monthRange =
+    query.history && query.year !== undefined && query.month !== undefined
+      ? {
+          gte: new Date(Date.UTC(query.year, query.month - 1, 1)),
+          lt: new Date(Date.UTC(query.year, query.month, 1)),
+        }
+      : indiaMonthRange(query.year, query.month);
   const where = {
-    ...(query.status ? { status: query.status } : {}),
+    ...(query.unbilled
+      ? { invoices: { none: { status: { not: "VOID" as const } } } }
+      : {}),
     ...(monthRange ? { pickupAt: monthRange } : {}),
     ...(query.search
       ? {
           OR: [
             { customer: { phoneNumber: { contains: query.search } } },
+            ...(query.history
+              ? [
+                  {
+                    vehicleName: {
+                      contains: query.search,
+                      mode: "insensitive" as const,
+                    },
+                  },
+                  {
+                    vehicleRegistrationNumber: {
+                      contains: query.search,
+                      mode: "insensitive" as const,
+                    },
+                  },
+                  ...(/^\d{1,10}$/.test(query.search) &&
+                  Number(query.search) <= 2_147_483_647
+                    ? [{ totalAmountRupees: Number(query.search) }]
+                    : []),
+                  ...(["CONFIRMED", "COMPLETED", "CANCELLED"] as const)
+                    .filter((status) =>
+                      status
+                        .toLowerCase()
+                        .includes(query.search!.toLowerCase()),
+                    )
+                    .map((status) => ({ status })),
+                ]
+              : []),
             {
               reference: {
                 contains: query.search,
@@ -77,7 +115,7 @@ export async function listReservations(query: ReservationListQuery) {
       : {}),
   };
   const findManyArgs = {
-    where,
+    where: { ...where, ...(query.status ? { status: query.status } : {}) },
     select: {
       id: true,
       reference: true,
@@ -118,18 +156,19 @@ export async function listReservations(query: ReservationListQuery) {
   } satisfies Prisma.ReservationFindManyArgs;
   const confirmedWhere =
     query.status === "CONFIRMED"
-      ? where
+      ? { ...where, status: "CONFIRMED" as const }
       : query.status
         ? undefined
         : ({
             ...where,
             status: "CONFIRMED",
           } satisfies Prisma.ReservationWhereInput);
-  const summaryWhere =
-    confirmedWhere ??
-    ({
-      id: "00000000-0000-0000-0000-000000000000",
-    } satisfies Prisma.ReservationWhereInput);
+  const summaryWhere = query.history
+    ? { status: "CONFIRMED" as const }
+    : (confirmedWhere ??
+      ({
+        id: "00000000-0000-0000-0000-000000000000",
+      } satisfies Prisma.ReservationWhereInput));
   let items;
   let total;
   let confirmedCount: number;
@@ -141,26 +180,62 @@ export async function listReservations(query: ReservationListQuery) {
   };
   let vehicleRows: { vehicleId: string }[];
   let pickupRows: { pickupLocation: string }[];
+  let history:
+    | {
+        months: string[];
+        counts: Partial<
+          Record<"CONFIRMED" | "COMPLETED" | "CANCELLED", number>
+        >;
+        totalCount: number;
+      }
+    | undefined;
   if (isPaginated) {
-    [items, total, confirmedCount, deposits, vehicleRows, pickupRows] =
-      await prisma.$transaction([
-        prisma.reservation.findMany(findManyArgs),
-        prisma.reservation.count({ where }),
-        prisma.reservation.count({ where: summaryWhere }),
-        prisma.reservation.aggregate({
-          where: summaryWhere,
-          _sum: { securityDepositRupees: true },
-        }),
-        prisma.reservation.groupBy({
-          by: ["vehicleId"],
-          where: summaryWhere,
-        }),
-        prisma.reservation.findMany({
-          where: summaryWhere,
-          distinct: ["pickupLocation"],
-          select: { pickupLocation: true },
-        }),
-      ]);
+    [items, total, confirmedCount, deposits, vehicleRows, pickupRows, history] =
+      await prisma.$transaction(
+        async (tx) => {
+          const result = await Promise.all([
+            tx.reservation.findMany(findManyArgs),
+            tx.reservation.count({ where: findManyArgs.where }),
+            tx.reservation.count({ where: summaryWhere }),
+            tx.reservation.aggregate({
+              where: summaryWhere,
+              _sum: { securityDepositRupees: true },
+            }),
+            tx.reservation.groupBy({
+              by: ["vehicleId"],
+              where: summaryWhere,
+            }),
+            tx.reservation.findMany({
+              where: summaryWhere,
+              distinct: ["pickupLocation"],
+              select: { pickupLocation: true },
+            }),
+          ] as const);
+          if (!query.history) return [...result, undefined] as const;
+          const [groups, months, totalCount] = await Promise.all([
+            tx.reservation.groupBy({
+              by: ["status"],
+              where,
+              _count: { _all: true },
+            }),
+            tx.$queryRaw<
+              { month: string }[]
+            >`SELECT DISTINCT to_char("pickupAt" AT TIME ZONE 'UTC', 'YYYY-MM') AS month FROM "Reservation" ORDER BY month DESC`,
+            tx.reservation.count(),
+          ]);
+          return [
+            ...result,
+            {
+              months: months.map((row) => row.month),
+              counts: Object.fromEntries(
+                groups.map((row) => [row.status, row._count._all]),
+              ),
+              totalCount,
+            },
+          ] as const;
+        },
+        { isolationLevel: "RepeatableRead", timeout: 10_000 },
+      );
     depositsHeldInRupees = deposits._sum.securityDepositRupees ?? 0;
     vehicleCount = vehicleRows.length;
     pickupLocations = pickupRows.map((row) => row.pickupLocation);
@@ -186,7 +261,7 @@ export async function listReservations(query: ReservationListQuery) {
     ];
   }
   const summary = {
-    totalCount: total,
+    totalCount: history?.totalCount ?? total,
     vehicleCount,
     confirmedCount,
     depositsHeldInRupees,
@@ -206,6 +281,7 @@ export async function listReservations(query: ReservationListQuery) {
       return withDisplayReference(row);
     }),
     summary,
+    ...(history ? { history } : {}),
     pagination: {
       page,
       pageSize: isPaginated ? pageSize : items.length,
@@ -246,8 +322,57 @@ async function assertVehicleAvailable(
     );
 }
 
+function reservationAuditView(row: {
+  status: string;
+  totalAmountRupees: number;
+  advancePaidRupees: number;
+  securityDepositRupees: number;
+  paymentMethod: string | null;
+  paymentCollection: string | null;
+}) {
+  const {
+    status,
+    totalAmountRupees,
+    advancePaidRupees,
+    securityDepositRupees,
+    paymentMethod,
+    paymentCollection,
+  } = row;
+  return {
+    status,
+    totalAmountRupees,
+    advancePaidRupees,
+    securityDepositRupees,
+    paymentMethod,
+    paymentCollection,
+  };
+}
+
+async function recordReservationCreated(
+  tx: Prisma.TransactionClient,
+  actorId: string | undefined,
+  reservation: Parameters<typeof reservationAuditView>[0] & {
+    id: string;
+    reference: string;
+  },
+) {
+  if (!actorId) return;
+  await recordFinancialActivity(tx, {
+    actorId,
+    module: "reservations",
+    action: "created",
+    entityId: reservation.id,
+    reference: reservation.reference,
+    financial:
+      reservation.advancePaidRupees > 0 ||
+      reservation.securityDepositRupees > 0,
+    details: { current: reservationAuditView(reservation) },
+  });
+}
+
 export async function createReservationIntake(
   input: typeof reservationIntakeSchema._output,
+  actorId?: string,
 ) {
   const {
     customer: customerInput,
@@ -342,44 +467,62 @@ export async function createReservationIntake(
         },
         include: { customer: true, vehicle: true },
       });
-      return { result, created: true };
+      await recordReservationCreated(tx, actorId, result);
+      return { result, created: true, resultId: result.id };
     },
+    actorId,
   );
 }
 
 export async function createReservation(
   input: typeof reservationCreateSchema._output,
+  actorId?: string,
 ) {
   const totalAmountRupees = reservationTotal(input);
   return prisma.$transaction(
     async (tx) => {
       await assertVehicleAvailable(tx, input);
       const reference = await allocateReservationReference(tx, input.pickupAt);
-      return tx.reservation.create({
+      const result = await tx.reservation.create({
         data: { ...input, reference, totalAmountRupees, status: "CONFIRMED" },
         include: { customer: true, vehicle: true },
       });
+      await recordReservationCreated(tx, actorId, result);
+      return result;
     },
     { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
-export async function getReservation(id: string) {
+export async function getReservation(
+  id: string,
+  { forBilling = false, canCreateInvoice = false } = {},
+) {
   const item = await prisma.reservation.findUnique({
-    where: { id },
+    where: {
+      ...(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+        ? { id }
+        : { reference: id }),
+      ...(forBilling && {
+        OR: [
+          ...(canCreateInvoice ? [{ status: "COMPLETED" as const }] : []),
+          { invoices: { some: {} } },
+        ],
+      }),
+    },
     select: {
       id: true,
       reference: true,
       vehicleName: true,
       vehicleRegistrationNumber: true,
-      intakeRequestId: true,
+      intakeRequestId: !forBilling,
       selfDrive: true,
       dispatchChecks: true,
       createdBy: true,
       referredBy: true,
       takenBy: true,
       status: true,
-      cancellationReason: true,
+      cancellationReason: !forBilling,
       pickupAt: true,
       returnAt: true,
       pickupLocation: true,
@@ -405,8 +548,8 @@ export async function getReservation(id: string) {
           fullName: true,
           phoneNumber: true,
           email: true,
-          governmentId: true,
-          emergencyPhone: true,
+          governmentId: !forBilling,
+          emergencyPhone: !forBilling,
         },
       },
       vehicle: {
@@ -440,6 +583,7 @@ export async function getReservation(id: string) {
 export async function updateReservation(
   id: string,
   input: typeof reservationUpdateSchema._output,
+  actorId?: string,
 ) {
   return prisma.$transaction(
     async (tx) => {
@@ -594,17 +738,35 @@ export async function updateReservation(
           ? { paymentCollection: resolvedPaymentCollection }
           : {}),
       };
-      return tx.reservation.update({
+      const result = await tx.reservation.update({
         where: { id, status: existing.status, updatedAt: existing.updatedAt },
         data: updateData,
         include: { customer: true, vehicle: true },
       });
+      if (actorId) {
+        const previous = reservationAuditView(existing);
+        const current = reservationAuditView(result);
+        const financial = JSON.stringify(previous) !== JSON.stringify(current);
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "reservations",
+          action: "updated",
+          entityId: id,
+          reference: result.reference,
+          financial,
+          details: {
+            changedFields: Object.keys(input),
+            ...(financial && { previous, current }),
+          },
+        });
+      }
+      return result;
     },
     { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
-export async function completeReservation(id: string) {
+export async function completeReservation(id: string, actorId?: string) {
   return prisma.$transaction(
     async (tx) => {
       const existing = await tx.reservation.findUnique({ where: { id } });
@@ -620,31 +782,62 @@ export async function completeReservation(id: string) {
           "This status change is not allowed.",
           "INVALID_STATUS_TRANSITION",
         );
-      return tx.reservation.update({
+      const result = await tx.reservation.update({
         where: { id, status: existing.status, updatedAt: existing.updatedAt },
         data: { status: "COMPLETED" },
       });
+      if (actorId)
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "reservations",
+          action: "completed",
+          entityId: id,
+          reference: result.reference,
+          financial: false,
+          details: {},
+        });
+      return result;
     },
     { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
-export async function cancelReservation(id: string, reason: string) {
-  const existing = await prisma.reservation.findUnique({ where: { id } });
-  if (!existing)
-    throw new ApiError(
-      404,
-      "Reservation was not found.",
-      "RESERVATION_NOT_FOUND",
-    );
-  if (existing.status !== "CONFIRMED")
-    throw new ApiError(
-      409,
-      "This reservation cannot be cancelled in its current status.",
-      "INVALID_STATUS_TRANSITION",
-    );
-  return prisma.reservation.update({
-    where: { id, status: existing.status, updatedAt: existing.updatedAt },
-    data: { status: "CANCELLED", cancellationReason: reason },
-  });
+export async function cancelReservation(
+  id: string,
+  reason: string,
+  actorId?: string,
+) {
+  return prisma.$transaction(
+    async (tx) => {
+      const existing = await tx.reservation.findUnique({ where: { id } });
+      if (!existing)
+        throw new ApiError(
+          404,
+          "Reservation was not found.",
+          "RESERVATION_NOT_FOUND",
+        );
+      if (existing.status !== "CONFIRMED")
+        throw new ApiError(
+          409,
+          "This reservation cannot be cancelled in its current status.",
+          "INVALID_STATUS_TRANSITION",
+        );
+      const result = await tx.reservation.update({
+        where: { id, status: existing.status, updatedAt: existing.updatedAt },
+        data: { status: "CANCELLED", cancellationReason: reason },
+      });
+      if (actorId)
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "reservations",
+          action: "cancelled",
+          entityId: id,
+          reference: result.reference,
+          financial: false,
+          details: { reason },
+        });
+      return result;
+    },
+    { isolationLevel: "Serializable", timeout: 10_000 },
+  );
 }

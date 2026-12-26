@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import type { RateLimitBinding } from "./cloudflare-types.js";
+import { randomUUID } from "node:crypto";
 
 const adminRoutes =
   /^\/api\/v1\/(?:admin|customers|vehicles|reservations|invoices|finance|pending-money|settings|drafts)(?:\/|$)/i;
@@ -46,6 +47,7 @@ export async function adminRateLimit(
   if (!limiter) return null;
   const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
   const key = `admin:${kind}:${ip}:${request.method}:${url.pathname}`;
+  const requestId = randomUUID();
   try {
     const { success } = await limiter.limit({ key });
     if (success) return null;
@@ -54,6 +56,7 @@ export async function adminRateLimit(
         error: {
           code: "RATE_LIMITED",
           message: "Too many requests. Please try again later.",
+          requestId,
         },
       },
       {
@@ -61,6 +64,7 @@ export async function adminRateLimit(
         headers: {
           "Cache-Control": "no-store",
           "Retry-After": "60",
+          "X-Request-Id": requestId,
         },
       },
     );

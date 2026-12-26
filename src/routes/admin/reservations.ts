@@ -35,6 +35,10 @@ reservationsRouter.get("/", async (req, res) => {
       order: z.enum(["asc", "desc"]).optional(),
       status: z.enum(["CONFIRMED", "COMPLETED", "CANCELLED"]).optional(),
       search: plainText().trim().max(100).optional(),
+      history: z
+        .literal("1")
+        .transform(() => true)
+        .optional(),
       year: queryInteger(2000, 2200).optional(),
       month: queryInteger(1, 12).optional(),
     })
@@ -52,31 +56,36 @@ reservationsRouter.post("/quote", (req, res) => {
 
 reservationsRouter.post("/intake", async (req, res) => {
   const input = reservationIntakeSchema.parse(req.body);
-  const item = await createReservationIntake(input);
+  const item = await createReservationIntake(input, String(res.locals.actorId));
   res.status(201).json({ data: withDisplayReference(item) });
 });
 
 reservationsRouter.post("/", async (req, res) => {
   const input = reservationCreateSchema.parse(req.body);
-  const item = await createReservation(input);
+  const item = await createReservation(input, String(res.locals.actorId));
   res.status(201).json({ data: withDisplayReference(item) });
 });
 
 reservationsRouter.get("/:id", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
+  const id = z
+    .string()
+    .regex(/^[a-z0-9_-]{1,40}$/i)
+    .parse(req.params.id);
   res.json({ data: await getReservation(id) });
 });
 
 reservationsRouter.patch("/:id", async (req, res) => {
   const id = idSchema.parse(req.params.id);
   const input = reservationUpdateSchema.parse(req.body);
-  res.json({ data: await updateReservation(id, input) });
+  res.json({
+    data: await updateReservation(id, input, String(res.locals.actorId)),
+  });
 });
 
 reservationsRouter.patch("/:id/status", async (req, res) => {
   const id = idSchema.parse(req.params.id);
   z.strictObject({ status: z.literal("COMPLETED") }).parse(req.body);
-  res.json({ data: await completeReservation(id) });
+  res.json({ data: await completeReservation(id, String(res.locals.actorId)) });
 });
 
 reservationsRouter.patch("/:id/cancellation", async (req, res) => {
@@ -84,5 +93,7 @@ reservationsRouter.patch("/:id/cancellation", async (req, res) => {
   const { reason } = z
     .strictObject({ reason: plainText().trim().min(1).max(300) })
     .parse(req.body);
-  res.json({ data: await cancelReservation(id, reason) });
+  res.json({
+    data: await cancelReservation(id, reason, String(res.locals.actorId)),
+  });
 });

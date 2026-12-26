@@ -192,6 +192,29 @@ describe("request boundaries", () => {
     expect(result.status).toBe(429);
     expect(result.headers["retry-after"]).toBeTruthy();
   });
+  it("uses socket and unknown keys when request IP is missing", async () => {
+    const limited = express();
+    limited.use((req, _res, next) => {
+      Object.defineProperty(req, "ip", { value: undefined });
+      if (req.get("x-no-remote-address")) {
+        Object.defineProperty(req.socket, "remoteAddress", {
+          value: undefined,
+          configurable: true,
+        });
+      }
+      next();
+    });
+    limited.use(createRequestLimiter(1));
+    limited.get("/", (_q, s) => s.sendStatus(200));
+    expect((await request(limited).get("/")).status).toBe(200);
+    expect((await request(limited).get("/")).status).toBe(429);
+    expect(
+      (await request(limited).get("/").set("x-no-remote-address", "1")).status,
+    ).toBe(200);
+    expect(
+      (await request(limited).get("/").set("x-no-remote-address", "1")).status,
+    ).toBe(429);
+  });
   it("rejects past callback dates", async () => {
     expect(
       (

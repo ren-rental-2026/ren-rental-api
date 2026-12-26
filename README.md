@@ -24,7 +24,7 @@ The API has a Workers entry point at `src/worker.ts`; the existing Node/Express 
 
 The Neon database is provisioned and Hyperdrive is configured, but no Prisma migrations have been created or applied yet. Review the Prisma schema, create and apply the initial migration to the pre-production database, and only then deploy database-backed reservation, billing, and admin workflows. For staff routes, configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE`, and `ADMIN_EMAILS` as Worker secrets; they continue to require a valid Cloudflare Access JWT. The Worker deployment does not change or create Cloudflare Access policies.
 
-For Workers Builds, configure production deployments with `npx wrangler deploy` and the tracked feature branch Preview command with `npx wrangler preview`. Existing branch previews can have their own build settings in the Cloudflare dashboard. Preview environments require separate bindings and secrets. Configure a staging Hyperdrive binding before using database-backed preview routes.
+For Workers Builds, configure production deployments with `npm run cf:deploy` and provide the matching direct `DATABASE_URL` as a Workers Builds secret and the tracked feature branch Preview command with `npx wrangler preview`. Existing branch previews can have their own build settings in the Cloudflare dashboard. Preview environments require separate bindings and secrets. Configure a staging Hyperdrive binding before using database-backed preview routes.
 
 Cloudflare CLI authentication is required before deploy (`npx wrangler login`). Use `npm run cf:types` after changing Worker bindings to refresh generated environment types.
 
@@ -88,14 +88,15 @@ Set `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, and `EMAILJS_PUBLIC_KEY` in the
 | Role           | Permissions                                                                                         |
 | -------------- | --------------------------------------------------------------------------------------------------- |
 | `staff`        | All admin, reservation, fleet, billing, finance, settings, activity, customer and draft permissions |
-| `reservations` | Reservation read/write                                                                              |
-| `fleet`        | Fleet read/write                                                                                    |
-| `billing`      | Billing read/write                                                                                  |
-| `finance`      | Finance read/write                                                                                  |
-| `settings`     | Settings read/write                                                                                 |
-| `activity`     | Activity read                                                                                       |
-| `customers`    | Customer read/write                                                                                 |
-| `drafts`       | Draft read/write                                                                                    |
+| `dashboard`    | Admin shell plus Dashboard summary read                                                             |
+| `reservations` | Admin shell plus reservation read/write                                                             |
+| `fleet`        | Admin shell plus fleet read/write                                                                   |
+| `billing`      | Admin shell plus billing read/write                                                                 |
+| `finance`      | Admin shell plus finance read/write                                                                 |
+| `settings`     | Admin shell plus settings read/write                                                                |
+| `activity`     | Admin shell plus activity read                                                                      |
+| `customers`    | Admin shell plus customer read/write                                                                |
+| `drafts`       | Admin shell plus draft read/write                                                                   |
 | `readonly`     | Read-only access to all permission groups                                                           |
 
 Example:

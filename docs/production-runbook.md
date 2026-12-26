@@ -8,6 +8,10 @@ Run `npm run monitoring:check` in CI before deployment.
 
 The alert definitions are not a live provider configuration. Configure the
 provider-specific alert rules in the deployment environment and verify delivery.
+Set up a Workers Logs Monitor for `callback_email_delivery_unconfirmed` with
+`status = 201` and `emailSent = false` using the window and threshold from
+`callback_failure_rate`. Subscribe to `callback_email_state_write_failed` as
+well. The HTTP callback monitor separately covers 5xx responses.
 
 ## Request correlation
 
@@ -42,11 +46,11 @@ provider-specific alert rules in the deployment environment and verify delivery.
 ## Callback failures
 
 1. Confirm callback capture succeeded by checking the inquiry record.
-2. Check `callback_email_delivery_failed` logs.
-3. Verify server-side EmailJS service/template/public key configuration.
+2. Check `callback_email_delivery_unconfirmed`, `callback_email_retry_unconfirmed`, and `callback_email_state_write_failed` logs using the inquiry ID.
+3. Verify server-side EmailJS service/template/public key configuration. For UI failures, look for the Pages log event `ren_rental_ui_error` and correlate its request ID with Worker logs.
 4. Verify private-key configuration only if required by EmailJS.
 5. Keep WhatsApp fallback available.
-6. Do not discard a captured callback if email delivery fails.
+6. Investigate `UNKNOWN` and stale `SENDING` deliveries using provider activity. Match the inquiry ID from logs to the `inquiry_reference` parameter in the EmailJS request. Only confirmed rejections are eligible for automatic resend on replay. Resolve uncertain deliveries manually and keep the captured inquiry. The Worker schedule retries only confirmed provider throttles, up to three total provider attempts. It also picks up inquiries that were captured but never claimed for an initial send. Uncertain provider outcomes stay out of the schedule. Monitor `callback_email_retry_unconfirmed` and confirm that the schedule and database binding belong to the same environment.
 
 ## Rate limiting
 
@@ -61,11 +65,23 @@ provider-specific alert rules in the deployment environment and verify delivery.
 1. Check `CONCURRENT_WRITE`, `IDEMPOTENCY_CONFLICT`, and `IDEMPOTENCY_RESULT_UNAVAILABLE`.
 2. Confirm the UI reused the original request ID and body.
 3. Refresh the affected record before retrying.
-4. Never create a new request ID after the first timed-out submission.
+4. Never create a new request ID after the first timed-out submission. Browser recovery keeps a staff-scoped key and a 24-hour retry window. After refresh, use the authorized status check. An unconfirmed result may still be in flight. Verify the business record before clearing the recovery notice and starting again. Legacy keys without a recorded owner cannot be verified through the status endpoint.
+
+## Deployment ordering
+
+For each release environment, set `DATABASE_URL` to its direct database URL
+and use `npm run cf:deploy` so pending migrations run before Worker deployment.
+Configure Workers Builds to use this same command. Compare the Neon project, branch, and database name for the direct migration URL with the Hyperdrive origin for that environment before releasing. Use a separate database and binding for staging and keep connection strings out of release logs.
+A migration error stops that command before deployment. The updated Worker
+checks the callback delivery and staff recovery columns through `/ready`. The reconciliation
+migration marks legacy enquiries with no recorded delivery attempt as
+`UNKNOWN` because the earlier Worker could already have sent their email.
+The database defaults to `UNKNOWN` during rollout. The updated Worker
+explicitly starts new deliveries in `PENDING`.
 
 ## Deployment rollback
 
-1. Promote the last known-good UI build.
+1. Promote the last known-good compatible UI build. UI recovery and server paging require the corresponding API revision. Update the UI’s tracked API commit before release.
 2. Restore the last known-good Worker revision.
 3. Keep API/UI response fields and error codes compatible.
 4. Restore previous CORS, Access, database and rate-limit bindings.

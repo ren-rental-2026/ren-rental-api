@@ -9,7 +9,7 @@ import {
 import { Router } from "express";
 import { z } from "zod";
 import { plainText } from "../../lib/input-validation.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { pageQuerySchema } from "../../lib/admin/schemas.js";
 
@@ -55,31 +55,103 @@ function fleetVehicleView({
 
 export const vehiclesRouter = Router();
 vehiclesRouter.get("/", async (req, res) => {
-  const query = pageQuerySchema.parse(req.query);
-  const isPaginated = query.page !== undefined || query.pageSize !== undefined;
-  const page = query.page ?? 1;
-  const pageSize = query.pageSize ?? 20;
+  const query = pageQuerySchema
+    .extend({
+      history: z.literal("1").optional(),
+      status: z.enum(["AVAILABLE", "ON_RENT"]).optional(),
+      search: plainText().trim().max(100).optional(),
+    })
+    .parse(req.query);
+  const { page, pageSize } = query;
   const where = { active: true };
+  if (query.history) return res.json(await fleetPage(query));
   const findManyArgs = {
     where,
     orderBy: [{ make: "asc" }, { model: "asc" }, { id: "asc" }],
     include: fleetVehicleInclude(new Date()),
-    ...(isPaginated ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
+    skip: (page - 1) * pageSize,
+    take: pageSize,
   } satisfies Prisma.VehicleFindManyArgs;
   const items = await prisma.vehicle.findMany(findManyArgs);
-  const total = isPaginated
-    ? await prisma.vehicle.count({ where })
-    : items.length;
+  const total = await prisma.vehicle.count({ where });
   res.json({
     data: items.map(fleetVehicleView),
     pagination: {
       page,
-      pageSize: isPaginated ? pageSize : items.length,
+      pageSize,
       total,
-      totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
+      totalPages: Math.ceil(total / pageSize),
     },
   });
 });
+
+async function fleetPage({
+  page,
+  pageSize,
+  search,
+  status,
+}: {
+  page: number;
+  pageSize: number;
+  search?: string;
+  status?: "AVAILABLE" | "ON_RENT";
+}) {
+  const now = new Date();
+  const term =
+    "%" + (search ?? "").replace(/\s/g, "").replace(/[\\%_]/g, "\\$&") + "%";
+  return prisma.$transaction(
+    async (tx) => {
+      const matching = Prisma.sql`
+      SELECT v.id, v.make, v.model, EXISTS (
+        SELECT 1 FROM "Reservation" r WHERE r."vehicleId" = v.id
+          AND r.status = 'CONFIRMED' AND r."pickupAt" <= ${now} AND r."returnAt" > ${now}
+      ) AS rented
+      FROM "Vehicle" v WHERE v.active AND regexp_replace(concat_ws(' ', v.make, v.model, v.variant, '(' || v."modelYear" || ')', v."registrationNumber"), '[[:space:]]', '', 'g') ILIKE ${term}`;
+      const selected =
+        status === undefined
+          ? Prisma.empty
+          : Prisma.sql`WHERE rented = ${status === "ON_RENT"}`;
+      const [ids, counts] = await Promise.all([
+        tx.$queryRaw<
+          { id: string }[]
+        >`SELECT id FROM (${matching}) AS fleet ${selected} ORDER BY make, model, id LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+        tx.$queryRaw<
+          { rented: boolean; count: bigint }[]
+        >`SELECT rented, count(*) FROM (${matching}) AS fleet GROUP BY rented`,
+      ]);
+      const rows = await tx.vehicle.findMany({
+        where: { id: { in: ids.map((row) => row.id) } },
+        include: fleetVehicleInclude(now),
+      });
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      const rented = Number(counts.find((row) => row.rented)?.count ?? 0);
+      const available = Number(counts.find((row) => !row.rented)?.count ?? 0);
+      const total =
+        status === "ON_RENT"
+          ? rented
+          : status === "AVAILABLE"
+            ? available
+            : rented + available;
+      return {
+        data: ids.map(({ id }) => fleetVehicleView(byId.get(id)!)),
+        history: {
+          counts: {
+            ON_RENT: rented,
+            AVAILABLE: available,
+            ALL: rented + available,
+          },
+        },
+        pagination: {
+          page,
+          pageSize,
+          total,
+          totalPages: Math.ceil(total / pageSize),
+        },
+      };
+    },
+    { isolationLevel: "RepeatableRead", timeout: 10_000 },
+  );
+}
 
 const optionalSpec = (max: number) =>
   plainText().trim().max(max).nullable().optional();
@@ -143,6 +215,7 @@ vehiclesRouter.post("/", async (req, res) => {
           const result = await tx.vehicle.create({ data });
           return { result, created: true, resultId: result.id };
         },
+        String(res.locals.actorId),
       )
     : await prisma.vehicle.create({ data });
   res.status(201).json({ data: { ...vehicle, availability: "AVAILABLE" } });

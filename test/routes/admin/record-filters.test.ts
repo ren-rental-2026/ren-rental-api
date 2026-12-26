@@ -39,3 +39,39 @@ it("uses search, status, month and sorting criteria", async () => {
   ).toBe(200);
   expect(db.customer.findMany.mock.calls[0][0].where.OR).toHaveLength(3);
 });
+it("parses history and excludeVoid filters", async () => {
+  const reservations = await request(app)
+    .get("/api/v1/reservations")
+    .query({ history: "1", year: 2027, month: 1 });
+  expect(reservations.status).toBe(200);
+  expect(db.reservation.findMany.mock.calls[0][0].where.pickupAt).toEqual({
+    gte: new Date("2027-01-01T00:00:00.000Z"),
+    lt: new Date("2027-02-01T00:00:00.000Z"),
+  });
+  const invoices = await request(app)
+    .get("/api/v1/invoices")
+    .query({ excludeVoid: "1" });
+  expect(invoices.status).toBe(200);
+  expect(db.invoice.findMany.mock.calls[0][0].where.AND).toEqual([
+    { status: { not: "VOID" } },
+  ]);
+});
+
+it("matches numeric invoice history searches within integer bounds", async () => {
+  db.$queryRaw.mockResolvedValue([]);
+  const response = await request(app)
+    .get("/api/v1/invoices")
+    .query({ history: "1", search: "1234" });
+  expect(response.status).toBe(200);
+  expect(db.invoice.findMany.mock.calls[0][0].where.OR).toContainEqual({
+    totalRupees: 1234,
+  });
+  db.invoice.findMany.mockClear();
+  const oversized = await request(app)
+    .get("/api/v1/invoices")
+    .query({ history: "1", search: "2147483648" });
+  expect(oversized.status).toBe(200);
+  expect(db.invoice.findMany.mock.calls[0][0].where.OR).not.toContainEqual({
+    totalRupees: 2147483648,
+  });
+});

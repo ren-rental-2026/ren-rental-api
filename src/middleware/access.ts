@@ -8,6 +8,7 @@ import { ApiError } from "./errors.js";
 
 export type StaffPermission =
   | "admin:read"
+  | "dashboard:read"
   | "reservations:read"
   | "reservations:write"
   | "fleet:read"
@@ -26,6 +27,7 @@ export type StaffPermission =
 
 const allPermissions: StaffPermission[] = [
   "admin:read",
+  "dashboard:read",
   "reservations:read",
   "reservations:write",
   "fleet:read",
@@ -45,14 +47,15 @@ const allPermissions: StaffPermission[] = [
 
 const rolePermissions: Record<string, StaffPermission[]> = {
   staff: allPermissions,
-  reservations: ["reservations:read", "reservations:write"],
-  fleet: ["fleet:read", "fleet:write"],
-  billing: ["billing:read", "billing:write"],
-  finance: ["finance:read", "finance:write"],
-  settings: ["settings:read", "settings:write"],
-  activity: ["activity:read"],
-  customers: ["customers:read", "customers:write"],
-  drafts: ["drafts:read", "drafts:write"],
+  dashboard: ["admin:read", "dashboard:read"],
+  reservations: ["admin:read", "reservations:read", "reservations:write"],
+  fleet: ["admin:read", "fleet:read", "fleet:write"],
+  billing: ["admin:read", "billing:read", "billing:write"],
+  finance: ["admin:read", "finance:read", "finance:write"],
+  settings: ["admin:read", "settings:read", "settings:write"],
+  activity: ["admin:read", "activity:read"],
+  customers: ["admin:read", "customers:read", "customers:write"],
+  drafts: ["admin:read", "drafts:read", "drafts:write"],
   readonly: allPermissions.filter((permission) => permission.endsWith(":read")),
 };
 

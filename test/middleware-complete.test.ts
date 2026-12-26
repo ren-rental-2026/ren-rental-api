@@ -89,7 +89,11 @@ it("records production writes with and without an actor but never logs request b
     s.sendStatus(201);
   });
   await request(app).get("/");
-  expect(log).not.toHaveBeenCalled();
+  expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({
+    method: "GET",
+    route: "/",
+  });
+  log.mockClear();
   await request(app).post("/");
   await request(app).post("/staff/secret-payload");
   await request(app).post("/missing/secret-payload");

@@ -106,3 +106,23 @@ it("rejects database configuration after the client has been created", async () 
     "Database configuration must be set before first use.",
   );
 });
+
+it("runs isolated scheduled callback retries and disconnects on failure", async () => {
+  const db = await import("../src/lib/prisma.js");
+  const work = vi.fn(async () => "done");
+  expect(await db.withDatabaseClient("postgresql://scoped", work)).toBe("done");
+  await expect(
+    db.withDatabaseClient("postgresql://scoped", async () => {
+      throw Error("retry failed");
+    }),
+  ).rejects.toThrow("retry failed");
+  expect(mocks.disconnect).toHaveBeenCalledTimes(2);
+  await db.flushDatabaseDisconnects();
+});
+
+it("passes through requests without a configured worker connection", async () => {
+  const db = await import("../src/lib/prisma.js");
+  const next = vi.fn();
+  db.databaseRequestContext({} as never, {} as never, next);
+  expect(next).toHaveBeenCalledOnce();
+});

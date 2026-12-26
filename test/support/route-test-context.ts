@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
     Object.fromEntries(
       [
         "findUnique",
+        "findUniqueOrThrow",
         "findFirst",
         "findMany",
         "count",
@@ -26,6 +27,7 @@ const mocks = vi.hoisted(() => {
     $transaction: vi.fn(),
     $queryRaw: vi.fn(),
     $executeRaw: vi.fn(),
+    adminActivity: model(),
     idempotencyRecord: model(),
     reservation: model(),
     invoice: model(),
@@ -50,7 +52,25 @@ vi.mock("../../src/middleware/access.js", () => ({
   requireAccess: ((_req, res, next) => {
     res.locals.actorId = mocks.actorId;
     res.locals.actorRole = "staff";
-    res.locals.permissions = ["admin:read"];
+    res.locals.permissions = [
+      "admin:read",
+      "dashboard:read",
+      "reservations:read",
+      "reservations:write",
+      "fleet:read",
+      "fleet:write",
+      "billing:read",
+      "billing:write",
+      "finance:read",
+      "finance:write",
+      "settings:read",
+      "settings:write",
+      "activity:read",
+      "customers:read",
+      "customers:write",
+      "drafts:read",
+      "drafts:write",
+    ];
     next();
   }) satisfies RequestHandler,
   requirePermission: () =>
@@ -106,9 +126,25 @@ beforeEach(() => {
   db.$transaction.mockImplementation(async (work) =>
     typeof work === "function" ? work(db) : Promise.all(work),
   );
-  db.$queryRaw.mockResolvedValue([{ lastNumber: 1 }]);
+  db.$queryRaw.mockImplementation(async (query) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    if (sql.includes("lastNumber") || sql.includes("BusinessReference"))
+      return [{ lastNumber: 1 }];
+    if (sql.includes("FinanceTransaction")) {
+      if (sql.includes("count(*)")) return [{ count: 0n }];
+      return [];
+    }
+    if (sql.includes("PendingMoneyEntry")) {
+      if (sql.includes("COUNT(*)")) return [{ total: 0n }];
+      return [];
+    }
+    return [{ lastNumber: 1 }];
+  });
   db.$executeRaw.mockResolvedValue(1);
   for (const name of [
+    "adminActivity",
     "idempotencyRecord",
     "reservation",
     "invoice",
@@ -204,6 +240,35 @@ export function seedFinance(months = [financeMonth]) {
     ...financeMonth,
     ...data,
   }));
+  db.financeTransaction.groupBy.mockImplementation(async () =>
+    months.flatMap((month) =>
+      month.transactions.map((t) => ({
+        monthId: month.id,
+        type: t.type,
+        _sum: { amountPaisa: t.amountPaisa },
+      })),
+    ),
+  );
+  db.$queryRaw.mockImplementation(async (query) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    if (sql.includes("FinanceTransaction")) {
+      if (sql.includes("count(*)"))
+        return [{ count: BigInt(months[0]?.transactions.length ?? 0) }];
+      const values = Array.isArray(query) ? [] : (query?.values ?? []);
+      const selected =
+        months.find((month) => values.includes(month.id)) ??
+        months.find((month) => !month.isClosed) ??
+        months[0];
+      return selected?.transactions ?? [];
+    }
+    if (sql.includes("PendingMoneyEntry")) {
+      if (sql.includes("COUNT(*)")) return [{ total: 0n }];
+      return [];
+    }
+    return [{ lastNumber: 1 }];
+  });
   db.financeTransaction.findUnique.mockResolvedValue(null);
   db.financeTransaction.create.mockImplementation(async ({ data }) => ({
     ...financeTransaction,

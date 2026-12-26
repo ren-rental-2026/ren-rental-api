@@ -25,6 +25,7 @@ export type AggregateIdempotencyRecord = {
 };
 
 export type IdempotencyRecordMinAggregateOutputType = {
+  actorId: string | null;
   scope: string | null;
   key: string | null;
   fingerprint: string | null;
@@ -33,6 +34,7 @@ export type IdempotencyRecordMinAggregateOutputType = {
 };
 
 export type IdempotencyRecordMaxAggregateOutputType = {
+  actorId: string | null;
   scope: string | null;
   key: string | null;
   fingerprint: string | null;
@@ -41,6 +43,7 @@ export type IdempotencyRecordMaxAggregateOutputType = {
 };
 
 export type IdempotencyRecordCountAggregateOutputType = {
+  actorId: number;
   scope: number;
   key: number;
   fingerprint: number;
@@ -50,6 +53,7 @@ export type IdempotencyRecordCountAggregateOutputType = {
 };
 
 export type IdempotencyRecordMinAggregateInputType = {
+  actorId?: true;
   scope?: true;
   key?: true;
   fingerprint?: true;
@@ -58,6 +62,7 @@ export type IdempotencyRecordMinAggregateInputType = {
 };
 
 export type IdempotencyRecordMaxAggregateInputType = {
+  actorId?: true;
   scope?: true;
   key?: true;
   fingerprint?: true;
@@ -66,6 +71,7 @@ export type IdempotencyRecordMaxAggregateInputType = {
 };
 
 export type IdempotencyRecordCountAggregateInputType = {
+  actorId?: true;
   scope?: true;
   key?: true;
   fingerprint?: true;
@@ -159,6 +165,7 @@ export type IdempotencyRecordGroupByArgs<
 };
 
 export type IdempotencyRecordGroupByOutputType = {
+  actorId: string | null;
   scope: string;
   key: string;
   fingerprint: string | null;
@@ -191,6 +198,7 @@ export type IdempotencyRecordWhereInput = {
   OR?: Prisma.IdempotencyRecordWhereInput[];
   NOT?:
     Prisma.IdempotencyRecordWhereInput | Prisma.IdempotencyRecordWhereInput[];
+  actorId?: Prisma.StringNullableFilter<"IdempotencyRecord"> | string | null;
   scope?: Prisma.StringFilter<"IdempotencyRecord"> | string;
   key?: Prisma.UuidFilter<"IdempotencyRecord"> | string;
   fingerprint?:
@@ -200,6 +208,7 @@ export type IdempotencyRecordWhereInput = {
 };
 
 export type IdempotencyRecordOrderByWithRelationInput = {
+  actorId?: Prisma.SortOrderInput | Prisma.SortOrder;
   scope?: Prisma.SortOrder;
   key?: Prisma.SortOrder;
   fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -215,6 +224,7 @@ export type IdempotencyRecordWhereUniqueInput = Prisma.AtLeast<
     OR?: Prisma.IdempotencyRecordWhereInput[];
     NOT?:
       Prisma.IdempotencyRecordWhereInput | Prisma.IdempotencyRecordWhereInput[];
+    actorId?: Prisma.StringNullableFilter<"IdempotencyRecord"> | string | null;
     scope?: Prisma.StringFilter<"IdempotencyRecord"> | string;
     key?: Prisma.UuidFilter<"IdempotencyRecord"> | string;
     fingerprint?:
@@ -226,6 +236,7 @@ export type IdempotencyRecordWhereUniqueInput = Prisma.AtLeast<
 >;
 
 export type IdempotencyRecordOrderByWithAggregationInput = {
+  actorId?: Prisma.SortOrderInput | Prisma.SortOrder;
   scope?: Prisma.SortOrder;
   key?: Prisma.SortOrder;
   fingerprint?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -244,6 +255,10 @@ export type IdempotencyRecordScalarWhereWithAggregatesInput = {
   NOT?:
     | Prisma.IdempotencyRecordScalarWhereWithAggregatesInput
     | Prisma.IdempotencyRecordScalarWhereWithAggregatesInput[];
+  actorId?:
+    | Prisma.StringNullableWithAggregatesFilter<"IdempotencyRecord">
+    | string
+    | null;
   scope?: Prisma.StringWithAggregatesFilter<"IdempotencyRecord"> | string;
   key?: Prisma.UuidWithAggregatesFilter<"IdempotencyRecord"> | string;
   fingerprint?:
@@ -259,6 +274,7 @@ export type IdempotencyRecordScalarWhereWithAggregatesInput = {
 };
 
 export type IdempotencyRecordCreateInput = {
+  actorId?: string | null;
   scope: string;
   key: string;
   fingerprint?: string | null;
@@ -267,6 +283,7 @@ export type IdempotencyRecordCreateInput = {
 };
 
 export type IdempotencyRecordUncheckedCreateInput = {
+  actorId?: string | null;
   scope: string;
   key: string;
   fingerprint?: string | null;
@@ -275,6 +292,7 @@ export type IdempotencyRecordUncheckedCreateInput = {
 };
 
 export type IdempotencyRecordUpdateInput = {
+  actorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   scope?: Prisma.StringFieldUpdateOperationsInput | string;
   key?: Prisma.StringFieldUpdateOperationsInput | string;
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -283,6 +301,7 @@ export type IdempotencyRecordUpdateInput = {
 };
 
 export type IdempotencyRecordUncheckedUpdateInput = {
+  actorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   scope?: Prisma.StringFieldUpdateOperationsInput | string;
   key?: Prisma.StringFieldUpdateOperationsInput | string;
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -291,6 +310,7 @@ export type IdempotencyRecordUncheckedUpdateInput = {
 };
 
 export type IdempotencyRecordCreateManyInput = {
+  actorId?: string | null;
   scope: string;
   key: string;
   fingerprint?: string | null;
@@ -299,6 +319,7 @@ export type IdempotencyRecordCreateManyInput = {
 };
 
 export type IdempotencyRecordUpdateManyMutationInput = {
+  actorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   scope?: Prisma.StringFieldUpdateOperationsInput | string;
   key?: Prisma.StringFieldUpdateOperationsInput | string;
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -307,6 +328,7 @@ export type IdempotencyRecordUpdateManyMutationInput = {
 };
 
 export type IdempotencyRecordUncheckedUpdateManyInput = {
+  actorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   scope?: Prisma.StringFieldUpdateOperationsInput | string;
   key?: Prisma.StringFieldUpdateOperationsInput | string;
   fingerprint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
@@ -320,6 +342,7 @@ export type IdempotencyRecordScopeKeyCompoundUniqueInput = {
 };
 
 export type IdempotencyRecordCountOrderByAggregateInput = {
+  actorId?: Prisma.SortOrder;
   scope?: Prisma.SortOrder;
   key?: Prisma.SortOrder;
   fingerprint?: Prisma.SortOrder;
@@ -328,6 +351,7 @@ export type IdempotencyRecordCountOrderByAggregateInput = {
 };
 
 export type IdempotencyRecordMaxOrderByAggregateInput = {
+  actorId?: Prisma.SortOrder;
   scope?: Prisma.SortOrder;
   key?: Prisma.SortOrder;
   fingerprint?: Prisma.SortOrder;
@@ -336,6 +360,7 @@ export type IdempotencyRecordMaxOrderByAggregateInput = {
 };
 
 export type IdempotencyRecordMinOrderByAggregateInput = {
+  actorId?: Prisma.SortOrder;
   scope?: Prisma.SortOrder;
   key?: Prisma.SortOrder;
   fingerprint?: Prisma.SortOrder;
@@ -348,6 +373,7 @@ export type IdempotencyRecordSelect<
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
+    actorId?: boolean;
     scope?: boolean;
     key?: boolean;
     fingerprint?: boolean;
@@ -362,6 +388,7 @@ export type IdempotencyRecordSelectCreateManyAndReturn<
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
+    actorId?: boolean;
     scope?: boolean;
     key?: boolean;
     fingerprint?: boolean;
@@ -376,6 +403,7 @@ export type IdempotencyRecordSelectUpdateManyAndReturn<
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
+    actorId?: boolean;
     scope?: boolean;
     key?: boolean;
     fingerprint?: boolean;
@@ -386,6 +414,7 @@ export type IdempotencyRecordSelectUpdateManyAndReturn<
 >;
 
 export type IdempotencyRecordSelectScalar = {
+  actorId?: boolean;
   scope?: boolean;
   key?: boolean;
   fingerprint?: boolean;
@@ -397,7 +426,7 @@ export type IdempotencyRecordOmit<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetOmit<
-  "scope" | "key" | "fingerprint" | "resultId" | "createdAt",
+  "actorId" | "scope" | "key" | "fingerprint" | "resultId" | "createdAt",
   ExtArgs["result"]["idempotencyRecord"]
 >;
 
@@ -409,6 +438,7 @@ export type $IdempotencyRecordPayload<
   objects: {};
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
+      actorId: string | null;
       scope: string;
       key: string;
       fingerprint: string | null;
@@ -567,8 +597,8 @@ export interface IdempotencyRecordDelegate<
    * // Get first 10 IdempotencyRecords
    * const idempotencyRecords = await prisma.idempotencyRecord.findMany({ take: 10 })
    *
-   * // Only select the `scope`
-   * const idempotencyRecordWithScopeOnly = await prisma.idempotencyRecord.findMany({ select: { scope: true } })
+   * // Only select the `actorId`
+   * const idempotencyRecordWithActorIdOnly = await prisma.idempotencyRecord.findMany({ select: { actorId: true } })
    *
    */
   findMany<T extends IdempotencyRecordFindManyArgs>(
@@ -635,9 +665,9 @@ export interface IdempotencyRecordDelegate<
    *   ]
    * })
    *
-   * // Create many IdempotencyRecords and only return the `scope`
-   * const idempotencyRecordWithScopeOnly = await prisma.idempotencyRecord.createManyAndReturn({
-   *   select: { scope: true },
+   * // Create many IdempotencyRecords and only return the `actorId`
+   * const idempotencyRecordWithActorIdOnly = await prisma.idempotencyRecord.createManyAndReturn({
+   *   select: { actorId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -766,9 +796,9 @@ export interface IdempotencyRecordDelegate<
    *   ]
    * })
    *
-   * // Update zero or more IdempotencyRecords and only return the `scope`
-   * const idempotencyRecordWithScopeOnly = await prisma.idempotencyRecord.updateManyAndReturn({
-   *   select: { scope: true },
+   * // Update zero or more IdempotencyRecords and only return the `actorId`
+   * const idempotencyRecordWithActorIdOnly = await prisma.idempotencyRecord.updateManyAndReturn({
+   *   select: { actorId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1022,6 +1052,7 @@ export interface Prisma__IdempotencyRecordClient<
  * Fields of the IdempotencyRecord model
  */
 export interface IdempotencyRecordFieldRefs {
+  readonly actorId: Prisma.FieldRef<"IdempotencyRecord", "String">;
   readonly scope: Prisma.FieldRef<"IdempotencyRecord", "String">;
   readonly key: Prisma.FieldRef<"IdempotencyRecord", "String">;
   readonly fingerprint: Prisma.FieldRef<"IdempotencyRecord", "String">;

@@ -43,6 +43,18 @@ function getClient(): PrismaClient {
   return client;
 }
 
+export async function withDatabaseClient<T>(
+  connectionString: string,
+  work: () => Promise<T>,
+) {
+  const requestClient = createClient(connectionString);
+  try {
+    return await requestClientStorage.run(requestClient, work);
+  } finally {
+    await requestClient.$disconnect();
+  }
+}
+
 /** Give each Cloudflare request its own client/socket; Hyperdrive pools upstream. */
 export const databaseRequestContext: RequestHandler = (_req, res, next) => {
   const connectionString = configuredConnectionString;

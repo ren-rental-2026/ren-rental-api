@@ -4,7 +4,12 @@
  */
 import { randomUUID } from "node:crypto";
 import type { RequestHandler } from "express";
-import { rateLimit, type Options, type Store } from "express-rate-limit";
+import {
+  ipKeyGenerator,
+  rateLimit,
+  type Options,
+  type Store,
+} from "express-rate-limit";
 import { ApiError } from "./errors.js";
 
 // The default express-rate-limit MemoryStore starts a cleanup interval during
@@ -114,7 +119,7 @@ export function createRequestLimiter(limit = 120, windowMs = 60_000) {
     standardHeaders: "draft-8",
     legacyHeaders: false,
     keyGenerator: (request) =>
-      request.ip ?? request.socket.remoteAddress ?? "unknown",
+      ipKeyGenerator(request.ip ?? request.socket.remoteAddress ?? "unknown"),
     validate: { ip: false },
     handler: (_req, res) =>
       res
@@ -124,6 +129,7 @@ export function createRequestLimiter(limit = 120, windowMs = 60_000) {
           error: {
             code: "RATE_LIMITED",
             message: "Too many requests. Please try again later.",
+            requestId: res.locals.requestId,
           },
         }),
   });

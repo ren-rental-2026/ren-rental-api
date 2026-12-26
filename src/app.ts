@@ -1,3 +1,4 @@
+import { adminRecoveryRouter } from "./routes/admin/recovery.js";
 import { adminFormsRouter } from "./routes/admin/forms.js";
 import { pageContent } from "./routes/admin/page-content.js";
 import { adminContextRouter } from "./routes/admin/context.js";
@@ -55,6 +56,7 @@ export function createApp(
     cors({
       origin: origins,
       credentials: true,
+      exposedHeaders: ["Retry-After", "X-Request-Id"],
     }),
   );
   app.use("/api", createRequestLimiter());
@@ -67,7 +69,16 @@ export function createApp(
   app.use("/ready", databaseRequestContext);
   app.get("/ready", async (_request, response, next) => {
     try {
-      await prisma.$queryRaw`SELECT 1`;
+      await prisma.customerInquiry.findFirst({
+        select: {
+          emailDeliveryStatus: true,
+          emailDeliveryAttempts: true,
+          emailDeliveryAttemptedAt: true,
+          emailDeliveryRetryAt: true,
+          emailSentAt: true,
+        },
+      });
+      await prisma.idempotencyRecord.findFirst({ select: { actorId: true } });
       response.status(200).json({ status: "ready" });
     } catch (error) {
       next(error);
@@ -79,6 +90,7 @@ export function createApp(
     createInquiriesRouter(callbackEmailConfig),
   );
   app.use("/api/v1", requireAccess);
+  app.use("/api/v1/admin/recovery", adminRecoveryRouter);
   app.use("/api/v1", adminActivityRecorder);
   app.use(
     "/api/v1/admin/activity",
@@ -94,7 +106,7 @@ export function createApp(
     res.json({
       data: {
         subject: res.locals.actorId,
-        role: res.locals.actorRole ?? "staff",
+        role: res.locals.actorRole,
       },
     }),
   );
@@ -138,7 +150,7 @@ export function createApp(
   );
   app.use(
     "/api/v1/admin/dashboard",
-    requirePermission("admin:read"),
+    requirePermission("dashboard:read"),
     pageContent("dashboard"),
     dashboardRouter,
   );

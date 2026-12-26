@@ -37,8 +37,8 @@
       "sending": "Sending your request...",
       "emailSentWhatsAppOpened": "Your request email was sent. WhatsApp should be open; press Send there too. Use the link below if it did not open.",
       "emailSentWhatsAppNotOpened": "Your request email was sent. Use the WhatsApp link below if you want to send a message too.",
-      "emailFailedWhatsAppOpened": "Your email was not sent. WhatsApp may be open, but no email was delivered. Please retry the email.",
-      "emailFailedWhatsAppNotOpened": "Your email was not sent. Please retry or call Ren Rental; you can also open WhatsApp below.",
+      "emailFailedWhatsAppOpened": "Your callback request was received. Email delivery is unconfirmed. If WhatsApp opened, press Send there to share your details.",
+      "emailFailedWhatsAppNotOpened": "Your callback request was received. Email delivery is unconfirmed. You can also contact us on WhatsApp below.",
       "emailNotConfigured": "Email delivery is not configured yet. Please call Ren Rental.",
       "requestFailed": "We couldn't process your request. Please try again or call Ren Rental.",
       "trustNote": "Your contact details are included in the email and pre-filled in WhatsApp. Press Send in WhatsApp to share them."

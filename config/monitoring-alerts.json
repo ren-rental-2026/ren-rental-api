@@ -7,10 +7,38 @@
     "api_unavailable": "041efd2d5e8e4fc7b07ab46ad94357ef",
     "callback_failure": "26655ba0aa464ec897e6fa0b24f3c9bf"
   },
+  "monitorDefinitions": {
+    "api_5xx": {
+      "alert": "api_5xx_rate",
+      "status": 500,
+      "operator": ">="
+    },
+    "authentication_failure": {
+      "alert": "authentication_failure_rate",
+      "status": 401,
+      "operator": "="
+    },
+    "rate_limit": {
+      "alert": "rate_limit_hits",
+      "status": 429,
+      "operator": "="
+    },
+    "api_unavailable": {
+      "alert": "api_unavailable_rate",
+      "status": 503,
+      "operator": "="
+    },
+    "callback_failure": {
+      "alert": "callback_failure_rate",
+      "path": "/api/v1/inquiries/callback",
+      "status": 500,
+      "operator": ">="
+    }
+  },
   "alerts": {
     "api_5xx_rate": {
       "windowMinutes": 5,
-      "thresholdPercent": 5,
+      "thresholdCount": 1,
       "severity": "critical"
     },
     "database_unavailable": {
@@ -20,18 +48,23 @@
     },
     "authentication_failure_rate": {
       "windowMinutes": 10,
-      "thresholdPercent": 10,
+      "thresholdCount": 1,
       "severity": "high"
     },
     "callback_failure_rate": {
       "windowMinutes": 15,
-      "thresholdPercent": 10,
+      "thresholdCount": 1,
       "severity": "high"
     },
     "rate_limit_hits": {
       "windowMinutes": 5,
-      "thresholdCount": 100,
+      "thresholdCount": 1,
       "severity": "high"
+    },
+    "api_unavailable_rate": {
+      "windowMinutes": 5,
+      "thresholdCount": 1,
+      "severity": "critical"
     },
     "transaction_conflict_rate": {
       "windowMinutes": 10,
@@ -52,6 +85,22 @@
       "windowMinutes": 15,
       "thresholdMs": 1500,
       "severity": "high"
+    }
+  },
+  "logMonitors": {
+    "callback_retry": {
+      "alert": "callback_failure_rate",
+      "event": "callback_email_retry_unconfirmed"
+    },
+    "callback_state_write": {
+      "alert": "callback_failure_rate",
+      "event": "callback_email_state_write_failed"
+    },
+    "callback_email_delivery": {
+      "alert": "callback_failure_rate",
+      "event": "callback_email_delivery_unconfirmed",
+      "status": 201,
+      "emailSent": false
     }
   }
 }

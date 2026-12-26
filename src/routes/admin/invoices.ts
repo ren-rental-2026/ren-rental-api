@@ -13,6 +13,11 @@ import {
   pageQuerySchema,
 } from "../../lib/admin/schemas.js";
 import { ApiError } from "../../middleware/errors.js";
+import { requirePermission } from "../../middleware/access.js";
+import {
+  getReservation,
+  listReservations,
+} from "../../services/admin/reservation-service.js";
 
 import {
   createInvoice,
@@ -21,6 +26,7 @@ import {
   listInvoices,
   quoteInvoice,
   recordInvoicePayment,
+  redactBillingData,
   voidInvoice,
 } from "../../services/admin/invoice-service.js";
 
@@ -34,6 +40,14 @@ invoicesRouter.get("/", async (req, res) => {
       status: z.enum(["PENDING", "PAID", "VOID"]).optional(),
       reservationId: idSchema.optional(),
       search: plainText().trim().max(100).optional(),
+      history: z
+        .literal("1")
+        .transform(() => true)
+        .optional(),
+      excludeVoid: z
+        .literal("1")
+        .transform(() => true)
+        .optional(),
       year: queryInteger(2000, 2200).optional(),
       month: queryInteger(1, 12).optional(),
     })
@@ -61,18 +75,57 @@ invoicesRouter.post("/intake", async (req, res) => {
     ...envelope,
     recordedById: res.locals.actorId ?? null,
   });
-  res.status(201).json({ data: item });
+  res.status(201).json({ data: redactBillingData(item) });
 });
 
 invoicesRouter.post("/", async (req, res) => {
   const input = invoiceCreateSchema.parse(req.body);
-  const item = await createInvoice(input);
-  res.status(201).json({ data: item });
+  const item = await createInvoice(input, String(res.locals.actorId));
+  res.status(201).json({ data: redactBillingData(item) });
+});
+
+invoicesRouter.get(
+  "/reservation-options",
+  requirePermission("billing:write"),
+  async (req, res) => {
+    const query = pageQuerySchema
+      .pick({ page: true, pageSize: true })
+      .extend({
+        search: plainText().trim().max(100).optional(),
+        unbilled: z
+          .literal("1")
+          .transform(() => true)
+          .optional(),
+      })
+      .parse(req.query);
+    const { data, pagination } = await listReservations({
+      ...query,
+      status: "COMPLETED",
+      history: Boolean(query.search),
+    });
+    res.json({ data, pagination });
+  },
+);
+
+invoicesRouter.get("/reservation-options/:id", async (req, res) => {
+  const id = z
+    .string()
+    .regex(/^[a-z0-9_-]{1,40}$/i)
+    .parse(req.params.id);
+  const canCreateInvoice = res.locals.permissions.includes("billing:write");
+  const reservation = await getReservation(id, {
+    forBilling: true,
+    canCreateInvoice,
+  });
+  res.json({ data: reservation });
 });
 
 invoicesRouter.get("/:id", async (req, res) => {
-  const id = idSchema.parse(req.params.id);
-  res.json({ data: await getInvoice(id) });
+  const identifier = z
+    .string()
+    .regex(/^[a-z0-9_-]{1,40}$/i)
+    .parse(req.params.id);
+  res.json({ data: await getInvoice(identifier) });
 });
 
 invoicesRouter.post("/:id/payments", async (req, res) => {
@@ -97,7 +150,7 @@ invoicesRouter.post("/:id/payments", async (req, res) => {
     { ...input, recordedById: res.locals.actorId ?? null },
     idempotencyKey,
   );
-  res.status(201).json({ data: result });
+  res.status(201).json({ data: redactBillingData(result) });
 });
 
 invoicesRouter.delete("/:id", async () => {
@@ -113,5 +166,9 @@ invoicesRouter.post("/:id/void", async (req, res) => {
   const { reason } = z
     .strictObject({ reason: plainText().trim().min(1).max(300) })
     .parse(req.body);
-  res.json({ data: await voidInvoice(id, reason) });
+  res.json({
+    data: redactBillingData(
+      await voidInvoice(id, reason, String(res.locals.actorId)),
+    ),
+  });
 });

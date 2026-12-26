@@ -1,9 +1,25 @@
 import { Router } from "express";
+import type { StaffPermission } from "../../middleware/access.js";
 import { valuesSchema } from "./settings.js";
 import { prisma } from "../../lib/prisma.js";
 import shell from "../../content/admin-content/admin-content.json" with { type: "json" };
 import themes from "../../content/admin-content/themes.json" with { type: "json" };
 import defaults from "../../content/admin-content/settings-defaults.json" with { type: "json" };
+
+const pagePermission: Record<string, StaffPermission> = {
+  dashboard: "dashboard:read",
+  reservations: "reservations:read",
+  "reservation-intake": "reservations:write",
+  editReservation: "reservations:write",
+  vehicles: "fleet:read",
+  "vehicle-intake": "fleet:write",
+  "billing-history": "billing:read",
+  "bill-intake": "billing:write",
+  finance: "finance:read",
+  "finance-pending": "finance:read",
+  settings: "settings:read",
+  "activity-history": "activity:read",
+};
 
 export const adminContextRouter = Router();
 adminContextRouter.get("/", async (_req, res) => {
@@ -44,10 +60,16 @@ adminContextRouter.get("/", async (_req, res) => {
     shared,
     pages,
   } = shell.content;
+  const permissions = new Set<StaffPermission>(res.locals.permissions);
+  const allowedPages = Object.keys(pagePermission).filter((page) =>
+    permissions.has(pagePermission[page]!),
+  );
   const content = {
     brandName,
     systemStatus,
-    navigationItems,
+    navigationItems: navigationItems.filter(({ page }) =>
+      allowedPages.includes(page),
+    ),
     navigation,
     shared,
     pages,
@@ -57,6 +79,9 @@ adminContextRouter.get("/", async (_req, res) => {
     content,
     data: {
       theme,
+      allowedPages,
+      staffId: String(res.locals.actorId),
+      permissions: [...permissions],
       defaultThemeId: themes.defaultThemeId,
       reservations: reservations.success
         ? reservations.data

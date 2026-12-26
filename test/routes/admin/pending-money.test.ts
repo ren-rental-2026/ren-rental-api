@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import request from "supertest";
 import { app, db, id } from "../../support/route-test-context.js";
+import {
+  listPendingMoney,
+  markPendingMoneyPaid,
+} from "../../../src/services/admin/pending-money-service.js";
 
 const record = {
   id,
@@ -27,6 +31,31 @@ it("lists all independently filtered queue entries with period totals", async ()
       paidAt: new Date(),
     },
   ]);
+  const rows = await db.pendingMoneyEntry.findMany();
+  db.pendingMoneyEntry.findMany.mockClear();
+  const groups = [
+    {
+      partyType: "CUSTOMER",
+      status: "PENDING",
+      _count: { _all: 1 },
+      _sum: { amountRupees: 1200 },
+    },
+    {
+      partyType: "OWNER",
+      status: "PAID",
+      _count: { _all: 1 },
+      _sum: { amountRupees: 400 },
+    },
+  ];
+  db.pendingMoneyEntry.groupBy.mockResolvedValue(groups);
+  db.$queryRaw.mockImplementation(async (query, ..._values) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    if (sql.includes("COUNT(*)")) return [{ total: BigInt(rows.length) }];
+    if (sql.includes("DISTINCT")) return [{ month: "2026-12" }];
+    return rows.filter((row) => row.partyType === "CUSTOMER");
+  });
   const response = await request(app).get(
     "/api/v1/pending-money?month=2026-12&partyType=CUSTOMER",
   );
@@ -50,7 +79,7 @@ it("lists all independently filtered queue entries with period totals", async ()
       paidCount: 1,
     },
   });
-  expect(db.pendingMoneyEntry.findMany).toHaveBeenCalledWith(
+  expect(db.pendingMoneyEntry.groupBy).toHaveBeenCalledWith(
     expect.objectContaining({
       where: { deletedAt: null, pendingSince: expect.any(Object) },
     }),
@@ -58,6 +87,14 @@ it("lists all independently filtered queue entries with period totals", async ()
   expect(
     (await request(app).get("/api/v1/pending-money?month=2026-99")).status,
   ).toBe(400);
+  db.$queryRaw.mockReset();
+  db.$queryRaw.mockImplementation(async (query) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    return sql.includes("COUNT(*)") ? [{ total: 0n }] : [];
+  });
+  db.pendingMoneyEntry.groupBy.mockResolvedValue([]);
   db.pendingMoneyEntry.findMany.mockResolvedValue([]);
   const noMatches = await request(app).get(
     "/api/v1/pending-money?status=PAID&search=missing",
@@ -66,7 +103,14 @@ it("lists all independently filtered queue entries with period totals", async ()
     data: [],
     summary: { pendingAmount: 0, pendingCount: 0, paidAmount: 0, paidCount: 0 },
   });
-  db.pendingMoneyEntry.findMany.mockResolvedValue([record]);
+  db.$queryRaw.mockImplementation(async (query) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    if (sql.includes("COUNT(*)")) return [{ total: 1n }];
+    if (sql.includes("DISTINCT")) return [{ month: "2026-12" }];
+    return [record];
+  });
   const noStatus = await request(app).get(
     "/api/v1/pending-money?partyType=CUSTOMER&search=standalone",
   );
@@ -234,4 +278,67 @@ it("rejects invalid, missing, paid and concurrently changed entries", async () =
   db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 0 });
   expect((await request(app).delete(url)).status).toBe(409);
   expect(db.pendingMoneyAudit.create).not.toHaveBeenCalled();
+});
+it("lists without pagination and defaults partial pagination", async () => {
+  db.pendingMoneyEntry.groupBy.mockResolvedValue([
+    {
+      partyType: "CUSTOMER",
+      status: "PENDING",
+      _count: { _all: 1 },
+      _sum: { amountRupees: null },
+    },
+  ]);
+  db.$queryRaw.mockImplementation(async (query) => {
+    const sql = Array.isArray(query)
+      ? query.join("?")
+      : String(query?.sql ?? query?.text ?? "");
+    if (sql.includes("COUNT(*)")) return [{ total: 1n }];
+    if (sql.includes("DISTINCT")) return [{ month: "2026-12" }];
+    return [record];
+  });
+  const all = await listPendingMoney({});
+  expect(all.pagination).toEqual({
+    page: 1,
+    pageSize: 1,
+    total: 1,
+    totalPages: 1,
+  });
+  expect(all.summary.pendingAmount).toBe(0);
+  const sized = await listPendingMoney({ pageSize: 10 });
+  expect(sized.pagination).toEqual({
+    page: 1,
+    pageSize: 10,
+    total: 1,
+    totalPages: 1,
+  });
+  const page = await listPendingMoney({ page: 2 });
+  expect(page.pagination).toEqual({
+    page: 2,
+    pageSize: 20,
+    total: 1,
+    totalPages: 1,
+  });
+});
+
+it("returns paid retries without another activity", async () => {
+  const paid = { ...record, status: "PAID" as const, paidAt: new Date() };
+  db.pendingMoneyEntry.findFirst.mockResolvedValue(paid);
+  db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 0 });
+  const retry = await markPendingMoneyPaid(id, "staff");
+  expect(retry.status).toBe("Paid");
+  expect(db.adminActivity.create).not.toHaveBeenCalled();
+  db.pendingMoneyEntry.findFirst
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(paid);
+  db.pendingMoneyEntry.updateMany.mockResolvedValue({ count: 1 });
+  const changed = await markPendingMoneyPaid(id, "staff");
+  expect(changed.status).toBe("Paid");
+  expect(db.adminActivity.create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        action: "marked paid",
+        details: expect.objectContaining({ previous: null }),
+      }),
+    }),
+  );
 });

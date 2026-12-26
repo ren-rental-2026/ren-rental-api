@@ -17,6 +17,7 @@ const required = [
   "database_unavailable",
   "authentication_failure_rate",
   "callback_failure_rate",
+  "api_unavailable_rate",
   "rate_limit_hits",
   "transaction_conflict_rate",
   "worker_configuration_failure",
@@ -34,6 +35,41 @@ if (
   monitorIds.some((id) => !/^[0-9a-f]{32}$/i.test(id))
 )
   throw new Error("Cloudflare monitor IDs are incomplete.");
+const monitorDefinitions = config.monitorDefinitions ?? {};
+if (
+  Object.keys(monitorDefinitions).length !== monitorIds.length ||
+  Object.keys(config.cloudflareMonitors).some(
+    (name) => !monitorDefinitions[name]?.alert,
+  )
+)
+  throw new Error("Cloudflare monitor definitions are incomplete.");
+for (const definition of Object.values(monitorDefinitions)) {
+  if (!config.alerts?.[definition.alert])
+    throw new Error(`Unknown alert definition: ${definition.alert}`);
+  if (
+    !Number.isInteger(definition.status) ||
+    definition.status < 100 ||
+    definition.status > 599 ||
+    !["=", ">="].includes(definition.operator)
+  )
+    throw new Error(`Invalid HTTP monitor rule: ${definition.alert}`);
+}
+const delivery = config.logMonitors?.callback_email_delivery;
+if (
+  delivery?.alert !== "callback_failure_rate" ||
+  delivery.event !== "callback_email_delivery_unconfirmed" ||
+  delivery.status !== 201 ||
+  delivery.emailSent !== false
+)
+  throw new Error("Callback delivery log monitor is incomplete.");
+for (const [key, event] of Object.entries({
+  callback_retry: "callback_email_retry_unconfirmed",
+  callback_state_write: "callback_email_state_write_failed",
+})) {
+  const rule = config.logMonitors?.[key];
+  if (rule?.alert !== "callback_failure_rate" || rule.event !== event)
+    throw new Error(`Missing callback monitoring rule: ${key}`);
+}
 process.stdout.write(
   `Validated ${required.length} alert definitions and ${monitorIds.length} live monitor IDs.\n`,
 );

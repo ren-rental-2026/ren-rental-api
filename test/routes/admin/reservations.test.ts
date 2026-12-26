@@ -64,6 +64,12 @@ it("lists compact reservation rows and includes summary and pagination data", as
     },
   ];
   db.reservation.findMany.mockResolvedValueOnce(rows);
+  db.reservation.count.mockResolvedValueOnce(2).mockResolvedValueOnce(1);
+  db.reservation.aggregate.mockResolvedValueOnce({
+    _sum: { securityDepositRupees: 5000 },
+  });
+  db.reservation.groupBy.mockResolvedValueOnce([{ vehicleId: key }]);
+  db.reservation.findMany.mockResolvedValueOnce([{ pickupLocation: "Town" }]);
 
   const response = await request(app).get("/api/v1/reservations");
 
@@ -85,7 +91,7 @@ it("lists compact reservation rows and includes summary and pagination data", as
   });
   expect(response.body.pagination).toEqual({
     page: 1,
-    pageSize: 2,
+    pageSize: 20,
     total: 2,
     totalPages: 1,
   });
@@ -102,7 +108,8 @@ it("lists compact reservation rows and includes summary and pagination data", as
     total: 21,
     totalPages: 3,
   });
-  expect(db.reservation.findMany).toHaveBeenLastCalledWith(
+  expect(db.reservation.findMany).toHaveBeenNthCalledWith(
+    3,
     expect.objectContaining({ skip: 10, take: 10 }),
   );
 });
@@ -540,4 +547,25 @@ it("accepts clearing an already unset payment method", async () => {
     .send({ paymentMethod: null });
   expect(response.status).toBe(200);
   expect(response.body.data.paymentMethod).toBeNull();
+});
+it("limits billing lookup and writes reservations without an actor", async () => {
+  const {
+    getReservation,
+    updateReservation,
+    completeReservation,
+    cancelReservation,
+  } = await import("../../../src/services/admin/reservation-service.js");
+  await getReservation(id, { forBilling: true, canCreateInvoice: false });
+  expect(db.reservation.findUnique).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: { id, OR: [{ invoices: { some: {} } }] },
+    }),
+  );
+  const updated = await updateReservation(id, { destination: "Erode" });
+  expect(updated.destination).toBe("Erode");
+  const completed = await completeReservation(id);
+  expect(completed.status).toBe("COMPLETED");
+  const cancelled = await cancelReservation(id, "Changed plans");
+  expect(cancelled.status).toBe("CANCELLED");
+  expect(db.adminActivity.create).not.toHaveBeenCalled();
 });

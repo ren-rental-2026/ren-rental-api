@@ -332,3 +332,41 @@ it("deletes finance transactions only from the active open month", async () => {
   expect(deleted.text).toBe("");
   expect(db.financeTransaction.delete).toHaveBeenCalledWith({ where: { id } });
 });
+
+it("handles empty finance aggregates and preserves the transaction type", async () => {
+  seedFinance();
+  db.financeTransaction.groupBy.mockResolvedValue([
+    { monthId: financeMonth.id, type: "CREDIT", _sum: { amountPaisa: null } },
+  ]);
+  db.$queryRaw.mockResolvedValue([]);
+  const ledger = await request(app).get("/api/v1/finance?page=1&pageSize=20");
+  expect(ledger.status).toBe(200);
+  expect(ledger.body.data.summary.totalCreditRupees).toBe(0);
+  expect(ledger.body.pagination.total).toBe(0);
+  db.financeTransaction.findUnique.mockResolvedValue(financeTransaction);
+  const updated = await request(app)
+    .patch(`/api/v1/finance/transactions/${id}`)
+    .send({ description: "Changed" });
+  expect(updated.status).toBe(200);
+  expect(updated.body.data.type).toBe("Credit");
+});
+
+it("rejects credits that exceed the ledger balance limit", async () => {
+  seedFinance();
+  db.financeTransaction.groupBy.mockResolvedValue([
+    { type: "CREDIT", _sum: { amountPaisa: 2146983600 } },
+  ]);
+  const response = await request(app)
+    .post("/api/v1/finance/transactions")
+    .send({
+      requestId: "33333333-3333-4333-8333-333333333333",
+      month: "2026-12",
+      date: "2026-12-15",
+      type: "Credit",
+      category: "Fuel",
+      description: "Credit",
+      amountRupees: 1,
+    });
+  expect(response.status).toBe(409);
+  expect(db.financeTransaction.create).not.toHaveBeenCalled();
+});

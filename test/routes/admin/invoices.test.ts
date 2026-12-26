@@ -303,4 +303,42 @@ it("accepts invoice writes without an actor id and records null actors", async (
     recordedById: null,
     collection: "AFTER_RETURN",
   });
+  const generic = await request(app).post("/api/v1/invoices").send(invoiceBody);
+  expect(generic.status).toBe(201);
+  expect(db.invoice.create).toHaveBeenCalledTimes(2);
+  const { createInvoice } =
+    await import("../../../src/services/admin/invoice-service.js");
+  const { invoiceCreateSchema } =
+    await import("../../../src/lib/admin/schemas.js");
+  const activityCount = db.adminActivity.create.mock.calls.length;
+  const direct = await createInvoice(invoiceCreateSchema.parse(invoiceBody));
+  expect(direct).toBeDefined();
+  expect(db.invoice.create).toHaveBeenCalledTimes(3);
+  expect(db.adminActivity.create).toHaveBeenCalledTimes(activityCount);
+});
+
+it("looks up invoice references and voids without an actor", async () => {
+  const { getInvoice, voidInvoice } =
+    await import("../../../src/services/admin/invoice-service.js");
+  db.invoice.findUnique.mockResolvedValue(null);
+  await expect(getInvoice("BILL-123")).rejects.toMatchObject({
+    code: "INVOICE_NOT_FOUND",
+  });
+  expect(db.invoice.findUnique).toHaveBeenCalledWith(
+    expect.objectContaining({ where: { reference: "BILL-123" } }),
+  );
+  db.invoice.findUnique.mockResolvedValue({ status: "PENDING", payments: [] });
+  db.invoice.update.mockResolvedValue({
+    id,
+    reference: "BILL-123",
+    status: "VOID",
+  });
+  const result = await voidInvoice(id, "Error");
+  expect(result.status).toBe("VOID");
+  expect(db.invoice.update).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: { id },
+      data: expect.objectContaining({ status: "VOID", voidReason: "Error" }),
+    }),
+  );
 });

@@ -13,7 +13,10 @@ import {
   billedRental,
   seedFinance,
 } from "../../support/route-test-context.js";
-import { requestFingerprint } from "../../../src/lib/admin/idempotency.js";
+import {
+  idempotentTransaction,
+  requestFingerprint,
+} from "../../../src/lib/admin/idempotency.js";
 
 const reservation = {
   requestId: key,
@@ -211,4 +214,15 @@ it("preserves legacy request IDs and rejects resurrection of an older deleted fi
   expect(response.status).toBe(409);
   expect(response.body.error.code).toBe("IDEMPOTENCY_RESULT_UNAVAILABLE");
   expect(db.financeTransaction.create).not.toHaveBeenCalled();
+});
+it("rejects a request ID owned by another actor", async () => {
+  db.idempotencyRecord.findUnique.mockResolvedValue({ actorId: "other" });
+  const work = async () => {
+    throw new Error("work ran");
+  };
+  await expect(
+    idempotentTransaction("scope", key, {}, work, "staff"),
+  ).rejects.toThrow(
+    "This request ID is already associated with another operation.",
+  );
 });

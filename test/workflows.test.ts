@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import request from "supertest";
 import type { RequestHandler } from "express";
 const db = vi.hoisted(() => ({
+  adminActivity: { create: vi.fn() },
   $transaction: vi.fn(),
   $queryRaw: vi.fn(),
   idempotencyRecord: { findUnique: vi.fn(), create: vi.fn() },
@@ -122,6 +123,7 @@ it("creates a priced reservation using a serializable overlap check", async () =
   expect(result.body.data.totalAmountRupees).toBe(2000);
   expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {
     isolationLevel: "Serializable",
+    timeout: 10_000,
   });
 });
 it("rejects overlapping or inactive vehicles", async () => {
@@ -218,6 +220,7 @@ it("keeps partial payment invoices pending until the balance is paid", async () 
   expect(result.body.data.invoice.status).toBe("PENDING");
   expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {
     isolationLevel: "Serializable",
+    timeout: 10_000,
   });
 });
 it("returns a repeated payment without inserting again and detects key reuse", async () => {

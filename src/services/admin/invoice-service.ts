@@ -20,6 +20,7 @@ import {
   idempotentTransaction,
 } from "../../lib/admin/idempotency.js";
 import { ApiError } from "../../middleware/errors.js";
+import { recordFinancialActivity } from "./financial-activity.js";
 
 export type InvoiceListQuery = {
   page?: number;
@@ -31,6 +32,8 @@ export type InvoiceListQuery = {
   search?: string;
   year?: number;
   month?: number;
+  history?: boolean;
+  excludeVoid?: boolean;
 };
 
 type InvoiceIntake = {
@@ -147,14 +150,51 @@ export async function listInvoices(query: InvoiceListQuery) {
   const isPaginated = query.page !== undefined || query.pageSize !== undefined;
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
-  const monthRange = indiaMonthRange(query.year, query.month);
+  const monthRange =
+    query.history && query.year !== undefined && query.month !== undefined
+      ? {
+          gte: new Date(Date.UTC(query.year, query.month - 1, 1)),
+          lt: new Date(Date.UTC(query.year, query.month, 1)),
+        }
+      : indiaMonthRange(query.year, query.month);
   const where = {
-    AND: [invoiceStatusWhere(query.status)],
     ...(query.reservationId ? { reservationId: query.reservationId } : {}),
-    ...(monthRange ? { issuedAt: monthRange } : {}),
+    ...(monthRange
+      ? query.history
+        ? { createdAt: monthRange }
+        : { issuedAt: monthRange }
+      : {}),
     ...(query.search
       ? {
           OR: [
+            ...(query.history
+              ? [
+                  ...(["PENDING", "PAID", "VOID"] as const)
+                    .filter((status) =>
+                      status
+                        .toLowerCase()
+                        .includes(query.search!.toLowerCase()),
+                    )
+                    .map((status) => ({ status })),
+                  ...(/^\d{1,10}$/.test(query.search) &&
+                  Number(query.search) <= 2_147_483_647
+                    ? [{ totalRupees: Number(query.search) }]
+                    : []),
+                  {
+                    customerSnapshot: {
+                      path: ["fullName"],
+                      string_contains: query.search,
+                      mode: "insensitive" as const,
+                    },
+                  },
+                  {
+                    customerSnapshot: {
+                      path: ["phoneNumber"],
+                      string_contains: query.search,
+                    },
+                  },
+                ]
+              : []),
             {
               reservation: {
                 customer: { phoneNumber: { contains: query.search } },
@@ -188,10 +228,15 @@ export async function listInvoices(query: InvoiceListQuery) {
         }
       : {}),
   };
+  const statusWhere = query.excludeVoid
+    ? { status: { not: "VOID" as const } }
+    : invoiceStatusWhere(query.status);
   const findManyArgs = {
-    where,
+    where: { ...where, AND: [statusWhere] },
     include: {
-      reservation: { include: { customer: true, vehicle: true } },
+      reservation: {
+        include: { customer: { select: billingCustomerFields }, vehicle: true },
+      },
       lineItems: true,
       payments: true,
     },
@@ -206,17 +251,64 @@ export async function listInvoices(query: InvoiceListQuery) {
   } satisfies Prisma.InvoiceFindManyArgs;
   let items;
   let total;
+  let history;
   if (isPaginated) {
-    [items, total] = await prisma.$transaction([
-      prisma.invoice.findMany(findManyArgs),
-      prisma.invoice.count({ where }),
-    ]);
+    [items, total, history] = await prisma.$transaction(
+      async (tx) => {
+        const [items, total] = await Promise.all([
+          tx.invoice.findMany(findManyArgs),
+          tx.invoice.count({ where: findManyArgs.where }),
+        ]);
+        if (!query.history) return [items, total, undefined] as const;
+        const [counts, months, stats] = await Promise.all([
+          tx.invoice.groupBy({ by: ["status"], where, _count: { _all: true } }),
+          tx.$queryRaw<
+            { month: string }[]
+          >`SELECT DISTINCT to_char("createdAt" AT TIME ZONE 'UTC', 'YYYY-MM') AS month FROM "Invoice" ORDER BY month DESC`,
+          tx.$queryRaw<
+            {
+              invoiceCount: bigint;
+              customerCount: bigint;
+              totalInvoiced: bigint;
+              paidTotal: bigint;
+              pendingCount: bigint;
+              balance: bigint;
+            }[]
+          >`
+          SELECT count(*) AS "invoiceCount", count(DISTINCT r."customerId") AS "customerCount",
+              coalesce(sum(i."totalRupees"), 0) AS "totalInvoiced", coalesce(sum(p.paid), 0) AS "paidTotal",
+              count(*) FILTER (WHERE i.status = 'PENDING') AS "pendingCount",
+              coalesce(sum(greatest(i."totalRupees" - p.paid, 0)) FILTER (WHERE i.status = 'PENDING'), 0) AS balance
+          FROM "Invoice" i JOIN "Reservation" r ON i."reservationId" = r.id
+          LEFT JOIN LATERAL (SELECT coalesce(sum("amountRupees"), 0) AS paid FROM "InvoicePayment" WHERE "invoiceId" = i.id) p ON true
+          WHERE i.status <> 'VOID'`,
+        ]);
+        return [
+          items,
+          total,
+          {
+            counts: Object.fromEntries(
+              counts.map((row) => [row.status, row._count._all]),
+            ),
+            months: months.map((row) => row.month),
+            stats: Object.fromEntries(
+              Object.entries(stats[0] ?? {}).map(([key, value]) => [
+                key,
+                Number(value),
+              ]),
+            ),
+          },
+        ] as const;
+      },
+      { isolationLevel: "RepeatableRead", timeout: 10_000 },
+    );
   } else {
     items = await prisma.invoice.findMany(findManyArgs);
     total = items.length;
   }
   return {
-    data: items.map(withCurrentInvoiceStatus),
+    data: items.map(billingInvoiceView),
+    ...(history ? { history } : {}),
     pagination: {
       page,
       pageSize: isPaginated ? pageSize : items.length,
@@ -259,6 +351,41 @@ async function getCompletedReservationForInvoice(
     );
 
   return reservation;
+}
+
+const billingCustomerFields = {
+  id: true,
+  fullName: true,
+  phoneNumber: true,
+  email: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.CustomerSelect;
+
+export function redactBillingData<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(redactBillingData) as T;
+  if (!value || typeof value !== "object" || value instanceof Date)
+    return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(
+        ([key]) =>
+          ![
+            "governmentid",
+            "governmentidnumber",
+            "emergencyphone",
+            "emergencycontact",
+            "emergencycontactnumber",
+          ].includes(key.replace(/[^a-z]/gi, "").toLowerCase()),
+      )
+      .map(([key, item]) => [key, redactBillingData(item)]),
+  ) as T;
+}
+
+function billingInvoiceView<
+  T extends Parameters<typeof withCurrentInvoiceStatus>[0],
+>(invoice: T): T {
+  return redactBillingData(withCurrentInvoiceStatus(invoice));
 }
 
 export async function createInvoiceIntake(envelope: InvoiceIntake) {
@@ -342,12 +469,33 @@ export async function createInvoiceIntake(envelope: InvoiceIntake) {
         },
         include: { lineItems: true, payments: true },
       });
-      return { result, created: true };
+      await recordFinancialActivity(tx, {
+        actorId: envelope.recordedById ?? "",
+        module: "billing",
+        action: "issued",
+        entityId: result.id,
+        reference: result.reference,
+        details: {
+          current: {
+            status: result.status,
+            totalRupees: result.totalRupees,
+            paidAmountRupees: payments.reduce(
+              (sum, payment) => sum + payment.amountRupees,
+              0,
+            ),
+          },
+        },
+      });
+      return { result, created: true, resultId: result.id };
     },
+    envelope.recordedById ?? undefined,
   );
 }
 
-export async function createInvoice(input: typeof invoiceCreateSchema._output) {
+export async function createInvoice(
+  input: typeof invoiceCreateSchema._output,
+  actorId?: string,
+) {
   const totalRupees =
     input.subtotalRupees + input.taxRupees - input.discountRupees;
   return prisma.$transaction(
@@ -360,7 +508,7 @@ export async function createInvoice(input: typeof invoiceCreateSchema._output) {
         tx,
         reservation.pickupAt,
       );
-      return tx.invoice.create({
+      const result = await tx.invoice.create({
         data: {
           customerSnapshot: {
             fullName: reservation.customer.fullName,
@@ -392,23 +540,38 @@ export async function createInvoice(input: typeof invoiceCreateSchema._output) {
         },
         include: { lineItems: true },
       });
+      if (actorId)
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "billing",
+          action: "issued",
+          entityId: result.id,
+          reference: result.reference,
+          details: { current: { status: result.status, totalRupees } },
+        });
+      return result;
     },
     { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
-export async function getInvoice(id: string) {
+export async function getInvoice(identifier: string) {
+  const where = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(identifier)
+    ? { id: identifier }
+    : { reference: identifier };
   const item = await prisma.invoice.findUnique({
-    where: { id },
+    where,
     include: {
-      reservation: { include: { customer: true, vehicle: true } },
+      reservation: {
+        include: { customer: { select: billingCustomerFields }, vehicle: true },
+      },
       lineItems: true,
       payments: true,
     },
   });
   if (!item)
     throw new ApiError(404, "Invoice was not found.", "INVOICE_NOT_FOUND");
-  return withCurrentInvoiceStatus(item);
+  return billingInvoiceView(item);
 }
 
 export async function recordInvoicePayment(
@@ -499,12 +662,37 @@ export async function recordInvoicePayment(
               : "PENDING",
         },
       });
-      return { result: { payment, invoice: updatedInvoice }, created: true };
+      await recordFinancialActivity(tx, {
+        actorId: input.recordedById ?? "",
+        module: "billing",
+        action: "payment recorded",
+        entityId: payment.id,
+        reference: payment.reference,
+        details: {
+          invoiceId: id,
+          previous: { paidAmountRupees: alreadyPaid, status: invoice.status },
+          current: {
+            paidAmountRupees: alreadyPaid + input.amountRupees,
+            status: updatedInvoice.status,
+          },
+          amountRupees: payment.amountRupees,
+        },
+      });
+      return {
+        result: { payment, invoice: updatedInvoice },
+        created: true,
+        resultId: payment.id,
+      };
     },
+    input.recordedById ?? undefined,
   );
 }
 
-export async function voidInvoice(id: string, reason: string) {
+export async function voidInvoice(
+  id: string,
+  reason: string,
+  actorId?: string,
+) {
   return prisma.$transaction(
     async (tx) => {
       const invoice = await tx.invoice.findUnique({
@@ -519,10 +707,24 @@ export async function voidInvoice(id: string, reason: string) {
           "Only unpaid, non-void invoices can be voided.",
           "INVOICE_CANNOT_BE_VOIDED",
         );
-      return tx.invoice.update({
+      const updated = await tx.invoice.update({
         where: { id },
         data: { status: "VOID", voidReason: reason, voidedAt: new Date() },
       });
+      if (actorId)
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "billing",
+          action: "voided",
+          entityId: id,
+          reference: updated.reference,
+          details: {
+            reason,
+            previous: { status: invoice.status },
+            current: { status: updated.status },
+          },
+        });
+      return updated;
     },
     { isolationLevel: "Serializable", timeout: 10_000 },
   );

@@ -223,17 +223,24 @@ model InvoicePayment {
 }
 
 model CustomerInquiry {
-  id                String   @id @default(uuid()) @db.Uuid
-  name              String?  @db.VarChar(80)
-  email             String?  @db.VarChar(254)
-  phoneNumber       String   @db.VarChar(15)
-  preferredTravelAt DateTime @db.Timestamptz(3)
-  source            String   @default("callback") @db.VarChar(30)
-  status            String   @default("RECEIVED") @db.VarChar(20)
-  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  id                       String    @id @default(uuid()) @db.Uuid
+  name                     String?   @db.VarChar(80)
+  email                    String?   @db.VarChar(254)
+  phoneNumber              String    @db.VarChar(15)
+  preferredTravelAt        DateTime  @db.Timestamptz(3)
+  source                   String    @default("callback") @db.VarChar(30)
+  status                   String    @default("RECEIVED") @db.VarChar(20)
+  emailDeliveryStatus      String    @default("UNKNOWN") @db.VarChar(20)
+  emailDeliveryAttempts    Int       @default(0)
+  emailDeliveryAttemptedAt DateTime? @db.Timestamptz(3)
+  emailDeliveryRetryAt     DateTime? @db.Timestamptz(3)
+  emailSentAt              DateTime? @db.Timestamptz(3)
+  createdAt                DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([status, createdAt])
   @@index([phoneNumber, createdAt])
+  @@index([emailDeliveryStatus, emailDeliveryAttemptedAt])
+  @@index([emailDeliveryStatus, emailDeliveryRetryAt])
 }
 
 model IntakeDraft {
@@ -344,6 +351,7 @@ model PendingMoneyAudit {
 }
 
 model IdempotencyRecord {
+  actorId     String?  @db.VarChar(200)
   scope       String   @db.VarChar(80)
   key         String   @db.Uuid
   fingerprint String?  @db.Char(64)

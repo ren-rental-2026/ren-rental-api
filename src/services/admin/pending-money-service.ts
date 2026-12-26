@@ -3,7 +3,9 @@ import {
   assertNewIdempotentRequest,
 } from "../../lib/admin/idempotency.js";
 import { prisma } from "../../lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
 import { ApiError } from "../../middleware/errors.js";
+import { recordFinancialActivity } from "./financial-activity.js";
 
 type ListInput = {
   month?: string;
@@ -50,63 +52,75 @@ export async function listPendingMoney(input: ListInput) {
     deletedAt: null,
     ...(dateFilter ? { pendingSince: dateFilter } : {}),
   };
-  const entries = await prisma.pendingMoneyEntry.findMany({
-    where: baseWhere,
-    orderBy: [{ pendingSince: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-  });
-  const pending = entries.filter((entry) => entry.status === "PENDING");
-  const paid = entries.filter((entry) => entry.status === "PAID");
-  const byParty = (type: "CUSTOMER" | "OWNER") =>
-    pending.filter((entry) => entry.partyType === type);
-  const sum = (rows: typeof pending) =>
-    rows.reduce((total, entry) => total + entry.amountRupees, 0);
-  const search = input.search?.toLocaleLowerCase();
-  const filtered = entries.filter((entry) => {
-    if (input.partyType && entry.partyType !== input.partyType) return false;
-    if (input.status && entry.status !== input.status) return false;
-    return (
-      !search ||
-      `${entry.name} ${entry.details}`.toLocaleLowerCase().includes(search)
-    );
-  });
   const isPaginated = input.page !== undefined || input.pageSize !== undefined;
   const page = input.page ?? 1;
   const pageSize = input.pageSize ?? 20;
-  const pageRows = isPaginated
-    ? filtered.slice((page - 1) * pageSize, page * pageSize)
-    : filtered;
+  // Retain the combined name/details search, including phrases spanning both fields.
+  const search = input.search?.replace(/[\\%_]/g, "\\$&");
+  const base = Prisma.sql`"deletedAt" IS NULL ${dateFilter ? Prisma.sql`AND "pendingSince" >= ${dateFilter.gte.toISOString().slice(0, 10)}::date AND "pendingSince" < ${dateFilter.lt.toISOString().slice(0, 10)}::date` : Prisma.empty}`;
+  const filtered = Prisma.sql`${base}
+    ${input.partyType ? Prisma.sql`AND "partyType" = ${input.partyType}::"ResponsibleParty"` : Prisma.empty}
+    ${input.status ? Prisma.sql`AND "status" = ${input.status}::"PendingMoneyStatus"` : Prisma.empty}
+    ${search ? Prisma.sql`AND ("name" || ' ' || "details") ILIKE ${"%" + search + "%"}` : Prisma.empty}`;
+  const [rows, [filteredCount], groups, monthRows] = await prisma.$transaction(
+    [
+      prisma.$queryRaw<Parameters<typeof entryView>[0][]>(Prisma.sql`
+      SELECT "id", "name", "partyType", "pendingSince", "details", "amountRupees", "status", "paidAt"
+      FROM "PendingMoneyEntry" WHERE ${filtered}
+      ORDER BY "pendingSince" DESC, "createdAt" DESC, "id" DESC
+      ${isPaginated ? Prisma.sql`LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}` : Prisma.empty}`),
+      prisma.$queryRaw<
+        [{ total: bigint }]
+      >`SELECT COUNT(*) AS "total" FROM "PendingMoneyEntry" WHERE ${filtered}`,
+      prisma.pendingMoneyEntry.groupBy({
+        by: ["partyType", "status"],
+        where: baseWhere,
+        _count: { _all: true },
+        _sum: { amountRupees: true },
+      }),
+      prisma.$queryRaw<
+        { month: string }[]
+      >`SELECT DISTINCT to_char("pendingSince", 'YYYY-MM') AS "month" FROM "PendingMoneyEntry" WHERE ${base} ORDER BY "month" DESC`,
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
+  const counts = { all: 0, customer: 0, owner: 0, pending: 0, paid: 0 };
+  const summary = {
+    pendingAmount: 0,
+    pendingCount: 0,
+    customerAmount: 0,
+    customerCount: 0,
+    ownerAmount: 0,
+    ownerCount: 0,
+    paidAmount: 0,
+    paidCount: 0,
+  };
+  for (const group of groups) {
+    const count = group._count._all;
+    const amount = group._sum.amountRupees ?? 0;
+    const party = group.partyType === "CUSTOMER" ? "customer" : "owner";
+    const status = group.status === "PENDING" ? "pending" : "paid";
+    counts.all += count;
+    counts[party] += count;
+    counts[status] += count;
+    summary[`${status}Count`] += count;
+    summary[`${status}Amount`] += amount;
+    if (status === "pending") {
+      summary[`${party}Count`] += count;
+      summary[`${party}Amount`] += amount;
+    }
+  }
+  const total = Number(filteredCount.total);
   return {
-    data: pageRows.map(entryView),
-    counts: {
-      all: entries.length,
-      customer: entries.filter((entry) => entry.partyType === "CUSTOMER")
-        .length,
-      owner: entries.filter((entry) => entry.partyType === "OWNER").length,
-      pending: pending.length,
-      paid: entries.filter((entry) => entry.status === "PAID").length,
-    },
-    summary: {
-      pendingAmount: sum(pending),
-      pendingCount: pending.length,
-      customerAmount: sum(byParty("CUSTOMER")),
-      customerCount: byParty("CUSTOMER").length,
-      ownerAmount: sum(byParty("OWNER")),
-      ownerCount: byParty("OWNER").length,
-      paidAmount: sum(paid),
-      paidCount: paid.length,
-    },
-    months: [
-      ...new Set(
-        entries.map((entry) => entry.pendingSince.toISOString().slice(0, 7)),
-      ),
-    ]
-      .sort()
-      .reverse(),
+    data: rows.map(entryView),
+    counts,
+    summary,
+    months: monthRows.map(({ month }) => month),
     pagination: {
       page,
-      pageSize: isPaginated ? pageSize : filtered.length,
-      total: filtered.length,
-      totalPages: isPaginated ? Math.ceil(filtered.length / pageSize) : 1,
+      pageSize: isPaginated ? pageSize : total,
+      total,
+      totalPages: isPaginated ? Math.ceil(total / pageSize) : 1,
     },
   };
 }
@@ -142,6 +156,13 @@ export async function createPendingMoneyEntry(
         recordedBy: actorId,
       },
     });
+    await recordFinancialActivity(tx, {
+      actorId,
+      module: "finance",
+      action: "pending entry created",
+      entityId: result.id,
+      details: { current: pendingAuditView(result) },
+    });
     return { result, created: true, resultId: result.id };
   };
   const entry = requestId
@@ -150,33 +171,57 @@ export async function createPendingMoneyEntry(
         requestId,
         input,
         create,
+        actorId,
       )
-    : (await create(prisma, false, null)).result;
+    : (await prisma.$transaction((tx) => create(tx, false, null))).result;
   return entryView(entry);
 }
 
 export async function markPendingMoneyPaid(id: string, actorId: string) {
-  const changed = await prisma.pendingMoneyEntry.updateMany({
-    where: { id, status: "PENDING", deletedAt: null },
-    data: { status: "PAID", paidAt: new Date(), paidBy: actorId },
-  });
-  const entry = await prisma.pendingMoneyEntry.findFirst({
-    where: { id, deletedAt: null },
-  });
-  if (!entry)
-    throw new ApiError(
-      404,
-      "Pending entry was not found.",
-      "PENDING_ENTRY_NOT_FOUND",
-    );
-  // Repeated clicks are safe and return the already-paid record.
-  if (changed.count === 0 && entry.status !== "PAID")
-    throw new ApiError(
-      409,
-      "Pending entry could not be marked paid.",
-      "PENDING_ENTRY_CONFLICT",
-    );
-  return entryView(entry);
+  return prisma.$transaction(
+    async (tx) => {
+      const previous = await tx.pendingMoneyEntry.findFirst({
+        where: { id, deletedAt: null },
+      });
+      const changed = await tx.pendingMoneyEntry.updateMany({
+        where: { id, status: "PENDING", deletedAt: null },
+        data: { status: "PAID", paidAt: new Date(), paidBy: actorId },
+      });
+      const entry = await tx.pendingMoneyEntry.findFirst({
+        where: { id, deletedAt: null },
+      });
+      if (!entry)
+        throw new ApiError(
+          404,
+          "Pending entry was not found.",
+          "PENDING_ENTRY_NOT_FOUND",
+        );
+      // Repeated clicks are safe and return the already-paid record.
+      if (changed.count === 0 && entry.status !== "PAID")
+        throw new ApiError(
+          409,
+          "Pending entry could not be marked paid.",
+          "PENDING_ENTRY_CONFLICT",
+        );
+      if (changed.count)
+        await recordFinancialActivity(tx, {
+          actorId,
+          module: "finance",
+          action: "marked paid",
+          entityId: id,
+          details: {
+            previous: previous ? pendingAuditView(previous) : null,
+            current: pendingAuditView(entry),
+          },
+        });
+      return entryView(entry);
+    },
+    { isolationLevel: "Serializable", timeout: 10_000 },
+  );
+}
+
+function pendingAuditView(entry: { amountRupees: number; status: string }) {
+  return { amountRupees: entry.amountRupees, status: entry.status };
 }
 
 type PendingInput = {
@@ -247,6 +292,21 @@ export async function changePendingMoney(
           action: input ? "EDIT" : "DELETE",
           before,
           ...(after ? { after } : {}),
+        },
+      });
+      await recordFinancialActivity(tx, {
+        actorId,
+        module: "finance",
+        action: input ? "pending entry updated" : "pending entry deleted",
+        entityId: id,
+        details: {
+          previous: pendingAuditView(previous),
+          current: input
+            ? {
+                ...pendingAuditView(previous),
+                amountRupees: input.amountRupees,
+              }
+            : null,
         },
       });
       return after;

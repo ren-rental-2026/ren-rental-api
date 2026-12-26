@@ -7,7 +7,12 @@ import { adminRateLimit } from "./admin-rate-limit.js";
 import { httpServerHandler } from "cloudflare:node";
 import { env } from "cloudflare:workers";
 import { createApp } from "./app.js";
-import { configureDatabase, flushDatabaseDisconnects } from "./lib/prisma.js";
+import { retryThrottledCallbacks } from "./routes/public/inquiries.js";
+import {
+  configureDatabase,
+  flushDatabaseDisconnects,
+  withDatabaseClient,
+} from "./lib/prisma.js";
 import { configureAccessGuard, parseRoleMap } from "./middleware/access.js";
 
 const origins = (env.CORS_ORIGIN ?? "http://localhost:5173")
@@ -29,6 +34,7 @@ if (env.ENVIRONMENT === "production") {
     !env.ADMIN_WRITE_RATE_LIMITER ||
     !env.ADMIN_SEARCH_RATE_LIMITER ||
     !env.AUTH_FAILURE_RATE_LIMITER ||
+    !env.CALLBACK_RATE_LIMITER ||
     !env.HYPERDRIVE
   )
     throw new Error(
@@ -50,17 +56,33 @@ if (env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUDIENCE && env.ADMIN_EMAILS) {
 }
 
 const port = 8787;
-createApp(origins, {
+const callbackConfig = {
   serviceId: env.EMAILJS_SERVICE_ID,
   templateId: env.EMAILJS_TEMPLATE_ID,
   publicKey: env.EMAILJS_PUBLIC_KEY,
   privateKey: env.EMAILJS_PRIVATE_KEY,
-}).listen(port);
+};
+createApp(origins, callbackConfig).listen(port);
 
 const handler = httpServerHandler({ port });
 let databaseConfigured = false;
 
 export default {
+  async scheduled() {
+    if (
+      !callbackConfig.serviceId ||
+      !callbackConfig.templateId ||
+      !callbackConfig.publicKey
+    )
+      throw new Error("Callback retries require EmailJS configuration.");
+    if (!env.HYPERDRIVE)
+      throw new Error(
+        "Callback retry requires the environment database binding.",
+      );
+    await withDatabaseClient(env.HYPERDRIVE.connectionString, () =>
+      retryThrottledCallbacks(callbackConfig),
+    );
+  },
   async fetch(...args: Parameters<typeof handler.fetch>) {
     // Hyperdrive exposes its connection string only during a request.
     if (!databaseConfigured && env.HYPERDRIVE) {

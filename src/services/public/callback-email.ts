@@ -17,6 +17,7 @@ export type CallbackEmailInput = {
   email: string;
   mobile: string;
   travelDate: Date;
+  inquiryId: string;
 };
 
 function indiaDate(value: Date) {
@@ -37,7 +38,7 @@ export async function sendCallbackEmail(
   config: CallbackEmailConfig,
 ) {
   if (!config.serviceId || !config.templateId || !config.publicKey)
-    throw new Error("Email delivery is not configured.");
+    return "REJECTED" as const;
 
   const messageCopy = contact.contact.callbackMessage;
   const preferredTravelDate = indiaDate(input.travelDate);
@@ -53,6 +54,7 @@ export async function sendCallbackEmail(
 
   const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       service_id: config.serviceId,
@@ -60,6 +62,7 @@ export async function sendCallbackEmail(
       user_id: config.publicKey,
       ...(config.privateKey ? { accessToken: config.privateKey } : {}),
       template_params: {
+        inquiry_reference: input.inquiryId,
         vehicle_name: hero.hero.vehicleName,
         preferred_travel_date: preferredTravelDate,
         customer_mobile: input.mobile,
@@ -70,6 +73,21 @@ export async function sendCallbackEmail(
     }),
     signal: AbortSignal.timeout(5_000),
   });
-  if (!response.ok)
-    throw new Error(`Email delivery failed (${response.status}).`);
+  if (response.ok) return "SENT" as const;
+  if (response.status === 429) {
+    const header = response.headers.get("Retry-After");
+    const retryAfterMs =
+      header && /^\d+$/.test(header)
+        ? Number(header) * 1000
+        : header
+          ? Date.parse(header) - Date.now()
+          : 250;
+    return {
+      status: "THROTTLED" as const,
+      retryAfterMs: Number.isFinite(retryAfterMs)
+        ? Math.max(250, retryAfterMs)
+        : Infinity,
+    };
+  }
+  return "UNKNOWN" as const;
 }

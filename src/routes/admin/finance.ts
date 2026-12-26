@@ -12,7 +12,7 @@ import {
   getFinanceLedger,
   updateFinanceTransaction,
 } from "../../services/admin/finance-service.js";
-import { pageQuerySchema } from "../../lib/admin/schemas.js";
+import { optionalPageQuerySchema } from "../../lib/admin/schemas.js";
 
 const monthKeySchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const dateSchema = z
@@ -27,7 +27,7 @@ const dateSchema = z
 const amountRupeesSchema = z
   .number()
   .finite()
-  .positive()
+  .min(0.01)
   .max(20_000_000)
   .refine((amount) => Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-6);
 const transactionFields = {
@@ -50,14 +50,18 @@ const updateTransactionSchema = z
 export const financeRouter = Router();
 
 financeRouter.get("/", async (req, res) => {
-  const query = pageQuerySchema
-    .omit({ sort: true, order: true })
-    .extend({ month: monthKeySchema.optional() })
+  const query = optionalPageQuerySchema
+    .extend({
+      month: monthKeySchema.optional(),
+      type: z.enum(["CREDIT", "DEBIT"]).optional(),
+      search: plainText().trim().max(120).optional(),
+    })
     .parse(req.query);
   const result = await getFinanceLedger(
     query.month,
-    query.page ?? 1,
-    query.pageSize ?? 20,
+    query.page,
+    query.pageSize,
+    { type: query.type, search: query.search },
   );
   res.json(result);
 });
@@ -84,7 +88,7 @@ financeRouter.patch("/transactions/:id", async (req, res) => {
 
 financeRouter.delete("/transactions/:id", async (req, res) => {
   const id = z.string().uuid().parse(req.params.id);
-  await deleteFinanceTransaction(id);
+  await deleteFinanceTransaction(id, String(res.locals.actorId));
   res.status(204).end();
 });
 
