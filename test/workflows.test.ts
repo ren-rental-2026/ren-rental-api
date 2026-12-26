@@ -40,6 +40,10 @@ vi.mock("../src/middleware/access.js", () => ({
     res.locals.actorId = "staff-a";
     next();
   }) satisfies RequestHandler,
+  requirePermission: () =>
+    ((_req, _res, next) => next()) satisfies RequestHandler,
+  requirePermissionForMethod: () =>
+    ((_req, _res, next) => next()) satisfies RequestHandler,
 }));
 import { app } from "../src/app.js";
 const id = "11111111-1111-4111-8111-111111111111";

@@ -7,7 +7,7 @@ import { z } from "zod";
 import { plainText, queryInteger } from "../../lib/input-validation.js";
 import {
   idSchema,
-  optionalPageQuerySchema,
+  pageQuerySchema,
   reservationCreateSchema,
   reservationIntakeSchema,
   reservationQuoteSchema,
@@ -29,7 +29,7 @@ import {
 export const reservationsRouter = Router();
 
 reservationsRouter.get("/", async (req, res) => {
-  const query = optionalPageQuerySchema
+  const query = pageQuerySchema
     .extend({
       sort: z.enum(["createdAt", "pickupAt", "totalAmountRupees"]).optional(),
       order: z.enum(["asc", "desc"]).optional(),

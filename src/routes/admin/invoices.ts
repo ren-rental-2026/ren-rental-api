@@ -10,7 +10,7 @@ import {
   moneySchema,
   timestampSchema,
   invoiceCreateSchema,
-  optionalPageQuerySchema,
+  pageQuerySchema,
 } from "../../lib/admin/schemas.js";
 import { ApiError } from "../../middleware/errors.js";
 
@@ -27,7 +27,7 @@ import {
 export const invoicesRouter = Router();
 
 invoicesRouter.get("/", async (req, res) => {
-  const query = optionalPageQuerySchema
+  const query = pageQuerySchema
     .extend({
       sort: z.enum(["createdAt", "issuedAt"]).optional(),
       order: z.enum(["asc", "desc"]).optional(),

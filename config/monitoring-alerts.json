@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "cloudflareMonitors": {
+    "api_5xx": "54ad4b34e97641a8bd0b608581a52079",
+    "authentication_failure": "fe89bbfc37d7407aa4bd241fe8feeb63",
+    "rate_limit": "69d8b42e6c284fbab0374f69360f2349",
+    "api_unavailable": "041efd2d5e8e4fc7b07ab46ad94357ef",
+    "callback_failure": "26655ba0aa464ec897e6fa0b24f3c9bf"
+  },
+  "alerts": {
+    "api_5xx_rate": {
+      "windowMinutes": 5,
+      "thresholdPercent": 5,
+      "severity": "critical"
+    },
+    "database_unavailable": {
+      "windowMinutes": 5,
+      "thresholdCount": 1,
+      "severity": "critical"
+    },
+    "authentication_failure_rate": {
+      "windowMinutes": 10,
+      "thresholdPercent": 10,
+      "severity": "high"
+    },
+    "callback_failure_rate": {
+      "windowMinutes": 15,
+      "thresholdPercent": 10,
+      "severity": "high"
+    },
+    "rate_limit_hits": {
+      "windowMinutes": 5,
+      "thresholdCount": 100,
+      "severity": "high"
+    },
+    "transaction_conflict_rate": {
+      "windowMinutes": 10,
+      "thresholdPercent": 5,
+      "severity": "medium"
+    },
+    "worker_configuration_failure": {
+      "windowMinutes": 5,
+      "thresholdCount": 1,
+      "severity": "critical"
+    },
+    "migration_mismatch": {
+      "windowMinutes": 5,
+      "thresholdCount": 1,
+      "severity": "critical"
+    },
+    "request_latency_p95_ms": {
+      "windowMinutes": 15,
+      "thresholdMs": 1500,
+      "severity": "high"
+    }
+  }
+}

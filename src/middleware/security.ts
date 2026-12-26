@@ -65,22 +65,21 @@ export class WorkerSafeMemoryStore implements Store {
 }
 export const requestContext: RequestHandler = (req, res, next) => {
   const requestId = randomUUID();
+  const startedAt = Date.now();
   res.locals.requestId = requestId;
   res.setHeader("X-Request-Id", requestId);
   res.setHeader("Cache-Control", "no-store");
   res.on("finish", () => {
-    if (
-      process.env.NODE_ENV !== "test" &&
-      !["GET", "HEAD", "OPTIONS"].includes(req.method)
-    )
+    if (process.env.NODE_ENV !== "test")
       console.info(
         JSON.stringify({
-          event: "api_write",
+          event: "api_request",
           requestId,
           actorId: res.locals.actorId ?? null,
           method: req.method,
           route: req.route?.path ?? "unmatched",
           status: res.statusCode,
+          durationMs: Date.now() - startedAt,
         }),
       );
   });
@@ -114,12 +113,18 @@ export function createRequestLimiter(limit = 120, windowMs = 60_000) {
     store: new WorkerSafeMemoryStore(),
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    keyGenerator: (request) =>
+      request.ip ?? request.socket.remoteAddress ?? "unknown",
+    validate: { ip: false },
     handler: (_req, res) =>
-      res.status(429).json({
-        error: {
-          code: "RATE_LIMITED",
-          message: "Too many requests. Please try again later.",
-        },
-      }),
+      res
+        .setHeader("Retry-After", "60")
+        .status(429)
+        .json({
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many requests. Please try again later.",
+          },
+        }),
   });
 }

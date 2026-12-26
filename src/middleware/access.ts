@@ -6,8 +6,77 @@ import type { RequestHandler } from "express";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { ApiError } from "./errors.js";
 
+export type StaffPermission =
+  | "admin:read"
+  | "reservations:read"
+  | "reservations:write"
+  | "fleet:read"
+  | "fleet:write"
+  | "billing:read"
+  | "billing:write"
+  | "finance:read"
+  | "finance:write"
+  | "settings:read"
+  | "settings:write"
+  | "activity:read"
+  | "customers:read"
+  | "customers:write"
+  | "drafts:read"
+  | "drafts:write";
+
+const allPermissions: StaffPermission[] = [
+  "admin:read",
+  "reservations:read",
+  "reservations:write",
+  "fleet:read",
+  "fleet:write",
+  "billing:read",
+  "billing:write",
+  "finance:read",
+  "finance:write",
+  "settings:read",
+  "settings:write",
+  "activity:read",
+  "customers:read",
+  "customers:write",
+  "drafts:read",
+  "drafts:write",
+];
+
+const rolePermissions: Record<string, StaffPermission[]> = {
+  staff: allPermissions,
+  reservations: ["reservations:read", "reservations:write"],
+  fleet: ["fleet:read", "fleet:write"],
+  billing: ["billing:read", "billing:write"],
+  finance: ["finance:read", "finance:write"],
+  settings: ["settings:read", "settings:write"],
+  activity: ["activity:read"],
+  customers: ["customers:read", "customers:write"],
+  drafts: ["drafts:read", "drafts:write"],
+  readonly: allPermissions.filter((permission) => permission.endsWith(":read")),
+};
+
+export function parseRoleMap(value?: string) {
+  if (!value) return undefined;
+  const parsed: unknown = JSON.parse(value);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new Error("ADMIN_ROLE_MAP must be a JSON object.");
+  const result: Record<string, string> = {};
+  for (const [email, role] of Object.entries(parsed)) {
+    if (typeof role !== "string" || !Object.hasOwn(rolePermissions, role))
+      throw new Error("ADMIN_ROLE_MAP contains an unknown role.");
+    result[email.trim().toLowerCase()] = role;
+  }
+  return result;
+}
+
 export function createAccessGuard(
-  config: { issuer: string; audience: string; emails: string[] },
+  config: {
+    issuer: string;
+    audience: string;
+    emails: string[];
+    roleMap?: Record<string, string>;
+  },
   keys?: JWTVerifyGetKey,
 ): RequestHandler {
   const issuer = config.issuer.replace(/\/$/, "");
@@ -58,7 +127,19 @@ export function createAccessGuard(
             "ACCESS_DENIED",
           ),
         );
+      const email = payload.email.toLowerCase();
+      const role = config.roleMap ? config.roleMap[email] : "staff";
+      if (!role || !Object.hasOwn(rolePermissions, role))
+        return next(
+          new ApiError(
+            403,
+            "This account does not have staff access.",
+            "ACCESS_DENIED",
+          ),
+        );
       res.locals.actorId = payload.sub;
+      res.locals.actorRole = role;
+      res.locals.permissions = rolePermissions[role];
       res.setHeader("Cache-Control", "no-store");
       next();
     } catch {
@@ -78,6 +159,7 @@ export function configureAccessGuard(config: {
   issuer: string;
   audience: string;
   emails: string[];
+  roleMap?: Record<string, string>;
 }) {
   guard = createAccessGuard(config);
 }
@@ -89,6 +171,7 @@ export const requireAccess: RequestHandler = (req, res, next) => {
         issuer: process.env.CF_ACCESS_TEAM_DOMAIN ?? "",
         audience: process.env.CF_ACCESS_AUDIENCE ?? "",
         emails: (process.env.ADMIN_EMAILS ?? "").split(",").filter(Boolean),
+        roleMap: parseRoleMap(process.env.ADMIN_ROLE_MAP),
       });
     } catch {
       return next(
@@ -102,3 +185,30 @@ export const requireAccess: RequestHandler = (req, res, next) => {
   }
   return guard(req, res, next);
 };
+
+export function requirePermission(permission: StaffPermission): RequestHandler {
+  return (_req, res, next) => {
+    const permissions = res.locals.permissions as StaffPermission[] | undefined;
+    if (!permissions?.includes(permission))
+      return next(
+        new ApiError(
+          403,
+          "This account does not have permission for this action.",
+          "ACCESS_DENIED",
+        ),
+      );
+    next();
+  };
+}
+
+export function requirePermissionForMethod(
+  readPermission: StaffPermission,
+  writePermission: StaffPermission,
+): RequestHandler {
+  return (req, res, next) =>
+    requirePermission(
+      ["GET", "HEAD", "OPTIONS"].includes(req.method)
+        ? readPermission
+        : writePermission,
+    )(req, res, next);
+}

@@ -393,7 +393,7 @@ export async function createInvoice(input: typeof invoiceCreateSchema._output) {
         include: { lineItems: true },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
@@ -524,6 +524,6 @@ export async function voidInvoice(id: string, reason: string) {
         data: { status: "VOID", voidReason: reason, voidedAt: new Date() },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }

@@ -75,7 +75,7 @@ export async function idempotentTransaction<T>(
             });
           return result;
         },
-        { isolationLevel: "Serializable" },
+        { isolationLevel: "Serializable", timeout: 10_000 },
       );
     } catch (error) {
       if (!isRetryableConflict(error) || attempt >= 2) throw error;

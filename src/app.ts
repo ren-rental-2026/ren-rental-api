@@ -14,7 +14,7 @@ import { reservationsRouter } from "./routes/admin/reservations.js";
 import { invoicesRouter } from "./routes/admin/invoices.js";
 import { adminContentRouter } from "./routes/admin/content.js";
 import { publicContentRouter } from "./routes/public/content.js";
-import { inquiriesRouter } from "./routes/public/inquiries.js";
+import { createInquiriesRouter } from "./routes/public/inquiries.js";
 import { dashboardRouter } from "./routes/admin/dashboard.js";
 import { financeRouter } from "./routes/admin/finance.js";
 import { pendingMoneyRouter } from "./routes/admin/pending-money.js";
@@ -23,17 +23,28 @@ import { customersRouter } from "./routes/admin/customers.js";
 import { vehiclesRouter } from "./routes/admin/vehicles.js";
 import { notFoundHandler, errorHandler } from "./middleware/errors.js";
 import { draftsRouter } from "./routes/admin/drafts.js";
-import { requireAccess } from "./middleware/access.js";
-import { databaseRequestContext } from "./lib/prisma.js";
+import {
+  requireAccess,
+  requirePermission,
+  requirePermissionForMethod,
+} from "./middleware/access.js";
+import { databaseRequestContext, prisma } from "./lib/prisma.js";
 import {
   createRequestLimiter,
   originGuard,
   requestContext,
 } from "./middleware/security.js";
+import type { CallbackEmailConfig } from "./services/public/callback-email.js";
 export function createApp(
   origins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
     .split(",")
     .map((value) => value.trim()),
+  callbackEmailConfig: CallbackEmailConfig = {
+    serviceId: process.env.EMAILJS_SERVICE_ID,
+    templateId: process.env.EMAILJS_TEMPLATE_ID,
+    publicKey: process.env.EMAILJS_PUBLIC_KEY,
+    privateKey: process.env.EMAILJS_PRIVATE_KEY,
+  },
 ) {
   const app = express();
   app.use(requestContext);
@@ -53,37 +64,101 @@ export function createApp(
   );
   app.use("/api/v1/content", publicContentRouter);
   app.use("/api", databaseRequestContext);
+  app.use("/ready", databaseRequestContext);
+  app.get("/ready", async (_request, response, next) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      response.status(200).json({ status: "ready" });
+    } catch (error) {
+      next(error);
+    }
+  });
   app.use(
     "/api/v1/inquiries",
     createRequestLimiter(5, 15 * 60_000),
-    inquiriesRouter,
+    createInquiriesRouter(callbackEmailConfig),
   );
   app.use("/api/v1", requireAccess);
   app.use("/api/v1", adminActivityRecorder);
-  app.use("/api/v1/admin/activity", activityRouter);
-  app.use("/api/v1/content", adminContentRouter);
-  app.get("/api/v1/session", (_req, res) =>
-    res.json({ data: { subject: res.locals.actorId, role: "staff" } }),
+  app.use(
+    "/api/v1/admin/activity",
+    requirePermission("activity:read"),
+    activityRouter,
   );
-  app.use("/api/v1/drafts", draftsRouter);
-  app.use("/api/v1/customers", customersRouter);
-  app.use("/api/v1/vehicles", pageContent("vehicles"), vehiclesRouter);
+  app.use(
+    "/api/v1/content",
+    requirePermission("admin:read"),
+    adminContentRouter,
+  );
+  app.get("/api/v1/session", requirePermission("admin:read"), (_req, res) =>
+    res.json({
+      data: {
+        subject: res.locals.actorId,
+        role: res.locals.actorRole ?? "staff",
+      },
+    }),
+  );
+  app.use(
+    "/api/v1/drafts",
+    requirePermissionForMethod("drafts:read", "drafts:write"),
+    draftsRouter,
+  );
+  app.use(
+    "/api/v1/customers",
+    requirePermissionForMethod("customers:read", "customers:write"),
+    customersRouter,
+  );
+  app.use(
+    "/api/v1/vehicles",
+    requirePermissionForMethod("fleet:read", "fleet:write"),
+    pageContent("vehicles"),
+    vehiclesRouter,
+  );
   app.use(
     "/api/v1/reservations",
+    requirePermissionForMethod("reservations:read", "reservations:write"),
     pageContent("reservations"),
     reservationsRouter,
   );
-  app.use("/api/v1/invoices", pageContent("invoices"), invoicesRouter);
-  app.use("/api/v1/admin/forms", adminFormsRouter);
-  app.use("/api/v1/admin/context", adminContextRouter);
-  app.use("/api/v1/admin/dashboard", pageContent("dashboard"), dashboardRouter);
-  app.use("/api/v1/finance", pageContent("finance"), financeRouter);
+  app.use(
+    "/api/v1/invoices",
+    requirePermissionForMethod("billing:read", "billing:write"),
+    pageContent("invoices"),
+    invoicesRouter,
+  );
+  app.use(
+    "/api/v1/admin/forms",
+    requirePermission("admin:read"),
+    adminFormsRouter,
+  );
+  app.use(
+    "/api/v1/admin/context",
+    requirePermission("admin:read"),
+    adminContextRouter,
+  );
+  app.use(
+    "/api/v1/admin/dashboard",
+    requirePermission("admin:read"),
+    pageContent("dashboard"),
+    dashboardRouter,
+  );
+  app.use(
+    "/api/v1/finance",
+    requirePermissionForMethod("finance:read", "finance:write"),
+    pageContent("finance"),
+    financeRouter,
+  );
   app.use(
     "/api/v1/pending-money",
+    requirePermissionForMethod("finance:read", "finance:write"),
     pageContent("pending-money"),
     pendingMoneyRouter,
   );
-  app.use("/api/v1/settings", settingsRouter);
+  app.use(
+    "/api/v1/settings",
+    requirePermissionForMethod("settings:read", "settings:write"),
+    settingsRouter,
+  );
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

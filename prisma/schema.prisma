@@ -66,6 +66,8 @@ model Customer {
   createdAt      DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
   reservations   Reservation[]
+
+  @@index([fullName])
 }
 
 model Vehicle {
@@ -87,6 +89,8 @@ model Vehicle {
   createdAt          DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
   reservations       Reservation[]
+
+  @@index([active, make, model, id])
 }
 
 model Reservation {
@@ -131,6 +135,7 @@ model Reservation {
   @@index([status, pickupAt])
   @@index([customerId, createdAt])
   @@index([vehicleId, pickupAt, returnAt])
+  @@index([createdAt, id])
 }
 
 model ReservationSequence {
@@ -168,6 +173,7 @@ model Invoice {
 
   @@index([status, issuedAt])
   @@index([reservationId])
+  @@index([createdAt, id])
 }
 
 model InvoiceSequence {
@@ -315,6 +321,7 @@ model PendingMoneyEntry {
 
   @@index([status, pendingSince])
   @@index([partyType, status, pendingSince])
+  @@index([createdAt, id])
 }
 
 model AdminThemePreference {

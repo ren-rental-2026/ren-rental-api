@@ -7,6 +7,7 @@ import {
   listPendingMoney,
   markPendingMoneyPaid,
 } from "../../services/admin/pending-money-service.js";
+import { pageQuerySchema } from "../../lib/admin/schemas.js";
 
 const dateSchema = z
   .string()
@@ -30,8 +31,9 @@ const createSchema = z.strictObject({
 export const pendingMoneyRouter = Router();
 
 pendingMoneyRouter.get("/", async (req, res) => {
-  const query = z
-    .strictObject({
+  const query = pageQuerySchema
+    .omit({ sort: true, order: true })
+    .extend({
       month: monthSchema.optional(),
       partyType: z.enum(["CUSTOMER", "OWNER"]).optional(),
       status: z.enum(["PENDING", "PAID"]).optional(),

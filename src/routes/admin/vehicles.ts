@@ -11,7 +11,7 @@ import { z } from "zod";
 import { plainText } from "../../lib/input-validation.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
-import { optionalPageQuerySchema } from "../../lib/admin/schemas.js";
+import { pageQuerySchema } from "../../lib/admin/schemas.js";
 
 const fleetVehicleInclude = (now: Date) =>
   ({
@@ -55,7 +55,7 @@ function fleetVehicleView({
 
 export const vehiclesRouter = Router();
 vehiclesRouter.get("/", async (req, res) => {
-  const query = optionalPageQuerySchema.parse(req.query);
+  const query = pageQuerySchema.parse(req.query);
   const isPaginated = query.page !== undefined || query.pageSize !== undefined;
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;

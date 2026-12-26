@@ -12,6 +12,7 @@ import {
   getFinanceLedger,
   updateFinanceTransaction,
 } from "../../services/admin/finance-service.js";
+import { pageQuerySchema } from "../../lib/admin/schemas.js";
 
 const monthKeySchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const dateSchema = z
@@ -49,10 +50,16 @@ const updateTransactionSchema = z
 export const financeRouter = Router();
 
 financeRouter.get("/", async (req, res) => {
-  const query = z
-    .strictObject({ month: monthKeySchema.optional() })
+  const query = pageQuerySchema
+    .omit({ sort: true, order: true })
+    .extend({ month: monthKeySchema.optional() })
     .parse(req.query);
-  res.json({ data: await getFinanceLedger(query.month) });
+  const result = await getFinanceLedger(
+    query.month,
+    query.page ?? 1,
+    query.pageSize ?? 20,
+  );
+  res.json(result);
 });
 
 financeRouter.post("/transactions", async (req, res) => {

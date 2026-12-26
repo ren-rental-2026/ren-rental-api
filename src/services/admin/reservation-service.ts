@@ -116,31 +116,81 @@ export async function listReservations(query: ReservationListQuery) {
     ],
     ...(isPaginated ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
   } satisfies Prisma.ReservationFindManyArgs;
+  const confirmedWhere =
+    query.status === "CONFIRMED"
+      ? where
+      : query.status
+        ? undefined
+        : ({
+            ...where,
+            status: "CONFIRMED",
+          } satisfies Prisma.ReservationWhereInput);
+  const summaryWhere =
+    confirmedWhere ??
+    ({
+      id: "00000000-0000-0000-0000-000000000000",
+    } satisfies Prisma.ReservationWhereInput);
   let items;
   let total;
+  let confirmedCount: number;
+  let depositsHeldInRupees: number;
+  let vehicleCount: number;
+  let pickupLocations: string[];
+  let deposits: {
+    _sum: { securityDepositRupees: number | null };
+  };
+  let vehicleRows: { vehicleId: string }[];
+  let pickupRows: { pickupLocation: string }[];
   if (isPaginated) {
-    [items, total] = await prisma.$transaction([
-      prisma.reservation.findMany(findManyArgs),
-      prisma.reservation.count({ where }),
-    ]);
+    [items, total, confirmedCount, deposits, vehicleRows, pickupRows] =
+      await prisma.$transaction([
+        prisma.reservation.findMany(findManyArgs),
+        prisma.reservation.count({ where }),
+        prisma.reservation.count({ where: summaryWhere }),
+        prisma.reservation.aggregate({
+          where: summaryWhere,
+          _sum: { securityDepositRupees: true },
+        }),
+        prisma.reservation.groupBy({
+          by: ["vehicleId"],
+          where: summaryWhere,
+        }),
+        prisma.reservation.findMany({
+          where: summaryWhere,
+          distinct: ["pickupLocation"],
+          select: { pickupLocation: true },
+        }),
+      ]);
+    depositsHeldInRupees = deposits._sum.securityDepositRupees ?? 0;
+    vehicleCount = vehicleRows.length;
+    pickupLocations = pickupRows.map((row) => row.pickupLocation);
   } else {
     items = await prisma.reservation.findMany(findManyArgs);
     total = items.length;
-  }
-  const confirmedItems = items.filter((item) => item.status === "CONFIRMED");
-  const summary = {
-    totalCount: total,
-    vehicleCount: new Set(confirmedItems.map((item) => item.vehicleId)).size,
-    confirmedCount: confirmedItems.length,
-    depositsHeldInRupees: confirmedItems.reduce(
+    const summaryRows = await prisma.reservation.findMany({
+      where: summaryWhere,
+      select: {
+        vehicleId: true,
+        pickupLocation: true,
+        securityDepositRupees: true,
+      },
+    });
+    confirmedCount = summaryRows.length;
+    depositsHeldInRupees = summaryRows.reduce(
       (sum, item) => sum + item.securityDepositRupees,
       0,
-    ),
-    pickupLocations: [
-      ...new Set(
-        confirmedItems.map((item) => item.pickupLocation).filter(Boolean),
-      ),
-    ],
+    );
+    vehicleCount = new Set(summaryRows.map((item) => item.vehicleId)).size;
+    pickupLocations = [
+      ...new Set(summaryRows.map((item) => item.pickupLocation)),
+    ];
+  }
+  const summary = {
+    totalCount: total,
+    vehicleCount,
+    confirmedCount,
+    depositsHeldInRupees,
+    pickupLocations,
   };
   return {
     data: items.map((item) => {
@@ -310,7 +360,7 @@ export async function createReservation(
         include: { customer: true, vehicle: true },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
@@ -550,7 +600,7 @@ export async function updateReservation(
         include: { customer: true, vehicle: true },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
@@ -575,7 +625,7 @@ export async function completeReservation(id: string) {
         data: { status: "COMPLETED" },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 

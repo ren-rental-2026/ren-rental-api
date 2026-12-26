@@ -49,8 +49,14 @@ vi.mock("../../src/lib/prisma.js", () => ({
 vi.mock("../../src/middleware/access.js", () => ({
   requireAccess: ((_req, res, next) => {
     res.locals.actorId = mocks.actorId;
+    res.locals.actorRole = "staff";
+    res.locals.permissions = ["admin:read"];
     next();
   }) satisfies RequestHandler,
+  requirePermission: () =>
+    ((_req, _res, next) => next()) satisfies RequestHandler,
+  requirePermissionForMethod: () =>
+    ((_req, _res, next) => next()) satisfies RequestHandler,
 }));
 export const db = mocks;
 export const { app } = await import("../../src/app.js");

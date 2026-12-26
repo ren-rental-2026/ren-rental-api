@@ -13,7 +13,7 @@ Node.js / TypeScript / Express API for the Ren Rental UI. PostgreSQL provisionin
 2. Copy .env.example to .env and supply the direct Neon URL as `DATABASE_URL` and the pooled Neon URL as `DATABASE_URL_POOLED`. The local API runtime prefers the pooled URL; Prisma CLI uses the direct URL.
 3. Run npm run prisma:generate. This requires `DATABASE_URL` configuration but does not connect or provision a database.
 4. Run npm run dev. Default address: http://localhost:4000.
-5. GET /health and GET /api/v1/content/home work without a database.
+5. GET /health and GET /api/v1/content/home work without a database. GET /ready checks database connectivity and returns 503 if the database is unavailable.
 6. Once the database is provisioned, create/review migrations with npm run db:migrate. No database or migrations have been deployed by this security review.
 
 Build/start: npm run build then npm start. The build copies versioned, repo-managed static content from `src/content/` into `dist/src/content/`; the API serves those files through `/api/v1/content/:key`.
@@ -75,7 +75,36 @@ All paths below start with /api/v1 unless indicated otherwise.
 | GET, PUT, DELETE | /drafts/:id                                                                                        | Read/replace/delete own draft only                                                            |
 | GET              | /dashboard/summary                                                                                 | Counts, unique vehicles on rent, collected payments and remaining invoice balances            |
 
-DELETE /invoices/:id is intentionally rejected. Financial history is retained. Receipt printing, PDF download, CSV export, calendar selection, and popup behavior remain client operations and do not require separate write APIs. Settings currently has no functional UI workflow to implement. Email/WhatsApp delivery is not sent by the callback endpoint; it only records the request.
+DELETE /invoices/:id is intentionally rejected. Financial history is retained. Receipt printing, PDF download, CSV export, calendar selection, and popup behavior remain client operations and do not require separate write APIs. Settings currently has no functional UI workflow to implement. The callback endpoint stores the enquiry and attempts server-side EmailJS delivery. Email failure is reported without discarding the captured enquiry; WhatsApp remains a browser action.
+
+## Callback email configuration
+
+Set `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, and `EMAILJS_PUBLIC_KEY` in the API environment. Set `EMAILJS_PRIVATE_KEY` only if the EmailJS account requires server-side private-key access. Keep the private key server-only. Callback capture remains available if email delivery is not configured; the API returns `emailSent: false` and the UI preserves its WhatsApp fallback.
+
+## Staff role and permission mapping
+
+`ADMIN_ROLE_MAP` is optional. If omitted, every allowlisted staff email receives the existing full `staff` role. If present, it must be JSON mapping an email to one of these roles:
+
+| Role           | Permissions                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `staff`        | All admin, reservation, fleet, billing, finance, settings, activity, customer and draft permissions |
+| `reservations` | Reservation read/write                                                                              |
+| `fleet`        | Fleet read/write                                                                                    |
+| `billing`      | Billing read/write                                                                                  |
+| `finance`      | Finance read/write                                                                                  |
+| `settings`     | Settings read/write                                                                                 |
+| `activity`     | Activity read                                                                                       |
+| `customers`    | Customer read/write                                                                                 |
+| `drafts`       | Draft read/write                                                                                    |
+| `readonly`     | Read-only access to all permission groups                                                           |
+
+Example:
+
+```json
+{ "staff@example.com": "staff", "reviewer@example.com": "readonly" }
+```
+
+The API checks permissions before database writes. A role map must contain every allowlisted email that should retain access; an email absent from the map is denied.
 
 ## Contracts and UI mapping
 
@@ -94,7 +123,19 @@ Payment writes use serializable transactions and idempotency keys. Reuse the sam
 
 ## Checks and deployment limits
 
-npm test runs automated tests; npm run lint and npm run build check source/build; npm run check runs dependency audit/outdated checks. npm run ready formats, tests, lints, builds and checks Git whitespace.
+npm test runs automated tests; npm run lint and npm run build check source/build; npm run check runs dependency audit/outdated checks; npm run migration:check validates migration files without connecting to a database; npm run monitoring:check validates alert definitions. npm run ready formats, tests, lints, builds and checks Git whitespace.
+
+## Rollback and compatibility
+
+- Use expand-and-contract migrations. Never remove a column or constraint until all deployed application versions stop using it.
+- Before applying a migration, back up the database, apply it to staging, verify existing rows, and document the exact rollback SQL.
+- If a Worker deployment fails, restore the last known-good Worker revision and keep the previous CORS, Access, database and rate-limit bindings.
+- If `ADMIN_ROLE_MAP` is incomplete, remove it to restore the existing full-staff role. Configure and verify the role map before enabling restricted roles again.
+- If callback email delivery fails, keep callback capture available and return `emailSent: false`; do not discard the stored enquiry.
+- If pagination is incompatible with a deployed UI, keep the API's existing unpaginated response compatibility until the UI requests bounded pages.
+- Keep API response fields and stable error codes compatible across API/UI rollbacks.
+
+See [production runbook](docs/production-runbook.md) for operational procedures.
 
 Security tests exercise actual signed JWTs with local test keys, invalid/missing tokens, staff authorization, encoded content URLs, origin rejection, malformed/oversized bodies, rate limits, strict validation, prices, reservation edits, payment retries and draft ownership. Route tests mock database calls: they do not establish live PostgreSQL constraints, transaction isolation or migration correctness. Run those integration tests after the database is provisioned.
 

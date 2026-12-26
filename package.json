@@ -17,6 +17,8 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
+    "migration:check": "node scripts/check-migrations.js",
+    "monitoring:check": "node scripts/check-monitoring-config.js",
     "db:migrate": "prisma migrate dev",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,html,md}\" --ignore-path .prettierignore",
     "check": "node scripts/check-dependencies.js",

@@ -59,7 +59,7 @@ Reservation sort maps recent → createdAt/desc, departure → pickupAt/asc, amo
 
 Pending Queue also requests the full collection matching its selected month, party type, status, and search filters; the table applies pagination locally, consistent with Reservations and Billing.
 
-Homepage/founders/locations use public content GET routes. Form options, admin labels and preview labels use protected content routes. Static company details come from configuration; customer, booking and financial values come from the selected saved record. Public callback POST accepts optional name/email, mobile and travelDate. It captures the enquiry; the existing browser EmailJS/WhatsApp behavior is not automatically replaced or duplicated.
+Homepage/founders/locations use public content GET routes. Form options, admin labels and preview labels use protected content routes. Static company details come from configuration; customer, booking and financial values come from the selected saved record. Public callback POST accepts optional name/email, mobile and travelDate. It captures the enquiry, attempts server-side EmailJS delivery, and returns `emailSent`. The browser continues to open WhatsApp separately.
 
 ## Admin static content
 

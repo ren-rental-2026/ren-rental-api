@@ -228,21 +228,21 @@ Success generally returns { data: ... }; collections add pagination. Errors:
 
 ## 12. How the UI uses this API
 
-| UI screen/action           | API calls in current UI                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------------------- |
-| Home content               | GET /content/home                                                                                   |
-| Admin shell configuration  | GET /content/admin                                                                                  |
-| My Vehicles                | GET /vehicles                                                                                       |
-| New Reservation submission | POST /reservations/intake                                                                           |
-| All Reservations           | GET /reservations                                                                                   |
-| Mark complete / cancel     | PATCH /reservations/:id/status or /cancellation                                                     |
-| Generate Bill              | GET /reservations?search=..., then POST /invoices/intake                                            |
-| Billing History            | GET /invoices                                                                                       |
-| Public callback            | Current UI uses EmailJS/WhatsApp. API also has POST /inquiries/callback, a separate DB capture flow |
+| UI screen/action           | API calls in current UI                                  |
+| -------------------------- | -------------------------------------------------------- |
+| Home content               | GET /content/home                                        |
+| Admin shell configuration  | GET /content/admin                                       |
+| My Vehicles                | GET /vehicles                                            |
+| New Reservation submission | POST /reservations/intake                                |
+| All Reservations           | GET /reservations                                        |
+| Mark complete / cancel     | PATCH /reservations/:id/status or /cancellation          |
+| Generate Bill              | GET /reservations?search=..., then POST /invoices/intake |
+| Billing History            | GET /invoices                                            |
+| Public callback            | POST /inquiries/callback, then browser WhatsApp launch   |
 
 API capabilities not currently called by UI include session, customer CRUD, draft endpoints, quote endpoints, generic invoice POST, dashboard summary and vehicle writes. The UI does call reservation detail/PATCH for preview/edit, invoice intake and history, invoice payment and invoice void endpoints, reservation status/cancellation endpoints, and Finance ledger endpoints. API route availability does not imply that every route is used by the UI.
 
-The API can paginate, but current UI performs one unpaginated collection request for reservation/invoice history. Omitted page/pageSize currently returns all matching records. Revisit this as data volume grows.
+The API supports bounded pagination. The UI requests all pages internally for reservation, invoice, vehicle, finance and pending-money history so existing screen behavior remains unchanged while large datasets are loaded incrementally.
 
 Full field mapping is maintained in ui-api-contract.md. Confirm both repositories before assuming a form edit or local draft is persisted remotely.
 
@@ -256,6 +256,9 @@ Relevant files: .env.example, .dev.vars.example, wrangler.jsonc. Keep actual .en
 - PORT: Node port, default 4000.
 - CORS_ORIGIN: exact comma-separated allowed origins.
 - CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUDIENCE, ADMIN_EMAILS: Access verification/staff authorization config.
+- ADMIN_ROLE_MAP: optional JSON email-to-role map. Omit it to preserve the existing full-staff role for every allowlisted email.
+- EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY: callback email delivery configuration.
+- EMAILJS_PRIVATE_KEY: optional server-only EmailJS private key.
 
 ### Migration/deployment status
 

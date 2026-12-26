@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => ({
   close: vi.fn(),
   disconnect: vi.fn(),
   guard: vi.fn(),
+  parseRoleMap: vi.fn(),
 }));
 vi.mock("dotenv/config", () => ({}));
 vi.mock("../src/app.js", () => ({ app: { listen: mock.listen } }));
@@ -16,6 +17,7 @@ vi.mock("../src/lib/prisma.js", () => ({
 }));
 vi.mock("../src/middleware/access.js", () => ({
   configureAccessGuard: mock.guard,
+  parseRoleMap: mock.parseRoleMap,
 }));
 let signals: Record<string, () => void>;
 beforeEach(() => {
@@ -75,6 +77,7 @@ it("refuses incomplete production configuration", async () => {
     issuer: "",
     audience: "",
     emails: [],
+    roleMap: undefined,
   });
   vi.resetModules();
   vi.stubEnv("DATABASE_URL", "postgresql://test");

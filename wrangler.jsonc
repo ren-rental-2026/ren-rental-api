@@ -10,12 +10,14 @@
   "observability": { "enabled": true },
   "previews": {
     "vars": {
+      "ENVIRONMENT": "preview",
       "CORS_ORIGIN": "https://ren-rental.pages.dev,http://localhost:5173",
       "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
       "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4",
     },
   },
   "vars": {
+    "ENVIRONMENT": "production",
     "CORS_ORIGIN": "https://ren-rental.pages.dev",
     "CF_ACCESS_TEAM_DOMAIN": "https://misty-king-e51d.cloudflareaccess.com",
     "CF_ACCESS_AUDIENCE": "a8e0cc49509d541cf3b83a251dc876a60378213e4e1d14006b00d5ad0361a2d4",
@@ -25,6 +27,31 @@
       "name": "CALLBACK_RATE_LIMITER",
       "namespace_id": "8912301",
       "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "ADMIN_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 120, "period": 60 },
+    },
+    {
+      "name": "ADMIN_READ_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 120, "period": 60 },
+    },
+    {
+      "name": "ADMIN_WRITE_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 60, "period": 60 },
+    },
+    {
+      "name": "ADMIN_SEARCH_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 30, "period": 60 },
+    },
+    {
+      "name": "AUTH_FAILURE_RATE_LIMITER",
+      "namespace_id": "8912301",
+      "simple": { "limit": 20, "period": 60 },
     },
   ],
   "hyperdrive": [

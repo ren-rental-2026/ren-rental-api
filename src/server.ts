@@ -5,7 +5,7 @@
 import "dotenv/config";
 import { app } from "./app.js";
 import { disconnectDatabase } from "./lib/prisma.js";
-import { configureAccessGuard } from "./middleware/access.js";
+import { configureAccessGuard, parseRoleMap } from "./middleware/access.js";
 const port = Number(process.env.PORT ?? 4000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw new Error("PORT must be a valid TCP port.");
@@ -14,6 +14,7 @@ if (process.env.NODE_ENV === "production") {
     issuer: process.env.CF_ACCESS_TEAM_DOMAIN ?? "",
     audience: process.env.CF_ACCESS_AUDIENCE ?? "",
     emails: (process.env.ADMIN_EMAILS ?? "").split(",").filter(Boolean),
+    roleMap: parseRoleMap(process.env.ADMIN_ROLE_MAP),
   });
   if (!process.env.DATABASE_URL || !process.env.CORS_ORIGIN)
     throw new Error("DATABASE_URL and CORS_ORIGIN are required in production.");

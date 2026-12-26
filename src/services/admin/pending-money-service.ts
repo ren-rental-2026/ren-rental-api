@@ -10,6 +10,8 @@ type ListInput = {
   partyType?: "CUSTOMER" | "OWNER";
   status?: "PENDING" | "PAID";
   search?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 function entryView(entry: {
@@ -67,8 +69,14 @@ export async function listPendingMoney(input: ListInput) {
       `${entry.name} ${entry.details}`.toLocaleLowerCase().includes(search)
     );
   });
+  const isPaginated = input.page !== undefined || input.pageSize !== undefined;
+  const page = input.page ?? 1;
+  const pageSize = input.pageSize ?? 20;
+  const pageRows = isPaginated
+    ? filtered.slice((page - 1) * pageSize, page * pageSize)
+    : filtered;
   return {
-    data: filtered.map(entryView),
+    data: pageRows.map(entryView),
     counts: {
       all: entries.length,
       customer: entries.filter((entry) => entry.partyType === "CUSTOMER")
@@ -94,6 +102,12 @@ export async function listPendingMoney(input: ListInput) {
     ]
       .sort()
       .reverse(),
+    pagination: {
+      page,
+      pageSize: isPaginated ? pageSize : filtered.length,
+      total: filtered.length,
+      totalPages: isPaginated ? Math.ceil(filtered.length / pageSize) : 1,
+    },
   };
 }
 
@@ -237,6 +251,6 @@ export async function changePendingMoney(
       });
       return after;
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }

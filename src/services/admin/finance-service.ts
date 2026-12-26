@@ -92,15 +92,16 @@ function assertDateInMonth(date: string, month: string) {
     );
 }
 
-export async function getFinanceLedger(month?: string) {
+export async function getFinanceLedger(
+  month?: string,
+  page = 1,
+  pageSize = 20,
+) {
   const account = await prisma.financeAccount.findUnique({
     where: { id: ACCOUNT_ID },
     include: {
       months: {
         orderBy: { month: "asc" },
-        include: {
-          transactions: { orderBy: [{ date: "asc" }, { id: "asc" }] },
-        },
       },
     },
   });
@@ -130,16 +131,41 @@ export async function getFinanceLedger(month?: string) {
       "FINANCE_FUTURE_MONTH_UNAVAILABLE",
     );
 
-  const selectedSummary = summarize(
-    selectedMonth.transactions,
+  const monthIds = account.months.map(({ id }) => id);
+  const grouped = await prisma.financeTransaction.groupBy({
+    by: ["monthId", "type"],
+    where: { monthId: { in: monthIds } },
+    _sum: { amountPaisa: true },
+  });
+  const monthTotals = new Map<string, { CREDIT: number; DEBIT: number }>();
+  for (const row of grouped) {
+    const totals = monthTotals.get(row.monthId) ?? {
+      CREDIT: 0,
+      DEBIT: 0,
+    };
+    totals[row.type] = row._sum.amountPaisa ?? 0;
+    monthTotals.set(row.monthId, totals);
+  }
+  const summarizeMonth = (monthId: string, openingBalancePaisa: number) =>
+    summarize(
+      Object.entries(monthTotals.get(monthId) ?? {}).map(
+        ([type, amountPaisa]) => ({
+          type: type as "CREDIT" | "DEBIT",
+          amountPaisa,
+        }),
+      ),
+      openingBalancePaisa,
+    );
+  const selectedSummary = summarizeMonth(
+    selectedMonth.id,
     selectedMonth.openingBalancePaisa,
   );
   const activeSummary = activeMonth
-    ? summarize(activeMonth.transactions, activeMonth.openingBalancePaisa)
+    ? summarizeMonth(activeMonth.id, activeMonth.openingBalancePaisa)
     : null;
   const months = account.months.map((financeMonth) => {
-    const summary = summarize(
-      financeMonth.transactions,
+    const summary = summarizeMonth(
+      financeMonth.id,
       financeMonth.openingBalancePaisa,
     );
     return {
@@ -156,39 +182,61 @@ export async function getFinanceLedger(month?: string) {
   const currentBalancePaisa =
     activeSummary?.closingBalancePaisa ??
     latestMonth.closingBalancePaisa ??
-    summarize(latestMonth.transactions, latestMonth.openingBalancePaisa)
+    summarizeMonth(latestMonth.id, latestMonth.openingBalancePaisa)
       .closingBalancePaisa;
 
+  const [transactions, total] = await prisma.$transaction([
+    prisma.financeTransaction.findMany({
+      where: { monthId: selectedMonth.id },
+      orderBy: [{ date: "asc" }, { id: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.financeTransaction.count({
+      where: { monthId: selectedMonth.id },
+    }),
+  ]);
+
   return {
-    account: {
-      holderName: account.holderName,
-      bankName: account.bankName,
-      accountLabel: account.accountLabel,
-      minimumBalanceRupees: toRupees(account.minimumBalancePaisa),
-    },
-    activeMonth: activeMonth?.month ?? null,
-    selectedMonth: selectedMonth.month,
-    months,
-    isMonthClosed: selectedMonth.isClosed,
-    canCompleteMonth: Boolean(
-      activeMonth && selectedMonth.id === activeMonth.id,
-    ),
-    currentBalanceRupees: toRupees(currentBalancePaisa),
-    availableBalanceRupees: toRupees(
-      Math.max(0, currentBalancePaisa - account.minimumBalancePaisa),
-    ),
-    lastMonthClosingBalanceRupees: toRupees(selectedMonth.openingBalancePaisa),
-    summary: {
-      totalCreditRupees: toRupees(selectedSummary.totalCreditPaisa),
-      totalDebitRupees: toRupees(selectedSummary.totalDebitPaisa),
-      netFlowRupees: toRupees(selectedSummary.netFlowPaisa),
-      closingBalanceRupees: toRupees(
-        selectedMonth.isClosed && selectedMonth.closingBalancePaisa != null
-          ? selectedMonth.closingBalancePaisa
-          : selectedSummary.closingBalancePaisa,
+    data: {
+      account: {
+        holderName: account.holderName,
+        bankName: account.bankName,
+        accountLabel: account.accountLabel,
+        minimumBalanceRupees: toRupees(account.minimumBalancePaisa),
+      },
+      activeMonth: activeMonth?.month ?? null,
+      selectedMonth: selectedMonth.month,
+      months,
+      isMonthClosed: selectedMonth.isClosed,
+      canCompleteMonth: Boolean(
+        activeMonth && selectedMonth.id === activeMonth.id,
       ),
+      currentBalanceRupees: toRupees(currentBalancePaisa),
+      availableBalanceRupees: toRupees(
+        Math.max(0, currentBalancePaisa - account.minimumBalancePaisa),
+      ),
+      lastMonthClosingBalanceRupees: toRupees(
+        selectedMonth.openingBalancePaisa,
+      ),
+      summary: {
+        totalCreditRupees: toRupees(selectedSummary.totalCreditPaisa),
+        totalDebitRupees: toRupees(selectedSummary.totalDebitPaisa),
+        netFlowRupees: toRupees(selectedSummary.netFlowPaisa),
+        closingBalanceRupees: toRupees(
+          selectedMonth.isClosed && selectedMonth.closingBalancePaisa != null
+            ? selectedMonth.closingBalancePaisa
+            : selectedSummary.closingBalancePaisa,
+        ),
+      },
+      transactions: transactions.map(transactionView),
     },
-    transactions: selectedMonth.transactions.map(transactionView),
+    pagination: {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+    },
   };
 }
 
@@ -293,7 +341,7 @@ export async function updateFinanceTransaction(
         },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
   return transactionView(transaction);
 }
@@ -323,7 +371,7 @@ export async function deleteFinanceTransaction(id: string) {
         );
       await tx.financeTransaction.delete({ where: { id } });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
 
@@ -368,6 +416,6 @@ export async function completeFinanceMonth(monthKey: string, actorId: string) {
       });
       return { completedMonth: month.month, nextMonth: nextMonth.month };
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", timeout: 10_000 },
   );
 }
